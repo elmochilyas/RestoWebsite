@@ -1,0 +1,11 @@
+---
+import HomePageView from '../components/pages/HomePageView.astro';
+import { DEFAULT_LOCALE } from '../lib/contracts/locales';
+import { getPublicSiteContent } from '../lib/public/site-content';
+
+export const prerender = false;
+
+const site = await getPublicSiteContent(DEFAULT_LOCALE);
+---
+
+<HomePageView locale={DEFAULT_LOCALE} site={site} />

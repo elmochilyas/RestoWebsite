@@ -1,0 +1,618 @@
+/**
+ * Generates the initial D1 seed migration from the current TypeScript content.
+ * This is a build-time maintenance script only: nothing here ships to Workers.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import ts from 'typescript'
+
+const ROOT = process.cwd()
+const CONTENT_DIR = path.join(ROOT, 'src', 'content')
+const OUTPUT = path.join(ROOT, 'db', 'migrations', '0002_seed_initial_content.sql')
+const NOW = '2026-11-20T00:00:00.000Z'
+
+function unwrap(node) {
+  while (
+    node &&
+    [
+      ts.SyntaxKind.AsExpression,
+      ts.SyntaxKind.SatisfiesExpression,
+      ts.SyntaxKind.ParenthesizedExpression,
+      ts.SyntaxKind.NonNullExpression,
+      ts.SyntaxKind.TypeAssertionExpression,
+    ].includes(node.kind)
+  ) {
+    node = node.expression
+  }
+  return node
+}
+
+function propertyName(name) {
+  if (!name) return ''
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return String(name.text)
+  }
+  return ''
+}
+
+function loadModule(filename) {
+  const filePath = path.join(CONTENT_DIR, filename)
+  const sourceText = fs.readFileSync(filePath, 'utf8')
+  const source = ts.createSourceFile(filename, sourceText, ts.ScriptTarget.Latest, true)
+  const scope = new Map()
+
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name)) continue
+      scope.set(declaration.name.text, declaration.initializer)
+    }
+  }
+
+  function evaluate(node, seen = new Set()) {
+    node = unwrap(node)
+    if (!node) return null
+
+    switch (node.kind) {
+      case ts.SyntaxKind.StringLiteral:
+      case ts.SyntaxKind.NoSubstitutionTemplateLiteral:
+        return String(node.text)
+      case ts.SyntaxKind.NumericLiteral:
+        return Number(node.text)
+      case ts.SyntaxKind.TrueKeyword:
+        return true
+      case ts.SyntaxKind.FalseKeyword:
+        return false
+      case ts.SyntaxKind.NullKeyword:
+        return null
+      case ts.SyntaxKind.PrefixUnaryExpression:
+        if (node.operator === ts.SyntaxKind.MinusToken) {
+          return -Number(evaluate(node.operand, seen))
+        }
+        return evaluate(node.operand, seen)
+      case ts.SyntaxKind.ArrayLiteralExpression:
+        return node.elements
+          .filter((element) => !ts.isOmittedExpression(element))
+          .map((element) => evaluate(element, seen))
+      case ts.SyntaxKind.ObjectLiteralExpression: {
+        const result = {}
+        for (const prop of node.properties) {
+          if (ts.isPropertyAssignment(prop)) {
+            const key = propertyName(prop.name)
+            if (key) result[key] = evaluate(prop.initializer, seen)
+          } else if (ts.isShorthandPropertyAssignment(prop)) {
+            const key = propertyName(prop.name)
+            if (key) result[key] = evaluate(prop.name, seen)
+          } else if (ts.isSpreadAssignment(prop)) {
+            Object.assign(result, evaluate(prop.expression, seen) ?? {})
+          }
+        }
+        return result
+      }
+      case ts.SyntaxKind.Identifier: {
+        const name = node.text
+        if (seen.has(name)) return null
+        const target = scope.get(name)
+        if (!target) return null
+        seen.add(name)
+        const value = evaluate(target, seen)
+        seen.delete(name)
+        return value
+      }
+      case ts.SyntaxKind.PropertyAccessExpression:
+      case ts.SyntaxKind.ElementAccessExpression:
+      case ts.SyntaxKind.CallExpression:
+        return null
+      default:
+        return null
+    }
+  }
+
+  return {
+    get(name) {
+      return evaluate(scope.get(name))
+    },
+  }
+}
+
+const menu = loadModule('menu.ts')
+const restaurantModule = loadModule('restaurant.ts')
+const draftFacts = loadModule('draft-facts.ts')
+const flavors = loadModule('flavors.ts')
+const galleryModule = loadModule('gallery.ts')
+const storyModule = loadModule('story.ts')
+const reviewsModule = loadModule('reviews.ts')
+
+const categories = menu.get('menuCategories') ?? []
+const menuItems = menu.get('menuItems') ?? []
+const featuredIds = menu.get('homepageFeaturedDishIds') ?? []
+const restaurantData = restaurantModule.get('restaurant') ?? {}
+const publicFacts = draftFacts.get('draftPublicFacts') ?? {}
+const flavorItems = flavors.get('flavorItems') ?? []
+const flavorSection = flavors.get('flavorShowcaseSection') ?? {}
+const gallerySection = galleryModule.get('gallerySection') ?? {}
+const galleryReels = galleryModule.get('galleryReels') ?? []
+const story = storyModule.get('storyContent') ?? {}
+const reviews = reviewsModule.get('reviews') ?? []
+
+if (!categories.length || !menuItems.length || !restaurantData.name) {
+  throw new Error('Unable to extract current content for the initial seed.')
+}
+
+const lines = [
+  '-- Initial content seed extracted from src/content on 2026-11-20.',
+  '-- Generated by scripts/generate-seed.mjs. Do not edit by hand.',
+  'PRAGMA foreign_keys = ON;',
+  '',
+]
+
+const sqlText = (value) => {
+  if (value === null || value === undefined) return 'NULL'
+  return `'${String(value).replace(/'/g, "''")}'`
+}
+const sqlJson = (value) => JSON.stringify(value ?? {})
+const bool = (value) => (value ? 1 : 0)
+const toMinor = (value) => Math.round(Number(value) * 100)
+const stableId = (value) => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+function insert(table, columns, values) {
+  lines.push(
+    `INSERT OR IGNORE INTO ${table} (${columns.join(', ')}) VALUES (${values.map(sqlText).join(', ')});`,
+  )
+}
+
+const dayNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+
+// Locales -------------------------------------------------------------------
+for (const locale of [
+  { code: 'fr', native_name: 'Français', direction: 'ltr', is_default: 1, is_published: 1, sort_order: 1 },
+  { code: 'en', native_name: 'English', direction: 'ltr', is_default: 0, is_published: 0, sort_order: 2 },
+  { code: 'ar', native_name: 'العربية', direction: 'rtl', is_default: 0, is_published: 0, sort_order: 3 },
+]) {
+  insert(
+    'locales',
+    ['code', 'native_name', 'direction', 'is_default', 'is_published', 'sort_order', 'created_at', 'updated_at'],
+    [locale.code, locale.native_name, locale.direction, locale.is_default, locale.is_published, locale.sort_order, NOW, NOW],
+  )
+}
+lines.push('')
+
+// Restaurant ----------------------------------------------------------------
+insert(
+  'restaurant',
+  ['id', 'phone_display', 'phone_normalized', 'timezone', 'default_locale', 'status', 'version', 'created_at', 'updated_at'],
+  ['primary', restaurantData.phoneDisplay ?? '', String(restaurantData.phoneHref ?? '').replace(/^tel:/, ''), 'Africa/Casablanca', 'fr', 'published', 1, NOW, NOW],
+)
+insert(
+  'restaurant_translations',
+  ['restaurant_id', 'locale', 'name', 'location_name', 'city', 'tagline', 'address', 'description', 'translation_status', 'version', 'updated_at'],
+  ['primary', 'fr', restaurantData.name ?? '', restaurantData.locationName ?? '', restaurantData.city ?? '', restaurantData.tagline ?? '', restaurantData.address ?? '', `${restaurantData.tagline ?? ''} Peri-peri flame-grilled chicken, wraps, wings, and platters in ${restaurantData.locationName ?? ''}, ${restaurantData.city ?? ''}.`, 'verified', 1, NOW],
+)
+
+const linkKinds = {
+  maps: 'maps',
+  googleReviews: 'google_reviews',
+  instagram: 'instagram',
+  website: 'website',
+  glovo: 'glovo',
+  whatsapp: 'whatsapp',
+}
+let linkOrder = 0
+for (const [sourceKey, kind] of Object.entries(linkKinds)) {
+  const url = restaurantData.links?.[sourceKey]
+  if (!url) continue
+  linkOrder += 1
+  insert(
+    'restaurant_links',
+    ['id', 'kind', 'url', 'label', 'is_verified', 'sort_order', 'version', 'created_at', 'updated_at'],
+    [`link-${stableId(kind)}`, kind, url, sourceKey, 0, linkOrder, 1, NOW, NOW],
+  )
+}
+lines.push('')
+
+for (const [index, hour] of (publicFacts?.hours ?? []).entries()) {
+  insert(
+    'opening_hours',
+    ['id', 'day_of_week', 'period_index', 'opens_minute', 'closes_minute', 'closes_next_day', 'is_closed', 'is_verified', 'version', 'created_at', 'updated_at'],
+    [
+      `hours-${hour.day ?? index}`,
+      dayNames.indexOf(hour.day),
+      0,
+      Number(String(hour.open ?? '00:00').slice(0, 2)) * 60 + Number(String(hour.open ?? '00:00').slice(3, 5)),
+      Number(String(hour.close ?? '00:00').slice(0, 2)) * 60 + Number(String(hour.close ?? '00:00').slice(3, 5)),
+      bool(hour.closesNextDay),
+      0,
+      0,
+      1,
+      NOW,
+      NOW,
+    ],
+  )
+}
+lines.push('')
+
+// Media registry ------------------------------------------------------------
+const mediaAssets = [
+  { id: 'media-hero-grilled-chicken', kind: 'image', legacy: 'hero-grilled-chicken', alt: 'Flame-grilled chicken glowing over a charcoal grill' },
+  { id: 'media-atmosphere-flames', kind: 'image', legacy: 'grill-flames', alt: 'Live flames rising over the grill' },
+  { id: 'media-heat-douce', kind: 'image', legacy: 'heat-douce', alt: 'Stylized man exhaling a small warm ember trail' },
+  { id: 'media-heat-moyenne', kind: 'image', legacy: 'heat-moyenne', alt: 'Stylized man exhaling a stronger glowing heat stream' },
+  { id: 'media-heat-forte', kind: 'image', legacy: 'heat-forte', alt: 'Stylized man reacting to heat while breathing a strong flame' },
+  { id: 'media-heat-tres-forte', kind: 'image', legacy: 'heat-tres-forte', alt: 'Stylized man with an intense expression breathing a large burst of fire' },
+  { id: 'media-dish-chicken-rice', kind: 'image', legacy: 'chicken-rice', alt: 'Grilled chicken with rice and salad' },
+  { id: 'media-dish-chicken-wrap', kind: 'image', legacy: 'chicken-wrap', alt: 'Grilled chicken wrap with fresh fillings' },
+  { id: 'media-dish-peri-peri-wings', kind: 'image', legacy: 'peri-peri-wings', alt: 'Char-grilled chicken wings with a creamy dipping sauce' },
+  { id: 'media-dish-feast-platter', kind: 'image', legacy: 'feast-platter', alt: 'Large platter of flame-grilled chicken with sides' },
+  { id: 'media-gallery-shared-table', kind: 'image', legacy: 'shared-table', alt: 'Shared table with grilled chicken, fries, rice, salad and sauces' },
+  { id: 'media-gallery-grill-flames-chicken', kind: 'image', legacy: 'grill-flames-chicken', alt: 'Flame-grilled chicken cooking over an open charcoal grill' },
+  { id: 'media-gallery-chef-grilling-chicken', kind: 'image', legacy: 'chef-grilling-chicken', alt: 'Chef turning grilled chicken over open flames with metal tongs' },
+  { id: 'media-gallery-charred-chicken-closeup', kind: 'image', legacy: 'charred-chicken-closeup', alt: 'Close-up of grilled chicken with caramelized charred edges' },
+  { id: 'media-gallery-peri-peri-sauces', kind: 'image', legacy: 'peri-peri-sauces', alt: 'Selection of sauces and dips served beside grilled food' },
+  { id: 'media-gallery-restaurant-atmosphere', kind: 'image', legacy: 'restaurant-atmosphere', alt: 'Warm restaurant dining scene with grilled food and guests' },
+  { id: 'media-flavor-very-spicy', kind: 'image', legacy: 'flavor-very-spicy', alt: 'Piment très piquant aux flammes ardentes' },
+  { id: 'media-flavor-medium-spicy', kind: 'image', legacy: 'flavor-medium-spicy', alt: 'Piment moyennement épicé et flammes douces' },
+  { id: 'media-flavor-mango', kind: 'image', legacy: 'flavor-mango', alt: 'Mangue tropicale mûre et dés de mangue juteux' },
+  { id: 'media-flavor-barbecue', kind: 'image', legacy: 'flavor-barbecue', alt: 'Poulet grillé à la sauce barbecue fumée' },
+  { id: 'media-flavor-lemon-lime', kind: 'image', legacy: 'flavor-lemon-lime', alt: 'Citrons jaunes et verts frais avec éclats de jus' },
+]
+
+for (const asset of mediaAssets) {
+  insert(
+    'media_assets',
+    ['id', 'kind', 'public_key', 'staging_key', 'legacy_key', 'placeholder_key', 'sha256', 'mime_type', 'byte_size', 'verification_status', 'status', 'version', 'created_at', 'updated_at'],
+    [asset.id, asset.kind, '', '', asset.legacy, '/media/placeholder.svg', '', 'image/webp', 0, 'generated-placeholder', 'published', 1, NOW, NOW],
+  )
+  insert(
+    'media_asset_translations',
+    ['asset_id', 'locale', 'alt_text', 'caption', 'version', 'updated_at'],
+    [asset.id, 'fr', asset.alt, '', 1, NOW],
+  )
+}
+lines.push('')
+
+// Menu ----------------------------------------------------------------------
+for (const category of categories) {
+  insert(
+    'menu_categories',
+    ['id', 'sort_order', 'status', 'version', 'created_at', 'updated_at'],
+    [category.id, category.displayOrder ?? 0, 'published', 1, NOW, NOW],
+  )
+  insert(
+    'menu_category_translations',
+    ['category_id', 'locale', 'name', 'display_name', 'description', 'translation_status', 'version', 'updated_at'],
+    [category.id, 'fr', category.name ?? '', category.frenchName ?? '', category.description ?? '', 'verified', 1, NOW],
+  )
+}
+lines.push('')
+
+const itemAssetIds = {
+  'chicken-and-rice': 'media-dish-chicken-rice',
+  'the-wrapster': 'media-dish-chicken-wrap',
+  'flamin-wings': 'media-dish-peri-peri-wings',
+  'mega-feast': 'media-dish-feast-platter',
+  duo: 'media-gallery-shared-table',
+}
+
+function variantsForItem(item) {
+  if (Array.isArray(item.variants) && item.variants.length) {
+    return item.variants.map((variant, index) => ({
+      id: `${item.id}-variant-${index + 1}`,
+      name: variant.name ?? `Option ${index + 1}`,
+      priceMinor: toMinor(variant.priceMad),
+      needsConfirmation: bool(item.priceNeedsConfirmation),
+    }))
+  }
+
+  const result = []
+  if (Number.isFinite(Number(item.priceMad))) {
+    result.push({
+      id: `${item.id}-variant-price`,
+      name: item.mealPriceMad === item.priceMad ? 'Menu complet' : 'À la carte',
+      priceMinor: toMinor(item.priceMad),
+      needsConfirmation: bool(item.priceNeedsConfirmation),
+    })
+  }
+  if (Number.isFinite(Number(item.mealPriceMad)) && item.mealPriceMad !== item.priceMad) {
+    result.push({
+      id: `${item.id}-variant-meal`,
+      name: 'Formule menu',
+      priceMinor: toMinor(item.mealPriceMad),
+      needsConfirmation: bool(item.priceNeedsConfirmation),
+    })
+  }
+  return result
+}
+
+for (const item of menuItems) {
+  insert(
+    'menu_items',
+    ['id', 'category_id', 'sort_order', 'status', 'is_available', 'serves_code', 'portion_count', 'image_asset_id', 'price_needs_confirmation', 'version', 'created_at', 'updated_at'],
+    [
+      item.id,
+      item.categoryId,
+      item.displayOrder ?? 0,
+      'published',
+      bool(item.isAvailable !== false),
+      item.serves ?? '',
+      item.portionCount ?? null,
+      itemAssetIds[item.id] ?? null,
+      bool(item.priceNeedsConfirmation),
+      1,
+      NOW,
+      NOW,
+    ],
+  )
+  insert(
+    'menu_item_translations',
+    ['item_id', 'locale', 'name', 'description', 'serves_label', 'badge', 'translation_status', 'version', 'updated_at'],
+    [item.id, 'fr', item.name ?? '', item.description ?? '', item.serves ?? '', item.badge ?? '', 'verified', 1, NOW],
+  )
+
+  for (const variant of variantsForItem(item)) {
+    insert(
+      'menu_item_variants',
+      ['id', 'item_id', 'sort_order', 'price_mad_minor', 'status', 'is_available', 'price_needs_confirmation', 'version', 'created_at', 'updated_at'],
+      [variant.id, item.id, variantsForItem(item).findIndex((v) => v.id === variant.id), variant.priceMinor, 'published', 1, variant.needsConfirmation, 1, NOW, NOW],
+    )
+    insert(
+      'menu_item_variant_translations',
+      ['variant_id', 'locale', 'name', 'translation_status', 'version', 'updated_at'],
+      [variant.id, 'fr', variant.name, 'verified', 1, NOW],
+    )
+  }
+}
+lines.push('')
+
+for (const [index, itemId] of featuredIds.entries()) {
+  insert(
+    'featured_items',
+    ['id', 'surface', 'item_id', 'sort_order', 'status', 'version', 'created_at', 'updated_at'],
+    [`featured-home-${itemId}`, 'homepage', itemId, index + 1, 'published', 1, NOW, NOW],
+  )
+}
+lines.push('')
+
+// Pages and structured content ----------------------------------------------
+for (const pageId of ['home', 'menu']) {
+  insert(
+    'site_pages',
+    ['id', 'status', 'version', 'created_at', 'updated_at'],
+    [pageId, 'published', 1, NOW, NOW],
+  )
+}
+
+const contentBlocks = [
+  {
+    id: 'block-home-hero',
+    page: 'home',
+    type: 'hero',
+    key: 'hero',
+    order: 1,
+    data: {
+      eyebrow: 'Peri Peri Grill · Agadir Bay',
+      titleLines: [
+        { text: 'FRESH.' },
+        { text: 'FLAME-GRILLED.', accent: true },
+        { text: 'FULL OF FIRE.' },
+      ],
+      description: 'Poulet frais mariné 24h aux épices secrètes péri-péri, braisé à la flamme vive sur charbon de bois. Choisissez votre sauce et savourez la vraie grillade au cœur d’Agadir Bay.',
+      primaryCta: { label: 'Voir le menu', href: '/menu' },
+      secondaryCta: { label: 'Commander sur Glovo', href: restaurantData.links?.glovo ?? '' },
+      imageAssetId: 'media-hero-grilled-chicken',
+    },
+  },
+  {
+    id: 'block-home-flavors',
+    page: 'home',
+    type: 'flavor_section',
+    key: 'flavors',
+    order: 2,
+    data: flavorSection,
+  },
+  {
+    id: 'block-home-story',
+    page: 'home',
+    type: 'story',
+    key: 'story',
+    order: 3,
+    data: story,
+  },
+  {
+    id: 'block-home-gallery',
+    page: 'home',
+    type: 'gallery_section',
+    key: 'gallery',
+    order: 4,
+    data: gallerySection,
+  },
+  {
+    id: 'block-home-reviews',
+    page: 'home',
+    type: 'reviews_section',
+    key: 'reviews',
+    order: 5,
+    data: { eyebrow: 'Ce qu’on dit', titleLines: [{ text: 'LES AVIS.' }] },
+  },
+  {
+    id: 'block-home-visit',
+    page: 'home',
+    type: 'visit_section',
+    key: 'visit',
+    order: 6,
+    data: { eyebrow: 'Passez nous voir', titleLines: [{ text: 'ON VOUS ATTEND.' }] },
+  },
+  {
+    id: 'block-menu-heading',
+    page: 'menu',
+    type: 'heading',
+    key: 'menu-heading',
+    order: 1,
+    data: { eyebrow: 'La carte', titleLines: [{ text: 'NOTRE MENU.' }] },
+  },
+]
+
+for (const block of contentBlocks) {
+  insert(
+    'content_blocks',
+    ['id', 'page_id', 'block_type', 'block_key', 'locale', 'sort_order', 'data_json', 'status', 'version', 'created_at', 'updated_at'],
+    [block.id, block.page, block.type, block.key, 'fr', block.order, sqlJson(block.data), 'published', 1, NOW, NOW],
+  )
+}
+lines.push('')
+
+// Flavors -------------------------------------------------------------------
+const flavorAssetIds = {
+  'very-spicy': 'media-flavor-very-spicy',
+  'medium-spicy': 'media-flavor-medium-spicy',
+  mango: 'media-flavor-mango',
+  barbecue: 'media-flavor-barbecue',
+  'lemon-lime': 'media-flavor-lemon-lime',
+}
+
+for (const [index, flavor] of flavorItems.entries()) {
+  insert(
+    'flavors',
+    ['id', 'sort_order', 'theme_json', 'image_asset_id', 'status', 'version', 'created_at', 'updated_at'],
+    [flavor.id, index + 1, sqlJson(flavor.theme ?? {}), flavorAssetIds[flavor.id] ?? null, 'published', 1, NOW, NOW],
+  )
+  insert(
+    'flavor_translations',
+    ['flavor_id', 'locale', 'name', 'tagline', 'image_alt', 'translation_status', 'version', 'updated_at'],
+    [flavor.id, 'fr', flavor.name ?? '', flavor.tagline ?? '', flavor.imageAlt ?? '', 'verified', 1, NOW],
+  )
+}
+lines.push('')
+
+// Reviews -------------------------------------------------------------------
+for (const [index, review] of reviews.entries()) {
+  insert(
+    'reviews',
+    ['id', 'locale', 'quote', 'rating', 'reviewer', 'source', 'date_label', 'source_url', 'topic', 'author_label', 'is_translated', 'is_verified', 'sort_order', 'status', 'version', 'created_at', 'updated_at'],
+    [
+      review.id,
+      'fr',
+      review.quote ?? '',
+      review.rating ?? 5,
+      review.reviewer ?? '',
+      review.source ?? 'Google',
+      review.dateLabel ?? '',
+      review.sourceUrl ?? '',
+      review.topic ?? '',
+      review.authorLabel ?? '',
+      bool(review.translated),
+      0,
+      index + 1,
+      'published',
+      1,
+      NOW,
+      NOW,
+    ],
+  )
+}
+lines.push('')
+
+// Gallery -------------------------------------------------------------------
+const galleryAssets = [
+  { id: 'gallery-grill-flames-chicken', asset: 'media-gallery-grill-flames-chicken', aspect: 'landscape', role: 'anchor', position: '55% 50%', zoom: 1, kind: 'photo', alt: 'Flame-grilled chicken cooking over an open charcoal grill', title: 'Tout feu.', subtitle: 'Là où le goût commence.' },
+  { id: 'gallery-chef-grilling-chicken', asset: 'media-gallery-chef-grilling-chicken', aspect: 'portrait', role: 'action', position: '60% 45%', zoom: 1, kind: 'photo', alt: 'Chef turning grilled chicken over open flames with metal tongs', title: 'Tout le geste.', subtitle: 'Le grill donne le rythme.' },
+  { id: 'gallery-charred-chicken-closeup', asset: 'media-gallery-charred-chicken-closeup', aspect: 'square', role: 'detail', position: '50% 50%', zoom: 1, kind: 'photo', alt: 'Close-up of grilled chicken with caramelized charred edges', title: 'Tout le goût.', subtitle: 'Doré. Braisé. Péri-péri.' },
+  { id: 'gallery-shared-table', asset: 'media-gallery-shared-table', aspect: 'landscape', role: 'wide', position: '50% 55%', zoom: 1, kind: 'photo', alt: 'Shared table with grilled chicken, fries, rice, salad and sauces', title: 'À table.', subtitle: 'Les bons moments se partagent.' },
+  { id: 'gallery-peri-peri-sauces', asset: 'media-gallery-peri-peri-sauces', aspect: 'square', role: 'support', position: '50% 55%', zoom: 1.15, kind: 'photo', alt: 'Selection of sauces and dips served beside grilled food', title: 'Votre touche.', subtitle: 'À chacun son intensité.' },
+  { id: 'gallery-restaurant-atmosphere', asset: 'media-gallery-restaurant-atmosphere', aspect: 'portrait', role: 'portrait', position: '68% 50%', zoom: 1.12, kind: 'photo', alt: 'Warm restaurant dining scene with grilled food and guests', title: 'L’ambiance.', subtitle: 'La vie côté grill.' },
+]
+
+for (const [index, item] of galleryAssets.entries()) {
+  insert(
+    'gallery_items',
+    ['id', 'asset_id', 'aspect', 'layout_role', 'object_position', 'zoom', 'kind', 'sort_order', 'status', 'version', 'created_at', 'updated_at'],
+    [item.id, item.asset, item.aspect, item.role, item.position, item.zoom, item.kind, index + 1, 'published', 1, NOW, NOW],
+  )
+  insert(
+    'gallery_item_translations',
+    ['gallery_id', 'locale', 'alt_text', 'caption', 'title', 'subtitle', 'translation_status', 'version', 'updated_at'],
+    [item.id, 'fr', item.alt, '', item.title, item.subtitle, 'verified', 1, NOW],
+  )
+}
+
+for (const [index, reel] of galleryReels.entries()) {
+  const id = `reel-${reel.id ?? index + 1}`
+  const assetId = {
+    'reel-flame': 'media-gallery-grill-flames-chicken',
+    'reel-grill': 'media-gallery-chef-grilling-chicken',
+    'reel-chicken': 'media-gallery-charred-chicken-closeup',
+    'reel-sauces': 'media-gallery-peri-peri-sauces',
+  }[reel.id ?? ''] ?? 'media-gallery-grill-flames-chicken'
+  insert(
+    'gallery_items',
+    ['id', 'asset_id', 'aspect', 'layout_role', 'object_position', 'zoom', 'kind', 'sort_order', 'status', 'version', 'created_at', 'updated_at'],
+    [id, assetId, 'portrait', '', reel.objectPosition ?? 'center', 1, 'video_poster', index + 1, 'published', 1, NOW, NOW],
+  )
+  insert(
+    'gallery_item_translations',
+    ['gallery_id', 'locale', 'alt_text', 'caption', 'title', 'subtitle', 'translation_status', 'version', 'updated_at'],
+    [id, 'fr', reel.alt ?? '', '', reel.title ?? '', reel.subtitle ?? '', 'verified', 1, NOW],
+  )
+}
+lines.push('')
+
+// SEO and fact verification -------------------------------------------------
+insert(
+  'seo_pages',
+  ['page_id', 'locale', 'meta_title', 'meta_description', 'canonical_path', 'robots', 'social_image_asset_id', 'structured_data_json', 'is_verified', 'version', 'updated_at'],
+  ['home', 'fr', 'Peri Peri Grill — Agadir Bay | Flame-Grilled Chicken', 'Peri Peri Grill in Agadir Bay — fresh flame-grilled chicken, peri-peri flavour, signature platters, wings, wraps and your choice of heat. Open late until 02:00.', '/', 'index, follow', null, '{}', 0, 1, NOW],
+)
+insert(
+  'seo_pages',
+  ['page_id', 'locale', 'meta_title', 'meta_description', 'canonical_path', 'robots', 'social_image_asset_id', 'structured_data_json', 'is_verified', 'version', 'updated_at'],
+  ['menu', 'fr', 'Notre menu | Peri Peri Grill Agadir Bay', 'Découvrez les plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill à Agadir Bay.', '/menu', 'index, follow', null, '{}', 0, 1, NOW],
+)
+lines.push('')
+
+const unverifiedFacts = [
+  ['unverified-rating', 'restaurant', 'primary', 'publicInfo.rating', String(publicFacts?.rating ?? ''), 'Note agrégée à confirmer sur une source visible et à jour.'],
+  ['unverified-review-count', 'restaurant', 'primary', 'publicInfo.reviewCount', String(publicFacts?.reviewCount ?? ''), 'Nombre d’avis à confirmer sur une source visible et à jour.'],
+  ['unverified-price-range', 'restaurant', 'primary', 'publicInfo.priceRange', JSON.stringify(publicFacts?.priceRange ?? {}), 'Fourchette de prix à confirmer à partir de la carte actuelle.'],
+  ['unverified-coordinates', 'restaurant', 'primary', 'geo', '30.4035,-9.5818', 'Coordonnées présentes dans le JSON-LD actuel mais non vérifiées avec le propriétaire.'],
+  ['unverified-hours', 'restaurant', 'primary', 'publicInfo.hours', JSON.stringify(publicFacts?.hours ?? []), 'Horaires à confirmer, notamment les fermetures après minuit.'],
+  ['unverified-generated-media', 'media', 'registry', 'images', 'temporary-generated', 'Toutes les images actuelles sont des visuels de démonstration générés, pas des photos du restaurant.'],
+  ['unverified-delivery-method', 'restaurant', 'primary', 'schema.potentialAction.deliveryMethod', 'DeliveryModeDirectDownload', 'Méthode de livraison incorrecte dans le JSON-LD actuel.'],
+]
+
+for (const fact of unverifiedFacts) {
+  insert(
+    'unverified_facts',
+    ['id', 'entity_type', 'entity_id', 'field_name', 'current_value', 'reason', 'status', 'created_at', 'updated_at'],
+    [fact[0], fact[1], fact[2], fact[3], fact[4], fact[5], 'pending', NOW, NOW],
+  )
+}
+lines.push('')
+
+insert(
+  'publication_versions',
+  ['version', 'snapshot_key', 'checksum_sha256', 'publication_state', 'published_at', 'published_by', 'notes'],
+  [0, 'legacy:static-build', '', 'bootstrapping', NOW, 'system', 'Point de départ avant la première publication pilotée par le tableau de bord.'],
+)
+insert(
+  'publication_state',
+  ['id', 'version', 'snapshot_key', 'checksum_sha256', 'publication_state', 'published_at', 'published_by', 'version_lock'],
+  ['current', 0, 'legacy:static-build', '', 'bootstrapping', NOW, 'system', 1],
+)
+insert(
+  'admin_settings',
+  ['key', 'value_json', 'updated_at', 'version'],
+  ['dashboard.defaultLocale', sqlJson('fr'), NOW, 1],
+)
+insert(
+  'admin_settings',
+  ['key', 'value_json', 'updated_at', 'version'],
+  ['dashboard.timezone', sqlJson('Africa/Casablanca'), NOW, 1],
+)
+
+fs.mkdirSync(path.dirname(OUTPUT), { recursive: true })
+fs.writeFileSync(OUTPUT, `${lines.join('\n')}\n`, 'utf8')
+
+const itemCount = menuItems.length
+const variantCount = menuItems.reduce((total, item) => total + variantsForItem(item).length, 0)
+console.log(
+  `Generated ${path.relative(ROOT, OUTPUT)}: ${categories.length} categories, ${itemCount} dishes, ${variantCount} price variants, ${reviews.length} reviews.`,
+)

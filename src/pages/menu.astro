@@ -1,0 +1,15 @@
+---
+import MenuPageView from '../components/pages/MenuPageView.astro';
+import { DEFAULT_LOCALE } from '../lib/contracts/locales';
+import { getPublicMenuCatalog } from '../lib/public/menu-catalog';
+import { getPublicSiteContent } from '../lib/public/site-content';
+
+export const prerender = false;
+
+const [catalog, site] = await Promise.all([
+  getPublicMenuCatalog(DEFAULT_LOCALE),
+  getPublicSiteContent(DEFAULT_LOCALE),
+]);
+---
+
+<MenuPageView locale={DEFAULT_LOCALE} catalog={catalog} site={site} />

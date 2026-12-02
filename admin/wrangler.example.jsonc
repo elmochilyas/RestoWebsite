@@ -1,0 +1,70 @@
+{
+  // Template for the separate admin Worker. Copy to admin/wrangler.jsonc and
+  // fill from deployment secrets when the client Cloudflare account exists.
+  // Every route below must also be covered by a Cloudflare Access application
+  // with an exact-email allow policy. Do not expose workers.dev or preview URLs
+  // unless an equivalent Access policy protects that exact hostname.
+  "name": "periperigrill-admin",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    {
+      "pattern": "${ADMIN_HOSTNAME}/*",
+      "zone_name": "${CLOUDFLARE_ZONE_NAME}"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "${ADMIN_D1_NAME}",
+      "database_id": "${ADMIN_D1_ID}",
+      "migrations_dir": "../db/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "PUBLICATION_STATE",
+      "id": "${PUBLICATION_STATE_KV_ID}"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CONTENT_SNAPSHOTS",
+      "bucket_name": "${CONTENT_SNAPSHOTS_BUCKET}"
+    },
+    {
+      "binding": "MEDIA_PUBLIC",
+      "bucket_name": "${MEDIA_PUBLIC_BUCKET}"
+    },
+    {
+      "binding": "MEDIA_STAGING",
+      "bucket_name": "${MEDIA_STAGING_BUCKET}"
+    }
+  ],
+  "services": [
+    {
+      "binding": "PUBLIC_WORKER",
+      "service": "${PUBLIC_WORKER_NAME}"
+    }
+  ],
+  // The service binding calls the public Worker's protected revalidation and
+  // media-revocation hook. ADMIN_REVALIDATION_TOKEN must be a Worker secret set
+  // identically on both Workers, never a plain variable.
+  "vars": {
+    "APP_ENV": "${APP_ENV}",
+    "PUBLIC_SITE_URL": "${PUBLIC_SITE_URL}",
+    "ADMIN_BASE_URL": "${ADMIN_BASE_URL}",
+    "DEFAULT_LOCALE": "fr",
+    "ALLOW_DEV_AUTH_BYPASS": "false",
+    "ADMIN_ALLOWED_EMAILS": "${ADMIN_ALLOWED_EMAILS}",
+    "CF_ACCESS_TEAM_DOMAIN": "${CF_ACCESS_TEAM_DOMAIN}",
+    "CF_ACCESS_AUD": "${CF_ACCESS_AUD}"
+  }
+}

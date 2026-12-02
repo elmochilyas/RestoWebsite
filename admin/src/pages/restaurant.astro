@@ -1,0 +1,88 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.restaurant.label}
+  navKey="restaurant"
+  description={dict.nav.restaurant.description}
+>
+  <div class="section-stack">
+    <div class="admin-status-slot" data-restaurant-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+
+    <section class="card" aria-labelledby="restaurant-workspace-title">
+      <div class="card-head">
+        <h3 id="restaurant-workspace-title">{dict.restaurantPage.detailsTitle}</h3>
+        <button class="button secondary small" type="button" data-restaurant-reload>{dict.restaurantPage.refreshButton}</button>
+      </div>
+      <p class="notice">
+        {dict.restaurantPage.desc}
+      </p>
+      <div class="action-bar">
+        <a class="inline-link" href="/preview">{dict.restaurantPage.viewPreview}</a>
+        <a class="inline-link" href="/publication">{dict.restaurantPage.publishChanges}</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="restaurant-details-title">
+      <div class="card-head">
+        <h3 id="restaurant-details-title">{dict.restaurantPage.detailsTitle}</h3>
+        <span>{dict.restaurantPage.detailsSubtitle}</span>
+      </div>
+      <div data-restaurant-details>
+        <div class="skeleton" data-skeleton style="min-height:200px"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="restaurant-links-title">
+      <div class="card-head">
+        <h3 id="restaurant-links-title">{dict.restaurantPage.linksTitle}</h3>
+        <span data-restaurant-links-count></span>
+      </div>
+      <div data-restaurant-link-create></div>
+      <div class="content-editor-list" data-restaurant-links>
+        <div class="skeleton" data-skeleton style="min-height:200px"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="restaurant-hours-title">
+      <div class="card-head">
+        <h3 id="restaurant-hours-title">{dict.restaurantPage.hoursTitle}</h3>
+        <span data-restaurant-hours-count></span>
+      </div>
+      <div data-restaurant-hours>
+        <div class="skeleton" data-skeleton style="min-height:240px"></div>
+      </div>
+      <div data-restaurant-hours-verification></div>
+    </section>
+
+    <section class="card" aria-labelledby="restaurant-special-hours-title">
+      <div class="card-head">
+        <h3 id="restaurant-special-hours-title">{dict.restaurantPage.specialHoursTitle}</h3>
+        <span data-restaurant-special-hours-count></span>
+      </div>
+      <div data-restaurant-special-hour-create data-restaurant-special-hours-create></div>
+      <div class="content-editor-list" data-restaurant-special-hours>
+        <div class="skeleton" data-skeleton style="min-height:160px"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="restaurant-facts-title">
+      <div class="card-head">
+        <h3 id="restaurant-facts-title">{dict.restaurantPage.factsTitle}</h3>
+        <span data-restaurant-facts-count></span>
+      </div>
+      <div class="content-editor-list" data-restaurant-facts>
+        <div class="skeleton" data-skeleton style="min-height:160px"></div>
+      </div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import '../scripts/restaurant'
+</script>

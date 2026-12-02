@@ -1,0 +1,108 @@
+name: CD (Manual Release Only)
+
+# Disabled by default. No push or pull_request triggers.
+# Requires:
+#   1. Repository variable ENABLE_REMOTE_DEPLOY == 'true'
+#   2. Manual workflow_dispatch from an approved branch (main)
+#   3. Successful staging deploy + smoke tests on the exact same commit SHA
+#   4. Explicit confirmation string and GitHub Environment approval
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Target release stage'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      confirm_release:
+        description: 'Type DEPLOY-STAGING or DEPLOY-PRODUCTION to confirm'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    if: >-
+      vars.ENABLE_REMOTE_DEPLOY == 'true' &&
+      github.ref == 'refs/heads/main' &&
+      (
+        (inputs.target_environment == 'staging' && inputs.confirm_release == 'DEPLOY-STAGING') ||
+        (inputs.target_environment == 'production' && inputs.confirm_release == 'DEPLOY-PRODUCTION')
+      )
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:privacy
+      - run: npm run verify:i18n-seo
+      - run: npm run lint
+      - run: npm run db:migrate:local
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:admin
+      - run: npm run verify:artifacts
+
+  deploy-staging:
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify staging credentials and Access configuration
+        run: |
+          test -n "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          test -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+          test -n "${{ vars.STAGING_PUBLIC_SITE_URL }}"
+          test -n "${{ vars.STAGING_ADMIN_BASE_URL }}"
+          test -n "${{ vars.STAGING_CF_ACCESS_TEAM_DOMAIN }}"
+          test -n "${{ secrets.STAGING_CF_ACCESS_AUD }}"
+          test -n "${{ secrets.STAGING_ADMIN_ALLOWED_EMAILS }}"
+          test -n "${{ secrets.STAGING_ADMIN_REVALIDATION_TOKEN }}"
+      - name: Deploy staging Workers & smoke-test (template ready for credentials)
+        run: |
+          echo "Staging deployment gated until real Cloudflare credentials are provisioned."
+          echo "Commit SHA: ${{ github.sha }}"
+
+  deploy-production:
+    needs: deploy-staging
+    if: inputs.target_environment == 'production' && inputs.confirm_release == 'DEPLOY-PRODUCTION'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify production credentials, Access policy, and backup readiness
+        run: |
+          test -n "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          test -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+          test -n "${{ vars.PROD_PUBLIC_SITE_URL }}"
+          test -n "${{ vars.PROD_ADMIN_BASE_URL }}"
+          test -n "${{ vars.PROD_CF_ACCESS_TEAM_DOMAIN }}"
+          test -n "${{ secrets.PROD_CF_ACCESS_AUD }}"
+          test -n "${{ secrets.PROD_ADMIN_ALLOWED_EMAILS }}"
+          test -n "${{ secrets.PROD_ADMIN_REVALIDATION_TOKEN }}"
+      - name: Deploy production Workers & smoke-test (template ready for credentials)
+        run: |
+          echo "Production deployment gated until staging smoke tests and manual approval pass."
+          echo "Commit SHA: ${{ github.sha }}"

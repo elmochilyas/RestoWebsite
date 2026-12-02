@@ -1,0 +1,115 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.publication.label}
+  navKey="publication"
+  description={dict.nav.publication.description}
+>
+  <div class="section-stack">
+    <div class="admin-status-slot" data-publication-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+
+    <section class="card" aria-labelledby="publication-current-title">
+      <div class="card-head">
+        <h3 id="publication-current-title">{dict.publicationPage.currentSectionTitle}</h3>
+        <span>{dict.publicationPage.nextStateSubtitle}</span>
+      </div>
+      <div data-publication-current>
+        <div class="summary-row">
+          {[dict.publicationPage.currentVersionLabel, dict.publicationPage.pendingChangesLabel, dict.publicationPage.nextVersionLabel].map((label) => (
+            <div class="summary-item"><span class="summary-label">{label}</span><strong class="summary-value">—</strong><span class="summary-note">{dict.common.loading}</span></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="verify-before-publish-title">
+      <div class="card-head">
+        <h3 id="verify-before-publish-title">{dict.publicationPage.verifySectionTitle}</h3>
+        <button class="button secondary small" type="button" data-publication-reload>{dict.publicationPage.refreshStatusButton}</button>
+      </div>
+      <div data-publication-check><p class="muted">{dict.publicationPage.checkingMsg}</p></div>
+      <details class="context-help">
+        <summary>{dict.publicationPage.helpTitle}</summary>
+        <div>
+          {dict.publicationPage.helpBody}
+        </div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="publish-title">
+      <div class="card-head">
+        <h3 id="publish-title">{dict.publicationPage.publishButton}</h3>
+        <a class="inline-link" href="/preview">{dict.publicationPage.previewLink}</a>
+      </div>
+      <p class="intro">{dict.publicationPage.desc}</p>
+      <div class="field">
+        <label class="field-label" for="publication-notes">{dict.publicationPage.notesLabel}</label>
+        <input
+          class="input"
+          id="publication-notes"
+          type="text"
+          maxlength="500"
+          data-publication-notes
+          placeholder={dict.publicationPage.notesPlaceholder}
+        />
+      </div>
+      <div class="action-bar" style="margin-top:16px">
+        <button class="button primary" type="button" data-publication-publish>{dict.publicationPage.publishButton}</button>
+        <a class="inline-link" href="/preview">{dict.publicationPage.previewLink}</a>
+      </div>
+    </section>
+
+    <div class="panel-grid">
+      <section class="card" aria-labelledby="publication-history-title">
+        <div class="card-head">
+          <h3 id="publication-history-title">{dict.publicationPage.historyTitle}</h3>
+          <span>{dict.publicationPage.historySubtitle}</span>
+        </div>
+        <div data-publication-history></div>
+      </section>
+
+      <section class="card" aria-labelledby="rollback-title">
+        <div class="card-head">
+          <h3 id="rollback-title">{dict.publicationPage.rollbackTitle}</h3>
+          <span>{dict.publicationPage.rollbackSubtitle}</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="publication-rollback-version">{dict.publicationPage.rollbackVersionLabel}</label>
+          <select class="input" id="publication-rollback-version" data-publication-rollback-version>
+            <option value="">{dict.publicationPage.rollbackPlaceholder}</option>
+          </select>
+        </div>
+        <div class="action-bar" style="margin-top:16px">
+          <button class="button danger" type="button" data-publication-rollback>{dict.publicationPage.rollbackButton}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="confirm-dialog" data-publication-confirm aria-labelledby="publish-confirm-title">
+    <form method="dialog">
+      <div>
+        <h2 id="publish-confirm-title">{dict.publicationPage.confirmModalTitle}</h2>
+      </div>
+      <div class="confirm-details" data-publication-confirm-details></div>
+      <div>
+        <strong class="field-label">{dict.publicationPage.confirmWarningsLabel}</strong>
+        <ul class="confirm-warnings" data-publication-confirm-warnings></ul>
+      </div>
+      <div class="action-bar">
+        <button class="button primary" type="button" data-publication-confirm-publish>{dict.publicationPage.confirmPublishButton}</button>
+        <button class="button secondary" type="button" value="cancel" data-publication-confirm-cancel>{dict.publicationPage.confirmCancelButton}</button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import '../scripts/publication'
+</script>

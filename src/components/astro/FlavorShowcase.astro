@@ -1,0 +1,234 @@
+---
+import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary } from '../../lib/i18n';
+import type { FlavorItem, SectionHeading } from '../../lib/public/site-content';
+import Container from '../ui/Container.astro';
+
+interface Props {
+  section: SectionHeading;
+  flavors: FlavorItem[];
+  locale?: LocaleCode;
+}
+
+const { section, flavors, locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
+---
+
+<section
+  id="heat"
+  aria-labelledby="flavor-showcase-title"
+  class="relative overflow-hidden bg-coal-950 py-12 sm:py-14 lg:py-16 text-cream border-t border-white/5"
+>
+  {/* Ambient flame aura background */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[650px] rounded-full bg-radial from-peri-red/10 via-ember/5 to-transparent blur-3xl"
+  />
+
+  <Container>
+    {/* Section Header: Minimal, bold, tight vertical gap */}
+    <div class="mb-7 sm:mb-9 text-center max-w-2xl mx-auto">
+      <div class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-peri-red mb-2">
+        <Flame className="size-4 text-peri-red animate-pulse" aria-hidden="true" />
+        <span>{section.eyebrow}</span>
+      </div>
+
+      <h2
+        id="flavor-showcase-title"
+        class="font-display text-3xl uppercase tracking-tight text-cream sm:text-4xl lg:text-5xl"
+      >
+        {section.titleLines.map((line, index) => (
+          <span class:list={[{ 'text-peri-red': line.accent || index === 1 }]}>{line.text}{index < section.titleLines.length - 1 ? ' ' : ''}</span>
+        ))}
+      </h2>
+    </div>
+
+    {/* ── Desktop Balanced 5-Column Grid ── */}
+    <div
+      role="list"
+      aria-label={dict.flavors.listAria}
+      class="hidden lg:grid lg:grid-cols-5 lg:gap-4 xl:gap-5"
+    >
+      {flavors.map((flavor) => (
+        <article
+          role="listitem"
+          class={`group relative flex h-[360px] xl:h-[380px] flex-col justify-between items-center text-center rounded-3xl p-5 xl:p-6 bg-gradient-to-b ${flavor.theme.bgGradient} border ${flavor.theme.borderColor} ${flavor.theme.borderHoverColor} ${flavor.theme.shadowClass} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
+        >
+          {/* Subtle Glossy Surface Sheen */}
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 top-0 h-44 rounded-t-3xl bg-gradient-to-b from-white/[0.14] via-white/[0.04] to-transparent"
+          />
+
+          {/* Ambient Glow behind illustration */}
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 size-48 rounded-full blur-2xl opacity-40 group-hover:opacity-65 transition-opacity duration-300"
+            style={`background: radial-gradient(circle, ${flavor.theme.glowColor} 0%, transparent 70%);`}
+          />
+
+          {/* Priority 1: Large Food Illustration (55-60% of card) */}
+          <div class="relative z-10 flex h-[210px] xl:h-[225px] w-full items-center justify-center pt-2">
+            <img
+              src={flavor.image}
+              alt={flavor.imageAlt}
+              width="240"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-auto max-w-[92%] object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+
+          {/* Priority 2 & 3: Bold Flavor Name + Short Tagline */}
+          <div class="relative z-10 w-full mt-auto pt-2 pb-1 text-center">
+            <h3 class="font-display text-2xl xl:text-[1.75rem] uppercase tracking-tight text-white leading-tight font-black drop-shadow-sm">
+              {flavor.name}
+            </h3>
+            <p
+              class={`mt-1.5 text-xs xl:text-[13px] font-extrabold uppercase tracking-[0.14em] drop-shadow-sm ${flavor.theme.taglineColor}`}
+            >
+              {flavor.tagline}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    {/* ── Mobile Horizontal Accessible Carousel ── */}
+    <div class="lg:hidden relative">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <p id="flavor-swipe-hint" class="text-sm font-semibold text-cream">{dict.flavors.swipeHint}</p>
+          <p class="mt-1 text-xs text-cream/60"><span id="flavor-position" aria-live="polite" aria-atomic="true">1 / {flavors.length}</span> {dict.flavors.flavorsLabel}</p>
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <button id="flavor-prev-btn" type="button" aria-label={dict.flavors.prevAria} aria-controls="flavor-carousel-track" disabled class="flavor-nav"><ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></button>
+          <button id="flavor-next-btn" type="button" aria-label={dict.flavors.nextAria} aria-controls="flavor-carousel-track" class="flavor-nav"><ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div
+        id="flavor-carousel-track"
+        tabindex="0"
+        role="region"
+        aria-label={dict.flavors.listAria}
+        aria-describedby="flavor-swipe-hint"
+        class="flavor-track outline-none focus-visible:ring-2 focus-visible:ring-peri-red"
+      >
+        {flavors.map((flavor, index) => (
+          <article
+            data-flavor-card
+            data-card-index={index}
+            class={`flavor-card relative flex-none h-[345px] sm:h-[365px] flex flex-col justify-between items-center text-center rounded-3xl p-5 bg-gradient-to-b ${flavor.theme.bgGradient} border ${flavor.theme.borderColor} shadow-lg overflow-hidden`}
+          >
+            {/* Glossy Surface Sheen */}
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-x-0 top-0 h-36 rounded-t-3xl bg-gradient-to-b from-white/[0.14] to-transparent"
+            />
+
+            {/* Ambient Glow */}
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute top-8 left-1/2 -translate-x-1/2 size-40 rounded-full blur-2xl opacity-40"
+              style={`background: radial-gradient(circle, ${flavor.theme.glowColor} 0%, transparent 70%);`}
+            />
+
+            {/* Large Food Illustration */}
+            <div class="relative z-10 flex h-[195px] sm:h-[210px] w-full items-center justify-center pt-2">
+              <img
+                src={flavor.image}
+                alt={flavor.imageAlt}
+                width="200"
+                height="200"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-auto max-w-[90%] object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
+              />
+            </div>
+
+            {/* Bold Flavor Name & Short Tagline */}
+            <div class="relative z-10 w-full mt-auto pt-2 pb-1 text-center">
+              <h3 class="font-display text-xl sm:text-2xl uppercase tracking-tight text-white leading-tight font-black drop-shadow-sm">
+                {flavor.name}
+              </h3>
+              <p
+                class={`mt-1.5 text-xs font-extrabold uppercase tracking-[0.14em] drop-shadow-sm ${flavor.theme.taglineColor}`}
+              >
+                {flavor.tagline}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="flex justify-center" role="group" aria-label={dict.flavors.chooseFlavorAria}>
+        {flavors.map((flavor, index) => (
+          <button type="button" class="flavor-carousel-dot" data-dot-index={index}
+            aria-label={`${dict.flavors.viewFlavorAriaPrefix}${flavor.name}`} aria-controls="flavor-carousel-track"
+            aria-current={index === 0 ? 'true' : 'false'}><span /></button>
+        ))}
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .flavor-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 0 12px; }
+  .flavor-track::-webkit-scrollbar { display: none; }
+  .flavor-track::after { content: ''; flex: 0 0 calc(18% - 16px); }
+  .flavor-card { width: 82%; scroll-snap-align: start; }
+  .flavor-nav { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #fff4; border-radius: 50%; background: #ffffff0a; color: var(--color-cream); cursor: pointer; }
+  .flavor-nav:disabled { opacity: .3; cursor: default; }
+  .flavor-nav:not(:disabled):hover { background: #ffffff18; }
+  .flavor-carousel-dot { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .flavor-carousel-dot span { width: 8px; height: 4px; border-radius: 4px; background: #ffffff50; }
+  .flavor-carousel-dot[aria-current="true"] span { width: 24px; background: var(--color-peri-red); }
+  .flavor-nav:focus-visible, .flavor-carousel-dot:focus-visible { outline: 2px solid var(--color-peri-red); outline-offset: 3px; }
+  @media (min-width: 640px) {
+    .flavor-card { width: 44%; }
+    .flavor-track::after { flex-basis: calc(56% - 16px); }
+  }
+</style>
+
+<script>
+  function setupFlavorCarousel() {
+    const track = document.getElementById('flavor-carousel-track');
+    const prev = document.querySelector<HTMLButtonElement>('#flavor-prev-btn');
+    const next = document.querySelector<HTMLButtonElement>('#flavor-next-btn');
+    const position = document.getElementById('flavor-position');
+    const dots = document.querySelectorAll<HTMLButtonElement>('.flavor-carousel-dot');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-flavor-card]'));
+    if (!track || !prev || !next || !position || !cards.length || track.dataset.ready) return;
+    track.dataset.ready = 'true';
+    let current = 0;
+    const sync = () => {
+      const left = track.getBoundingClientRect().left;
+      current = cards.reduce((nearest, card, i) =>
+        Math.abs(card.getBoundingClientRect().left - left) < Math.abs(cards[nearest].getBoundingClientRect().left - left) ? i : nearest, 0);
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+      position.textContent = `${current + 1} / ${cards.length}`;
+      prev.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    const go = (index: number) => {
+      const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
+      track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+    track.addEventListener('scroll', sync, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      go(event.key === 'Home' ? 0 : event.key === 'End' ? cards.length - 1 : current + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    new ResizeObserver(sync).observe(track);
+    sync();
+  }
+  setupFlavorCarousel();
+  document.addEventListener('astro:page-load', setupFlavorCarousel);
+</script>

@@ -1,0 +1,172 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { MEDIA_FORMAT_NOTICE } from '../lib/capabilities'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+const isAr = dict.locale === 'ar'
+const isEn = dict.locale === 'en'
+---
+
+<AdminLayout
+  title={dict.nav.media.label}
+  navKey="media"
+  description={dict.nav.media.description}
+>
+  <div class="admin-status-slot" data-media-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+  <details class="media-guidance"><summary>{isAr ? 'الصيغ المدعومة وإرشادات الوسائط' : isEn ? 'Supported formats & media guidance' : 'Formats acceptés et conseils pour vos médias'}</summary>
+  <div data-media-capability-notice class="media-notice-slot" aria-live="polite"><div class="notice"><span class="media-capability-line">{MEDIA_FORMAT_NOTICE}</span><span class="media-capability-line">{isAr ? 'جاري فحص إمكانيات المتصفح…' : isEn ? 'Checking browser capabilities…' : 'Vérification des capacités du navigateur…'}</span></div></div>
+  </details>
+  <div data-media-usage class="publication-strip media-usage-strip" aria-label={dict.nav.media.label}><span class="publication-version">—</span><span class="publication-detail">{dict.common.loading}</span></div>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="media-filters-title">
+    <div class="card-head">
+      <h3 id="media-filters-title">{isAr ? 'البحث والتصفية' : isEn ? 'Search & filters' : 'Recherche et filtres'}</h3>
+      <span>{isAr ? 'تبقى الملفات خاصة حتى تؤكد نشرها' : isEn ? 'Files remain private until published' : 'Les fichiers restent privés tant qu’ils ne sont pas publiés'}</span>
+    </div>
+    <div class="filter-grid">
+      <label class="field">
+        <span class="field-label">{isAr ? 'البحث' : isEn ? 'Search' : 'Rechercher'}</span>
+        <input class="input" type="search" data-media-search placeholder={isAr ? 'العنوان أو النص البديل' : isEn ? 'Title or alt text' : 'Titre ou texte alternatif'} />
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'النوع' : isEn ? 'Type' : 'Type'}</span>
+        <select class="input" data-media-kind>
+          <option value="all">{isAr ? 'كافة الأنواع' : isEn ? 'All types' : 'Tous les types'}</option>
+          <option value="image">{isAr ? 'صور' : isEn ? 'Images' : 'Images'}</option>
+          <option value="video">{isAr ? 'فيديو' : isEn ? 'Videos' : 'Vidéos'}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'الحالة' : isEn ? 'Status' : 'Statut'}</span>
+        <select class="input" data-media-status-filter>
+          <option value="all">{isAr ? 'كافة الحالات' : isEn ? 'All statuses' : 'Tous les statuts'}</option>
+          <option value="staging">{isAr ? 'خاص' : isEn ? 'Private' : 'Privés'}</option>
+          <option value="published">{isAr ? 'منشور' : isEn ? 'Published' : 'Publiés'}</option>
+          <option value="archived">{isAr ? 'مؤرشف' : isEn ? 'Archived' : 'Archivés'}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'المصدر' : isEn ? 'Provenance' : 'Origine'}</span>
+        <select class="input" data-media-provenance>
+          <option value="all">{isAr ? 'كافة المصادر' : isEn ? 'All sources' : 'Toutes les origines'}</option>
+          <option value="illustration">{isAr ? 'رسم توضيحي' : isEn ? 'Illustration' : 'Illustration'}</option>
+          <option value="restaurant-photo-unverified">{isAr ? 'صورة مطعم — غير مؤكدة' : isEn ? 'Restaurant photo — unverified' : 'Photo du restaurant — non vérifiée'}</option>
+          <option value="restaurant-photo-owner-confirmed">{isAr ? 'صورة مطعم — مؤكدة من المالك' : isEn ? 'Restaurant photo — owner confirmed' : 'Photo du restaurant — confirmée par le propriétaire'}</option>
+          <option value="temporary-placeholder">{isAr ? 'صورة مؤقتة' : isEn ? 'Temporary placeholder' : 'Image temporaire'}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'ترتيب حسب' : isEn ? 'Sort by' : 'Trier par'}</span>
+        <select class="input" data-media-sort>
+          <option value="newest">{isAr ? 'الأحدث' : isEn ? 'Newest' : 'Plus récents'}</option>
+          <option value="oldest">{isAr ? 'الأقدم' : isEn ? 'Oldest' : 'Plus anciens'}</option>
+          <option value="name">{isAr ? 'الاسم' : isEn ? 'Name' : 'Nom'}</option>
+          <option value="size">{isAr ? 'الحجم' : isEn ? 'Size' : 'Taille'}</option>
+        </select>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="button secondary" type="button" data-media-reload>{isAr ? 'تحديث القائمة' : isEn ? 'Refresh list' : 'Actualiser la liste'}</button>
+      <button class="button secondary" type="button" data-media-picker-demo>{isAr ? 'اختيار لطبق' : isEn ? 'Select for dish' : 'Sélectionner pour un plat'}</button>
+      <span class="field-hint" data-media-picker-result aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="media-upload-title">
+    <div class="card-head">
+      <h3 id="media-upload-title">{isAr ? 'إضافة وسائط' : isEn ? 'Add media' : 'Ajouter un média'}</h3>
+      <span>{isAr ? 'المعالجة والتحسين محلياً في متصفحك' : isEn ? 'Browser-side preparation & optimization' : 'Préparation et optimisation dans votre navigateur'}</span>
+    </div>
+    <div class="form-grid">
+      <label class="field">
+        <span class="field-label">{isAr ? 'الملف المصدر' : isEn ? 'Source file' : 'Fichier source'}</span>
+        <input
+          class="input"
+          type="file"
+          data-media-file
+          accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,video/mp4,video/webm"
+        />
+        <span class="field-hint">{isAr ? 'JPEG, PNG, WebP, AVIF, MP4 H.264 أو WebM. الحجم الأقصى 500 ميغابايت قبل المعالجة.' : isEn ? 'JPEG, PNG, WebP, AVIF, MP4 H.264 or WebM. 500 MB max before processing.' : 'JPEG, PNG, WebP, AVIF, MP4 H.264 ou WebM. 500 Mo maximum avant traitement.'}</span>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'الاستخدام المستهدف' : isEn ? 'Intended usage' : 'Usage prévu'}</span>
+        <select class="input" data-media-purpose>
+          <option value="general">{isAr ? 'عام' : isEn ? 'General' : 'Général'}</option>
+          <option value="menu-card">{isAr ? 'قائمة الطعام' : isEn ? 'Menu card' : 'Carte du restaurant'}</option>
+          <option value="featured">{isAr ? 'طبق مميز' : isEn ? 'Featured dish' : 'Plat à la une'}</option>
+          <option value="gallery">{isAr ? 'المعرض' : isEn ? 'Gallery' : 'Galerie'}</option>
+          <option value="hero">{isAr ? 'صورة الغلاف' : isEn ? 'Hero banner' : 'Bannière'}</option>
+          <option value="social">{isAr ? 'شبكات التواصل' : isEn ? 'Social sharing' : 'Réseaux sociaux'}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'العنوان' : isEn ? 'Title' : 'Titre'}</span>
+        <input class="input" type="text" data-media-title maxlength="200" placeholder={isAr ? 'مثال: صالة المطعم' : isEn ? 'e.g. Dining room' : 'Ex. : Notre salle'} />
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'النص البديل' : isEn ? 'Alt text' : 'Texte alternatif'}</span>
+        <input class="input" type="text" data-media-alt maxlength="500" placeholder={isAr ? 'صف ما تظهره الصورة' : isEn ? 'Describe what the image shows' : 'Décrivez ce que montre l’image'} />
+        <span class="field-hint">{isAr ? 'إلزامي إلا إذا كانت الصورة ديكورية فقط.' : isEn ? 'Required unless the image is purely decorative.' : 'Obligatoire, sauf si l’image est décorative.'}</span>
+      </label>
+      <label class="checkbox" data-media-decorative-label>
+        <input type="checkbox" data-media-decorative />
+        <span>{isAr ? 'صورة ديكورية فقط' : isEn ? 'Purely decorative image' : 'Image purement décorative'}</span>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'التعليق التوضيحي' : isEn ? 'Caption' : 'Légende'}</span>
+        <textarea class="input" rows="2" data-media-caption maxlength="1000"></textarea>
+      </label>
+      <label class="field">
+        <span class="field-label">{isAr ? 'مصدر الصورة' : isEn ? 'Image provenance' : 'Origine de l’image'}</span>
+        <select class="input" data-media-origin>
+          <option value="illustration">{isAr ? 'رسم توضيحي' : isEn ? 'Illustration' : 'Illustration'}</option>
+          <option value="restaurant-photo-unverified" selected>{isAr ? 'صورة مطعم — غير مؤكدة' : isEn ? 'Restaurant photo — unverified' : 'Photo du restaurant — non vérifiée'}</option>
+          <option value="restaurant-photo-owner-confirmed">{isAr ? 'صورة مطعم — مؤكدة من المالك' : isEn ? 'Restaurant photo — owner confirmed' : 'Photo du restaurant — confirmée par le propriétaire'}</option>
+          <option value="temporary-placeholder">{isAr ? 'صورة مؤقتة' : isEn ? 'Temporary placeholder' : 'Image temporaire'}</option>
+        </select>
+        <span class="field-hint">{isAr ? 'الصورة المرفوعة تكون غير مؤكدة افتراضياً. الصورة المؤقتة لا تُعتبر إثباتاً.' : isEn ? 'Uploaded photos are unverified by default. Temporary placeholders are never proof.' : 'Une image téléversée est non vérifiée par défaut. Une image temporaire n’est jamais une preuve.'}</span>
+      </label>
+      <label class="checkbox" data-media-owner-label>
+        <input type="checkbox" data-media-owner disabled />
+        <span>{isAr ? 'أؤكد شخصياً أن هذه الصورة تمثل المطعم الفعلي' : isEn ? 'I personally confirm this photo genuinely represents the restaurant' : 'Je confirme personnellement que cette photo représente bien le restaurant'}</span>
+      </label>
+    </div>
+    <div class="media-preview-grid">
+      <div data-media-crop class="media-crop-slot"></div>
+      <div data-media-video-preview class="media-video-slot"></div>
+    </div>
+    <div data-media-size-report class="media-size-report" aria-live="polite"></div>
+    <div data-media-progress class="media-progress" aria-live="polite" role="status"></div>
+    <div class="form-actions">
+      <button class="button primary" type="button" data-media-upload-submit disabled>{isAr ? 'إضافة إلى المكتبة' : isEn ? 'Add to library' : 'Ajouter à la médiathèque'}</button>
+      <button class="button secondary" type="button" data-media-upload-cancel disabled>{dict.common.cancel}</button>
+    </div>
+  </section>
+
+  <div class="media-workspace">
+    <section class="card media-library-card" aria-labelledby="media-library-title">
+      <div class="card-head">
+        <h3 id="media-library-title">{isAr ? 'المكتبة' : isEn ? 'Library' : 'Bibliothèque'}</h3>
+        <span data-media-count>{dict.common.loading}</span>
+      </div>
+      <div class="media-grid" data-media-grid>
+        <div class="skeleton" data-skeleton></div>
+      </div>
+      <div class="pagination">
+        <button class="button secondary small" type="button" data-media-load-more disabled>{isAr ? 'تحميل المزيد' : isEn ? 'Load more' : 'Charger plus de médias'}</button>
+        <div data-media-sentinel aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <aside class="card media-detail-card" data-media-detail hidden aria-label={isAr ? 'تفاصيل الوسيط' : isEn ? 'Media details' : 'Détail du média'}></aside>
+  </div>
+
+  <input type="file" class="sr-only" data-media-replace-file accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true" />
+</AdminLayout>
+
+<script>
+  import '../scripts/media-picker'
+  import '../scripts/media'
+</script>

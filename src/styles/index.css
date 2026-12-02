@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+@import './buttons.css';
+
+@theme {
+  --color-coal-950: #120d0a;
+  --color-coal-900: #1a120e;
+  --color-ink: #241712;
+  --color-cream: #f6ead7;
+  --color-paper: #fff7e9;
+  --color-peri-red: #e7371f;
+  --color-ember: #ff6a1a;
+  --color-mustard: #f2b536;
+  --color-smoke: #a89a8f;
+
+  --color-line-dark: rgba(246, 234, 215, 0.18);
+  --color-line-light: rgba(36, 23, 18, 0.16);
+
+  --font-display: 'Archivo Black', 'Arial Black', ui-sans-serif, system-ui,
+    sans-serif;
+  --font-body: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: 'Newsreader Variable', 'Newsreader', Georgia,
+    'Times New Roman', serif;
+
+  --container-content: 82.5rem;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.16em;
+  --text-eyebrow--font-weight: 700;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+
+  --text-h2: clamp(2.125rem, 5vw, 5rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.015em;
+
+  --text-display: clamp(3rem, 10vw, 7.75rem);
+  --text-display--line-height: 0.88;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-hero: clamp(3rem, 8.5vw, 7rem);
+  --text-hero--line-height: 0.88;
+  --text-hero--letter-spacing: -0.02em;
+}
+
+@custom-variant short (@media (max-height: 800px));
+
+@layer base {
+  :root {
+    --header-height: 68px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --header-height: 76px;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-coal-950 font-body text-cream antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[dir='rtl'] {
+    --font-display: 'IBM Plex Sans Arabic', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-editorial: 'IBM Plex Sans Arabic', 'Newsreader Variable', Georgia, serif;
+  }
+
+  html[dir='rtl'] body {
+    line-height: 1.75;
+  }
+
+  /* Arabic script must never receive Latin uppercase or wide letter-spacing */
+  html[dir='rtl'] .font-display,
+  html[dir='rtl'] .uppercase,
+  html[dir='rtl'] [class*='tracking-'] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  html[dir='rtl'] [dir='ltr'] {
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+
+  ::selection {
+    background-color: var(--color-peri-red);
+    color: var(--color-cream);
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-peri-red);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .mobile-nav-dialog {
+    --header-height: clamp(3.75rem, 9dvh, 4.25rem);
+    --mobile-nav-body-padding: clamp(0.5rem, 1.8dvh, 1rem);
+    --mobile-nav-section-gap: clamp(0.5rem, 1.7dvh, 1rem);
+    --mobile-nav-nav-padding: clamp(0.25rem, 1.1dvh, 0.625rem);
+    --mobile-nav-link-height: clamp(2.75rem, 7.5dvh, 4rem);
+    --mobile-nav-link-font: clamp(1.4rem, min(7.4vw, 4.2dvh), 2rem);
+    --mobile-nav-cta-height: clamp(3.5rem, 8.75dvh, 4.5rem);
+    z-index: 60;
+  }
+
+  .mobile-nav-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 234, 215, 0.18) transparent;
+  }
+
+  /* When category is stuck on /menu, fuse header seamlessly with the extended backdrop */
+  body.category-stuck header > div > div {
+    background-color: color-mix(in oklab, var(--color-coal-900) 90%, transparent);
+    box-shadow: none;
+  }
+}

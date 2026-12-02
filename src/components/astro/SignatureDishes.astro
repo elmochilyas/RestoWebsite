@@ -1,0 +1,68 @@
+---
+import { Flame } from 'lucide-react';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath } from '../../lib/i18n';
+import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
+import Container from '../ui/Container.astro';
+import Button from '../ui/Button.astro';
+import PortionSticker from '../ui/PortionSticker.astro';
+
+interface Props {
+  locale?: LocaleCode;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
+const { featuredDishes } = await getPublicMenuCatalog(locale);
+const [platter, ...dishes] = featuredDishes;
+---
+
+<section id="incontournables" aria-labelledby="grill-title" class="scroll-mt-20 border-t border-white/5 bg-coal-950 py-14 text-cream sm:py-16 lg:py-20">
+  <Container>
+    <header class="mb-7 flex flex-wrap items-end justify-between gap-5 lg:mb-9">
+      <div>
+        <p class="mb-2 flex items-center gap-2 text-xs font-black tracking-[0.2em] text-peri-red uppercase">
+          <Flame className="size-4" aria-hidden="true" /> {dict.signatureDishes.eyebrow}
+        </p>
+        <h2 id="grill-title" class="font-display text-4xl leading-none tracking-tight uppercase sm:text-5xl lg:text-6xl">
+          {dict.signatureDishes.titleBefore} <span class="text-peri-red">{dict.signatureDishes.titleAccent}</span>
+        </h2>
+      </div>
+      <Button variant="menu" href={localizePath('/menu', locale)} class="hero-button-inline">{dict.signatureDishes.ctaLabel}</Button>
+    </header>
+
+    {platter && (
+      <article class="relative isolate grid overflow-hidden rounded-3xl border border-white/10 bg-coal-900 md:grid-cols-[2fr_3fr]">
+        <div class="relative min-h-56 md:col-start-2 md:row-start-1 md:min-h-80">
+          {platter.image && <img src={platter.image} alt={platter.imageAlt ?? platter.name} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />}
+          <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-coal-900 via-transparent via-25% md:bg-linear-to-r rtl:md:bg-linear-to-l"></div>
+          {platter.portionCount && <div aria-hidden="true" class="absolute top-4 end-4"><PortionSticker count={platter.portionCount} size={60} locale={locale} /></div>}
+        </div>
+        <div class="relative self-center px-6 pt-1 pb-7 sm:px-9 md:col-start-1 md:row-start-1 md:py-10">
+          <p class="text-sm font-bold tracking-widest text-mustard uppercase">{platter.category}{platter.serves && ` · ${platter.serves}`}</p>
+          <h3 class="mt-3 font-display text-[clamp(2.6rem,4.8vw,4.6rem)] leading-[0.98] tracking-tight uppercase">{platter.name}</h3>
+          <div aria-hidden="true" class="mt-4 h-1 w-16 rounded-full bg-linear-to-r from-peri-red via-ember to-mustard"></div>
+          <p class="mt-4 max-w-md leading-relaxed text-cream/85">{platter.description}</p>
+          <p class="mt-4 font-display text-3xl text-mustard" dir="ltr">{platter.priceMad} <span class="text-base">{dict.common.currencyUnit}</span></p>
+        </div>
+      </article>
+    )}
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      {dishes.map((dish) => (
+        <article class="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-coal-900 sm:grid sm:grid-cols-[2fr_3fr] lg:flex">
+          {dish.image && <img src={dish.image} alt={dish.imageAlt ?? dish.name} loading="lazy" decoding="async" class="aspect-[2/1] w-full object-cover sm:h-full lg:h-auto" />}
+          <div class="flex grow flex-col p-6">
+            <p class="text-sm font-bold text-mustard">{dish.category}{dish.serves && ` · ${dish.serves}`}</p>
+            <h3 class="mt-1 font-display text-2xl leading-tight tracking-tight uppercase xl:text-3xl">{dish.name}</h3>
+            <p class="mt-2 mb-5 leading-relaxed text-cream/80">{dish.description}</p>
+            <p class="mt-auto flex flex-wrap items-baseline gap-x-3 border-t border-line-dark pt-4">
+              <strong class="font-display text-xl text-mustard" dir="ltr">{dish.priceMad} {dict.common.currencyUnit}</strong>
+              {dish.mealPriceMad && <span class="text-sm font-semibold text-cream/80">{dict.signatureDishes.inMenuPrefix} · <span dir="ltr">{dish.mealPriceMad} {dict.common.currencyUnit}</span></span>}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </Container>
+</section>

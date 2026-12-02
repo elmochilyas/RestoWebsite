@@ -1,0 +1,29 @@
+---
+import MenuPageView from '../../components/pages/MenuPageView.astro';
+import { parseRouteLocaleParam } from '../../lib/i18n';
+import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
+import { getPublicSiteContent } from '../../lib/public/site-content';
+
+export const prerender = false;
+
+const locale = parseRouteLocaleParam(Astro.params.locale);
+if (!locale) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'x-robots-tag': 'noindex, nofollow' },
+  });
+}
+
+const [catalog, site] = await Promise.all([
+  getPublicMenuCatalog(locale),
+  getPublicSiteContent(locale),
+]);
+if (!site.supportedLocales.includes(locale)) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'x-robots-tag': 'noindex, nofollow' },
+  });
+}
+---
+
+<MenuPageView locale={locale} catalog={catalog} site={site} />

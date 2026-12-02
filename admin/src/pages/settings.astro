@@ -1,0 +1,41 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.settings.label}
+  navKey="settings"
+  description={dict.nav.settings.description}
+>
+  <div class="section-stack">
+    <section class="card" aria-labelledby="session-title">
+      <div class="card-head">
+        <h3 id="session-title">{dict.settingsPage.sessionTitle}</h3>
+        <button class="button secondary small" type="button" data-session-reload>{dict.settingsPage.refreshButton}</button>
+      </div>
+      <div data-session-info><ul class="settings-list" aria-hidden="true">
+        {[dict.settingsPage.connectedEmail, dict.settingsPage.connectionMode, dict.settingsPage.environment, dict.settingsPage.availableFeatures].map((label) => <li><strong>{label}</strong><span>{dict.common.loading}</span></li>)}
+      </ul></div>
+      <div class="action-bar" style="margin-top:16px">
+        <a class="button secondary" href="#" data-session-logout hidden>{dict.settingsPage.logoutButton}</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="session-safety-title">
+      <div class="card-head">
+        <h3 id="session-safety-title">{dict.settingsPage.safetyTitle}</h3>
+      </div>
+      <p class="notice">
+        {dict.settingsPage.safetyNotice}
+      </p>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import '../scripts/settings'
+</script>

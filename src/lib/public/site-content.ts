@@ -1,0 +1,860 @@
+import { env as workerEnv } from 'cloudflare:workers'
+import {
+  flavorItems as legacyFlavorItems,
+  flavorShowcaseSection as legacyFlavorSection,
+  galleryPhotos as legacyGalleryPhotos,
+  galleryReels as legacyGalleryReels,
+  gallerySection as legacyGallerySection,
+  restaurant as legacyRestaurant,
+  reviewsSection as legacyReviewsSection,
+  storyContent as legacyStory,
+} from '../../content'
+import {
+  atmosphereFlames,
+  galleryMedia,
+  heroMedia,
+} from '../../content/media'
+import type {
+  FlavorId,
+  FlavorItem,
+  GalleryReel,
+  Review,
+} from '../../types/content'
+import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
+import type { PublishedSite } from '../contracts/schemas'
+import { readCurrentPublishedSite } from '../db/read'
+import type { CloudflareEnv } from '../db/types'
+
+export type { FlavorId, FlavorItem, GalleryReel, Review } from '../../types/content'
+
+export interface PublicImageSource {
+  src: string
+  width: number
+  height: number | null
+  mimeType: string
+}
+
+export interface PublicImage {
+  src: string
+  alt: string
+  status: 'unverified' | 'generated-placeholder' | 'verified'
+  sources?: PublicImageSource[]
+  provenance?: string
+  width?: number | null
+  height?: number | null
+  videoSrc?: string
+  poster?: string
+  durationMs?: number | null
+}
+
+export interface TitleLine {
+  text: string
+  accent?: boolean
+}
+
+export interface SectionHeading {
+  eyebrow: string
+  titleLines: TitleLine[]
+}
+
+export interface CallToAction {
+  label: string
+  href: string
+}
+
+export interface HeroContent {
+  eyebrow: string
+  titleLines: TitleLine[]
+  description: string
+  primaryCta: CallToAction
+  secondaryCta: CallToAction | null
+  image: PublicImage | null
+}
+
+export interface AnnouncementContent {
+  enabled: boolean
+  title: string
+  message: string
+  tone: 'info' | 'warning' | 'success'
+}
+
+export interface StoryContent extends SectionHeading {
+  image?: PublicImage | null
+  intro: string
+  beats: Array<{ id: string; title: string; body: string }>
+  statement: string
+}
+
+export interface FooterContent {
+  tagline: string
+  description: string
+  contactDescription: string
+  copyright: string
+}
+
+export interface SeoContent {
+  title: string
+  description: string
+  socialTitle: string
+  socialDescription: string
+  canonicalPath: string
+  robots: string
+  isVerified: boolean
+  socialImage?: PublicImage | null
+}
+
+export interface RestaurantLinkMap {
+  maps: string
+  googleReviews: string
+  instagram: string
+  facebook: string
+  website: string
+  glovo: string
+  whatsapp: string
+}
+
+export interface OpeningHour {
+  day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+  open: string
+  close: string
+  closesNextDay: boolean
+}
+
+export interface SpecialHour {
+  date: string
+  opens: string
+  closes: string
+  closesNextDay: boolean
+  isClosed: boolean
+  reason: string
+}
+
+export interface PublicRestaurant {
+  name: string
+  locationName: string
+  city: string
+  tagline: string
+  address: string
+  phoneDisplay: string
+  phoneHref: string
+  timezone: string
+  links: RestaurantLinkMap
+  openingHours: OpeningHour[]
+  hoursVerified: boolean
+  specialHours: SpecialHour[]
+  services: Array<{ id: string; label: string }>
+  verifiedFacts: Array<{ fieldName: string; value: string; source: string; verifiedAt: string }>
+  source: 'published' | 'legacy'
+}
+
+export interface PublicGalleryPhoto {
+  id: string
+  image: string
+  alt: string
+  caption: string
+  label: string
+  objectPosition: string
+  zoom: number
+  sources?: PublicImageSource[]
+  width?: number | null
+  height?: number | null
+}
+
+export interface PublicSiteContent {
+  source: 'published' | 'legacy'
+  version: number | null
+  publishedAt: string | null
+  locale: LocaleCode
+  supportedLocales: LocaleCode[]
+  seo: {
+    home: SeoContent
+    menu: SeoContent
+  }
+  announcement: AnnouncementContent
+  hero: HeroContent
+  flavors: FlavorItem[]
+  sections: {
+    flavors: SectionHeading
+    story: SectionHeading
+    gallery: SectionHeading
+    reviews: SectionHeading
+    visit: SectionHeading
+    menuHeading: SectionHeading
+  }
+  story: StoryContent
+  reviews: Review[]
+  galleryReels: GalleryReel[]
+  galleryPhotos: PublicGalleryPhoto[]
+  restaurant: PublicRestaurant
+  footer: FooterContent
+}
+
+type PublishedBlock = PublishedSite['contentBlocks'][number]
+interface PublishedMedia {
+  id: string
+  kind: 'image' | 'video'
+  publicKey: string
+  placeholderKey: string
+  altText: string
+  altTexts?: Record<string, string>
+  verificationStatus: 'unverified' | 'generated-placeholder' | 'verified'
+  width?: number | null
+  height?: number | null
+  durationMs?: number | null
+  mimeType?: string
+  byteSize?: number
+  provenance?: string
+  cropPreset?: string
+  variants?: readonly {
+    role: string
+    publicKey: string
+    mimeType: string
+    kind: string
+    width: number | null
+    height: number | null
+    byteSize: number
+    sha256: string
+  }[]
+  posterKey?: string | null
+}
+
+const LOCALE = 'fr'
+const DAY_NAMES: OpeningHour['day'][] = [
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+]
+
+const LOCAL_MEDIA: Record<string, { src: string; alt: string }> = {
+  'media-hero-grilled-chicken': { src: heroMedia.src, alt: heroMedia.alt },
+  'media-atmosphere-flames': { src: atmosphereFlames.src, alt: atmosphereFlames.alt },
+  'media-gallery-grill-flames-chicken': { src: galleryMedia.grillFlamesChicken.src, alt: galleryMedia.grillFlamesChicken.alt },
+  'media-gallery-chef-grilling-chicken': { src: galleryMedia.chefGrillingChicken.src, alt: galleryMedia.chefGrillingChicken.alt },
+  'media-gallery-charred-chicken-closeup': { src: galleryMedia.charredChickenCloseup.src, alt: galleryMedia.charredChickenCloseup.alt },
+  'media-gallery-shared-table': { src: galleryMedia.sharedTable.src, alt: galleryMedia.sharedTable.alt },
+  'media-gallery-peri-peri-sauces': { src: galleryMedia.periPeriSauces.src, alt: galleryMedia.periPeriSauces.alt },
+  'media-gallery-restaurant-atmosphere': { src: galleryMedia.restaurantAtmosphere.src, alt: galleryMedia.restaurantAtmosphere.alt },
+  'media-flavor-very-spicy': { src: '/flavors/very-spicy.png', alt: 'Piment très piquant aux flammes ardentes' },
+  'media-flavor-medium-spicy': { src: '/flavors/medium-spicy.png', alt: 'Piment moyennement épicé et flammes douces' },
+  'media-flavor-mango': { src: '/flavors/mango.png', alt: 'Mangue tropicale mûre et dés de mangue juteux' },
+  'media-flavor-barbecue': { src: '/flavors/barbecue.png', alt: 'Poulet grillé à la sauce barbecue fumée' },
+  'media-flavor-lemon-lime': { src: '/flavors/lemon-lime.png', alt: 'Citrons jaunes et verts frais avec éclats de jus' },
+}
+
+const DEFAULT_SEO: Record<'home' | 'menu', SeoContent> = {
+  home: {
+    title: 'Peri Peri Grill — Agadir Bay | Poulet grillé à la flamme',
+    description:
+      'Peri Peri Grill à Agadir Bay : poulet grillé à la flamme, saveurs péri-péri, plateaux, ailes et wraps. Découvrez la carte et les informations de contact.',
+    socialTitle: 'Peri Peri Grill — Agadir Bay',
+    socialDescription:
+      'Poulet grillé à la flamme et saveurs péri-péri à Agadir Bay. Découvrez la carte du restaurant.',
+    canonicalPath: '/',
+    robots: 'index, follow',
+    isVerified: false,
+  },
+  menu: {
+    title: 'Notre Carte — Peri Peri Grill | Poulet Braisé & Burgers à Agadir Bay',
+    description:
+      'Découvrez la carte complète de Peri Peri Grill à Agadir Bay : plateaux festifs, poulet braisé à la flamme, burgers gourmets, wraps, tacos, bowls et milkshakes artisanaux.',
+    socialTitle: 'La carte — Peri Peri Grill Agadir Bay',
+    socialDescription:
+      'Plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill à Agadir Bay.',
+    canonicalPath: '/menu',
+    robots: 'index, follow',
+    isVerified: false,
+  },
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function text(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback
+}
+
+function titleLines(value: unknown, fallback: TitleLine[] = []): TitleLine[] {
+  if (Array.isArray(value)) {
+    const lines = value
+      .map((item): TitleLine | null => {
+        if (typeof item === 'string') return { text: item }
+        const row = record(item)
+        return typeof row.text === 'string' && row.text.trim() ? {
+          text: row.text,
+          accent: row.accent === true,
+        } : null
+      })
+      .filter((line): line is TitleLine => line !== null)
+    if (lines.length > 0) return lines
+  }
+  return fallback
+}
+
+function localized(values: Record<string, string>, locale = LOCALE): string {
+  return values[locale] || values.fr || Object.values(values).find(Boolean) || ''
+}
+
+function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOCALE): PublicImage | null {
+  if (!media) return null
+  const local = LOCAL_MEDIA[media.id]
+  const src = media.publicKey || local?.src || media.placeholderKey || '/media/placeholder.svg'
+  const sources = (media.variants ?? [])
+    .filter((variant) => variant.kind === 'image' && variant.publicKey && variant.width)
+    .map((variant) => ({
+      src: variant.publicKey,
+      width: variant.width!,
+      height: variant.height,
+      mimeType: variant.mimeType,
+    }))
+    .sort((a, b) => a.width - b.width)
+  const videoVariant = (media.variants ?? []).find(
+    (variant) => variant.kind === 'video' && variant.publicKey,
+  )
+  const localizedAlt = media.altTexts?.[locale]?.trim()
+  return {
+    src,
+    alt: localizedAlt || media.altText || local?.alt || '',
+    status: media.verificationStatus,
+    sources: sources.length > 0 ? sources : undefined,
+    provenance: media.provenance,
+    width: media.width ?? null,
+    height: media.height ?? null,
+    durationMs: media.durationMs ?? null,
+    videoSrc: media.kind === 'video' ? videoVariant?.publicKey ?? media.publicKey : undefined,
+    poster: media.posterKey ?? undefined,
+  }
+}
+
+function imageForAssetId(assetId: string | null, fallbackAlt = ''): PublicImage | null {
+  if (!assetId) return null
+  const local = LOCAL_MEDIA[assetId]
+  return {
+    src: local?.src || '/media/placeholder.svg',
+    alt: local?.alt || fallbackAlt,
+    status: 'generated-placeholder',
+  }
+}
+
+function minutesToClock(value: number | null): string {
+  if (value === null || value < 0 || value > 1439) return ''
+  const hours = Math.floor(value / 60)
+  const minutes = value % 60
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
+
+function linkMap(
+  snapshot: PublishedSite | null,
+): RestaurantLinkMap {
+  const fallback: RestaurantLinkMap = {
+    maps: legacyRestaurant.links.maps,
+    googleReviews: legacyRestaurant.links.googleReviews,
+    instagram: legacyRestaurant.links.instagram,
+    facebook: '',
+    website: legacyRestaurant.links.website,
+    glovo: legacyRestaurant.links.glovo,
+    whatsapp: legacyRestaurant.links.whatsapp,
+  }
+  if (!snapshot) return fallback
+  const keyByKind: Record<string, keyof RestaurantLinkMap> = {
+    maps: 'maps',
+    google_reviews: 'googleReviews',
+    instagram: 'instagram',
+    facebook: 'facebook',
+    website: 'website',
+    glovo: 'glovo',
+    whatsapp: 'whatsapp',
+  }
+  const result = { ...fallback }
+  for (const link of snapshot.restaurant.links) {
+    const key = keyByKind[link.kind]
+    if (key) result[key] = link.url
+  }
+  return result
+}
+
+function mapOpeningHours(snapshot: PublishedSite | null): Pick<
+  PublicRestaurant,
+  'openingHours' | 'hoursVerified' | 'specialHours'
+> {
+  if (!snapshot) {
+    return { openingHours: [], hoursVerified: false, specialHours: [] }
+  }
+
+  const openingHours: OpeningHour[] = []
+  for (let dayIndex = 0; dayIndex < DAY_NAMES.length; dayIndex += 1) {
+    const periods = snapshot.restaurant.openingHours
+      .filter((period) => period.dayOfWeek === dayIndex)
+      .sort((a, b) => a.periodIndex - b.periodIndex)
+    const period = periods[0]
+    if (!period) continue
+    openingHours.push({
+      day: DAY_NAMES[dayIndex]!,
+      open: period.isClosed ? 'Fermé' : minutesToClock(period.opensMinute),
+      close: period.isClosed ? '' : minutesToClock(period.closesMinute),
+      closesNextDay: !period.isClosed && period.closesNextDay,
+    })
+  }
+
+  const expectedIds = snapshot.restaurant.openingHours.map((period) => period.id)
+  const hoursVerified =
+    openingHours.length === 7 &&
+    snapshot.restaurant.openingHours.length > 0 &&
+    snapshot.restaurant.openingHours.every(
+      (period) => period.isVerified && !period.needsRechecking,
+    ) &&
+    new Set(expectedIds).size === expectedIds.length
+
+  const specialHours: SpecialHour[] = snapshot.restaurant.specialHours
+    .filter((hour) => hour.isVerified && !hour.needsRechecking)
+    .map((hour) => ({
+      date: hour.date,
+      opens: hour.isClosed ? 'Fermé' : minutesToClock(hour.opensMinute),
+      closes: hour.isClosed ? '' : minutesToClock(hour.closesMinute),
+      closesNextDay: !hour.isClosed && hour.closesNextDay,
+      isClosed: hour.isClosed,
+      reason: hour.reason,
+    }))
+
+  return { openingHours, hoursVerified, specialHours }
+}
+
+function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
+  const hours = mapOpeningHours(snapshot)
+  const source = snapshot ? 'published' : 'legacy'
+  if (!snapshot) {
+    return {
+      name: legacyRestaurant.name,
+      locationName: legacyRestaurant.locationName,
+      city: 'Agadir',
+      tagline: legacyRestaurant.tagline,
+      address: legacyRestaurant.address,
+      phoneDisplay: legacyRestaurant.phoneDisplay,
+      phoneHref: legacyRestaurant.phoneHref,
+      timezone: 'Africa/Casablanca',
+      links: linkMap(null),
+      ...hours,
+      services: [
+        { id: 'service-dine-in', label: 'Sur place' },
+        { id: 'service-takeaway', label: 'À emporter' },
+      ],
+      verifiedFacts: [],
+      source,
+    }
+  }
+
+  const phoneNormalized = snapshot.restaurant.phoneNormalized.replace(/[^\d+]/g, '')
+  const services = snapshot.restaurant.services
+    .filter((service) => service.label.trim())
+    .map((service) => ({ id: service.id, label: service.label }))
+
+  return {
+    name: snapshot.restaurant.name,
+    locationName: snapshot.restaurant.locationName,
+    city: snapshot.restaurant.city,
+    tagline: snapshot.restaurant.tagline,
+    address: snapshot.restaurant.address,
+    phoneDisplay: snapshot.restaurant.phoneDisplay,
+    phoneHref: `tel:${phoneNormalized}`,
+    timezone: snapshot.restaurant.timezone,
+    links: linkMap(snapshot),
+    ...hours,
+    services: services.length > 0 ? services : [
+      { id: 'service-dine-in', label: 'Sur place' },
+      { id: 'service-takeaway', label: 'À emporter' },
+    ],
+    verifiedFacts: snapshot.restaurant.verifiedFacts,
+    source,
+  }
+}
+
+function blockFor(
+  blocks: PublishedBlock[],
+  key: string,
+  pageId: 'home' | 'menu' = 'home',
+): PublishedBlock | undefined {
+  return blocks.find((block) => block.blockKey === key && block.pageId === pageId)
+}
+
+function sectionHeading(
+  blocks: PublishedBlock[],
+  key: string,
+  fallback: SectionHeading,
+  pageId: 'home' | 'menu' = 'home',
+): SectionHeading {
+  const block = blockFor(blocks, key, pageId)
+  if (!block) return fallback
+  const data = record(block.data)
+  return {
+    eyebrow: text(data.eyebrow, fallback.eyebrow),
+    titleLines: titleLines(data.titleLines ?? data.title, fallback.titleLines),
+  }
+}
+
+function mapHero(
+  blocks: PublishedBlock[],
+  restaurant: PublicRestaurant,
+  fallbackMedia: PublicImage,
+  resolveImage: (assetId: string | null) => PublicImage | null = () => fallbackMedia,
+): HeroContent {
+  const fallback: HeroContent = {
+    eyebrow: `Peri Peri Grill · ${restaurant.locationName}`,
+    titleLines: [
+      { text: 'FRESH.' },
+      { text: 'FLAME-GRILLED.', accent: true },
+      { text: 'FULL OF FIRE.' },
+    ],
+    description:
+      'Poulet frais mariné 24h aux épices secrètes péri-péri, braisé à la flamme vive sur charbon de bois. Choisissez votre sauce et savourez la vraie grillade au cœur d’Agadir Bay.',
+    primaryCta: { label: 'Voir le menu', href: '/menu' },
+    secondaryCta: { label: 'Commander sur Glovo', href: restaurant.links.glovo },
+    image: fallbackMedia,
+  }
+  const block = blockFor(blocks, 'hero')
+  if (!block) return fallback
+  const data = record(block.data)
+  const primary = record(data.primaryCta)
+  const secondary = data.secondaryCta === null || data.secondaryCta === undefined
+    ? null
+    : record(data.secondaryCta)
+  return {
+    eyebrow: text(data.eyebrow, fallback.eyebrow),
+    titleLines: titleLines(data.titleLines, fallback.titleLines),
+    description: text(data.description, fallback.description),
+    primaryCta: {
+      label: text(primary.label, fallback.primaryCta.label),
+      href: text(primary.href, fallback.primaryCta.href),
+    },
+    secondaryCta: secondary
+      ? {
+          label: text(secondary.label, fallback.secondaryCta?.label ?? ''),
+          href: text(secondary.href, fallback.secondaryCta?.href ?? ''),
+        }
+      : null,
+    image: resolveImage(typeof data.imageAssetId === 'string' ? data.imageAssetId : null) ?? null,
+  }
+}
+
+function mapStory(blocks: PublishedBlock[], image: PublicImage | null = null): StoryContent {
+  const fallback: StoryContent = {
+    eyebrow: legacyStory.eyebrow,
+    titleLines: legacyStory.titleLines.map((line) => ({ ...line })),
+    intro: 'Des racines africaines à votre table, à Agadir Bay. Une histoire de feu, de saveurs et de moments à partager.',
+    beats: legacyStory.beats.map((beat) => ({ ...beat })),
+    statement: legacyStory.statement,
+  }
+  const block = blockFor(blocks, 'story')
+  if (!block) return fallback
+  const data = record(block.data)
+  const beats = Array.isArray(data.beats)
+    ? data.beats
+        .map((item) => {
+          const beat = record(item)
+          if (typeof beat.title !== 'string' || typeof beat.body !== 'string') return null
+          return { id: text(beat.id, 'beat'), title: beat.title, body: beat.body }
+        })
+        .filter((beat): beat is StoryContent['beats'][number] => beat !== null)
+    : []
+  return {
+    eyebrow: text(data.eyebrow, fallback.eyebrow),
+    titleLines: titleLines(data.titleLines, fallback.titleLines),
+    image,
+    intro: text(data.intro, fallback.intro),
+    beats: beats.length > 0 ? beats : fallback.beats,
+    statement: text(data.statement, fallback.statement),
+  }
+}
+
+function mapFlavors(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): FlavorItem[] {
+  if (!snapshot || snapshot.flavors.length === 0) return [...legacyFlavorItems]
+  return snapshot.flavors
+    .map((flavor) => {
+      const theme = record(flavor.theme)
+      const image = imageFor(flavor.image, locale)
+      const legacy = legacyFlavorItems.find((item) => item.id === flavor.id)
+      const translatedAlt = localized(flavor.imageAlts, locale)
+      return {
+        id: flavor.id as FlavorId,
+        name: localized(flavor.names, locale) || legacy?.name || '',
+        tagline: localized(flavor.taglines, locale) || legacy?.tagline || '',
+        theme: { ...(legacy?.theme ?? {}), ...theme } as FlavorItem['theme'],
+        image: image?.src || legacy?.image || '/flavors/very-spicy.png',
+        imageAlt: translatedAlt || image?.alt || legacy?.imageAlt || '',
+      }
+    })
+    .sort((a, b) => a.id.localeCompare(b.id))
+}
+
+export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Review[] {
+  // Individual excerpts are editorial content. Until the owner verifies a
+  // review, it must not be shown publicly, and the legacy static snapshot has
+  // no verification state at all, so it is not used as a fallback.
+  if (!snapshot) return []
+  return snapshot.reviews
+    .filter((review) => review.locale === locale && review.isVerified)
+    .map((review) => ({
+      id: review.id,
+      quote: review.quote,
+      rating: review.rating,
+      reviewer: review.reviewer,
+      source: review.source,
+      sourceUrl: review.sourceUrl,
+      topic: review.topic,
+      authorLabel: review.authorLabel,
+      translated: review.isTranslated,
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id))
+}
+
+function mapGallery(
+  snapshot: PublishedSite | null,
+  locale: LocaleCode = DEFAULT_LOCALE,
+): { reels: GalleryReel[]; photos: PublicGalleryPhoto[] } {
+  if (!snapshot || snapshot.gallery.length === 0) {
+    return {
+      reels: [...legacyGalleryReels],
+      photos: legacyGalleryPhotos.map((photo) => ({ ...photo, zoom: 1 })),
+    }
+  }
+
+  const reels: GalleryReel[] = []
+  const photos: PublicGalleryPhoto[] = []
+  const sorted = [...snapshot.gallery].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+
+  for (const item of sorted) {
+    const image = imageFor(item.asset, locale)
+    if (!image) continue
+    const title = localized(item.titles, locale)
+    const subtitle = localized(item.subtitles, locale)
+    const caption = localized(item.captions, locale)
+    const translatedAlt = localized(item.alts, locale)
+    const legacyReel = legacyGalleryReels.find((reel) => item.id === `reel-${reel.id}`)
+    const legacyPhoto = legacyGalleryPhotos.find((photo) => photo.id === item.id)
+    if (item.kind === 'video_poster') {
+      reels.push({
+        id: item.id.replace(/^reel-/, ''),
+        poster: image.poster || (item.asset.kind === 'image' ? image.src : '/media/placeholder.svg'),
+        alt: translatedAlt || image.alt || legacyReel?.alt || '',
+        title: title || legacyReel?.title || '',
+        subtitle: subtitle || legacyReel?.subtitle || '',
+        objectPosition: item.objectPosition,
+        videoSrc: image.videoSrc,
+      })
+      continue
+    }
+    photos.push({
+      id: item.id,
+      image: image.src,
+      alt: translatedAlt || image.alt || legacyPhoto?.alt || '',
+      caption: caption || legacyPhoto?.caption || '',
+      label: title || legacyPhoto?.label || '',
+      objectPosition: item.objectPosition,
+      zoom: item.zoom,
+      sources: image.sources,
+      width: image.width,
+      height: image.height,
+    })
+  }
+
+  return { reels, photos }
+}
+
+const FOOTER_FALLBACKS: Record<LocaleCode, FooterContent> = {
+  fr: {
+    tagline: 'Du feu. Du goût. Du partage.',
+    description: 'Votre poulet braisé à la flamme, au cœur d’Agadir Bay.',
+    contactDescription: 'Gardons le contact',
+    copyright: '',
+  },
+  en: {
+    tagline: 'Fire. Flavor. Sharing.',
+    description: 'Your flame-grilled peri-peri chicken, in the heart of Agadir Bay.',
+    contactDescription: 'Stay in touch',
+    copyright: '',
+  },
+  ar: {
+    tagline: 'نار. مذاق. ومشاركة.',
+    description: 'دجاج مشوي على اللهب بنكهة بيري بيري في قلب خليج أكادير.',
+    contactDescription: 'تواصل معنا',
+    copyright: '',
+  },
+}
+
+function mapFooter(blocks: PublishedBlock[], locale: LocaleCode = DEFAULT_LOCALE): FooterContent {
+  const fallback = FOOTER_FALLBACKS[locale] ?? FOOTER_FALLBACKS.fr
+  const block = blockFor(blocks, 'footer')
+  if (!block) return fallback
+  const data = record(block.data)
+  return {
+    tagline: text(data.tagline, fallback.tagline),
+    description: text(data.description, fallback.description),
+    contactDescription: text(data.contactDescription, fallback.contactDescription),
+    copyright: text(data.copyright, fallback.copyright),
+  }
+}
+
+function mapAnnouncement(blocks: PublishedBlock[]): AnnouncementContent {
+  const block = blockFor(blocks, 'announcement')
+  if (!block) return { enabled: false, title: '', message: '', tone: 'info' }
+  const data = record(block.data)
+  const tone = data.tone === 'warning' || data.tone === 'success' ? data.tone : 'info'
+  return {
+    enabled: data.enabled === true && text(data.message).trim().length > 0,
+    title: text(data.title),
+    message: text(data.message),
+    tone,
+  }
+}
+
+function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent['seo'] {
+  if (!snapshot) return DEFAULT_SEO
+  const map = (page: 'home' | 'menu'): SeoContent => {
+    const row = snapshot.seo.find((item) => item.pageId === page && item.locale === locale)
+    if (!row) return DEFAULT_SEO[page]
+    return {
+      title: row.metaTitle,
+      description: row.metaDescription,
+      socialTitle: row.socialTitle || row.metaTitle,
+      socialDescription: row.socialDescription || row.metaDescription,
+      canonicalPath: row.canonicalPath,
+      robots: row.robots,
+      isVerified: row.isVerified,
+      socialImage: imageFor(row.socialImage ?? null, locale),
+    }
+  }
+  return { home: map('home'), menu: map('menu') }
+}
+
+function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
+  const flavors = [...legacyFlavorItems]
+  const gallery = mapGallery(null)
+  const heroMediaImage = imageFor({
+    id: 'media-hero-grilled-chicken',
+    kind: 'image',
+    publicKey: '',
+    placeholderKey: '/media/placeholder.svg',
+    altText: heroMedia.alt,
+    verificationStatus: 'generated-placeholder',
+  })!
+  return {
+    source: 'legacy',
+    version: null,
+    publishedAt: null,
+    locale: DEFAULT_LOCALE,
+    supportedLocales: [DEFAULT_LOCALE],
+    seo: DEFAULT_SEO,
+    announcement: { enabled: false, title: '', message: '', tone: 'info' },
+    hero: mapHero([], restaurant, heroMediaImage),
+    flavors,
+    sections: {
+      flavors: { eyebrow: legacyFlavorSection.eyebrow, titleLines: legacyFlavorSection.title.map((text) => ({ text })) },
+      story: { eyebrow: legacyStory.eyebrow, titleLines: legacyStory.titleLines.map((line) => ({ ...line })) },
+      gallery: { eyebrow: legacyGallerySection.eyebrow, titleLines: legacyGallerySection.titleLines.map((line) => ({ ...line })) },
+      reviews: { eyebrow: legacyReviewsSection.eyebrow, titleLines: legacyReviewsSection.titleLines.map((line) => ({ ...line })) },
+      visit: { eyebrow: 'Passez nous voir', titleLines: [{ text: 'ON VOUS ATTEND.' }] },
+      menuHeading: { eyebrow: 'La carte', titleLines: [{ text: 'NOTRE MENU.' }] },
+    },
+    story: mapStory([]),
+    reviews: [],
+    galleryReels: gallery.reels,
+    galleryPhotos: gallery.photos,
+    restaurant,
+    footer: mapFooter([]),
+  }
+}
+
+function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent {
+  const restaurant = mapRestaurant(snapshot)
+  const locale = requestedLocale
+  const localizedRestaurant = snapshot.restaurant.translations?.[locale]
+  const effectiveRestaurant: PublicRestaurant = localizedRestaurant
+    ? {
+        ...restaurant,
+        name: localizedRestaurant.name || restaurant.name,
+        locationName: localizedRestaurant.locationName || restaurant.locationName,
+        city: localizedRestaurant.city || restaurant.city,
+        tagline: localizedRestaurant.tagline || restaurant.tagline,
+        address: localizedRestaurant.address || restaurant.address,
+      }
+    : restaurant
+  const blocks = snapshot.contentBlocks.filter((block) => (block as { locale?: string }).locale === undefined || (block as { locale?: string }).locale === locale)
+  const heroFallback = imageFor({
+    id: 'media-hero-grilled-chicken',
+    kind: 'image',
+    publicKey: '',
+    placeholderKey: '/media/placeholder.svg',
+    altText: heroMedia.alt,
+    verificationStatus: 'generated-placeholder',
+  }, locale)!
+  const gallery = mapGallery(snapshot, locale)
+  return {
+    source: 'published',
+    version: snapshot.version,
+    publishedAt: snapshot.publication.publishedAt,
+    locale,
+    supportedLocales: snapshot.supportedLocales.length > 0 ? snapshot.supportedLocales : [DEFAULT_LOCALE],
+    seo: mapSeo(snapshot, locale),
+    announcement: mapAnnouncement(blocks),
+    hero: mapHero(blocks, effectiveRestaurant, heroFallback, (assetId) => {
+      const published = assetId
+        ? (snapshot.media.find((item) => item.id === assetId) ?? null)
+        : null
+      return imageFor(published, locale) ?? imageForAssetId(assetId, heroFallback.alt) ?? heroFallback
+    }),
+    flavors: mapFlavors(snapshot, locale),
+    sections: {
+      flavors: sectionHeading(blocks, 'flavors', {
+        eyebrow: legacyFlavorSection.eyebrow,
+        titleLines: legacyFlavorSection.title.map((text) => ({ text })),
+      }),
+      story: sectionHeading(blocks, 'story', {
+        eyebrow: legacyStory.eyebrow,
+        titleLines: legacyStory.titleLines.map((line) => ({ ...line })),
+      }),
+      gallery: sectionHeading(blocks, 'gallery', {
+        eyebrow: legacyGallerySection.eyebrow,
+        titleLines: legacyGallerySection.titleLines.map((line) => ({ ...line })),
+      }),
+      reviews: sectionHeading(blocks, 'reviews', {
+        eyebrow: legacyReviewsSection.eyebrow,
+        titleLines: legacyReviewsSection.titleLines.map((line) => ({ ...line })),
+      }),
+      visit: sectionHeading(blocks, 'visit', {
+        eyebrow: 'Passez nous voir',
+        titleLines: [{ text: 'ON VOUS ATTEND.' }],
+      }),
+      menuHeading: sectionHeading(blocks, 'menu-heading', {
+        eyebrow: 'La carte',
+        titleLines: [{ text: 'NOTRE MENU.' }],
+      }, 'menu'),
+    },
+    story: mapStory(blocks, (() => {
+      const storyBlock = blockFor(blocks, 'story')
+      const storyData = storyBlock ? record(storyBlock.data) : {}
+      const candidate = typeof storyData.imageAssetId === 'string' ? storyData.imageAssetId : null
+      return imageFor(candidate ? (snapshot.media.find((item) => item.id === candidate) ?? null) : null, locale)
+    })()),
+    reviews: mapReviews(snapshot, locale),
+    galleryReels: gallery.reels,
+    galleryPhotos: gallery.photos,
+    restaurant: effectiveRestaurant,
+    footer: mapFooter(blocks, locale),
+  }
+}
+
+/**
+ * All homepage content is resolved from the validated immutable snapshot. Draft
+ * overrides are never read here. The legacy content objects are a bootstrap
+ * fallback for a site with no published snapshot and contain no admin edits.
+ */
+export async function getPublicSiteContent(locale: LocaleCode = DEFAULT_LOCALE): Promise<PublicSiteContent> {
+  try {
+    const snapshot = await readCurrentPublishedSite(workerEnv as unknown as CloudflareEnv)
+    if (!snapshot || snapshot.version < 1 || snapshot.publication.status !== 'published') {
+      return legacyContent(mapRestaurant(null))
+    }
+    return mapPublishedContent(snapshot, locale)
+  } catch {
+    return legacyContent(mapRestaurant(null))
+  }
+}

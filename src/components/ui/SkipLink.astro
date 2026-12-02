@@ -1,0 +1,17 @@
+---
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary } from '../../lib/i18n';
+
+interface Props {
+  locale?: LocaleCode;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
+---
+<a
+  href="#main-content"
+  class="fixed top-0 start-2 z-[100] -translate-y-full rounded-lg bg-peri-red px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-cream shadow-lg transition-transform duration-150 focus:translate-y-2 focus:outline-none focus-visible:outline focus-visible:outline-peri-red focus-visible:outline-offset-2"
+>
+  {dict.common.skipToContent}
+</a>

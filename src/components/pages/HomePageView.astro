@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { Header } from '../layout/Header';
+import { Hero } from '../sections/Hero';
+import SignatureDishes from '../astro/SignatureDishes.astro';
+import FlavorShowcase from '../astro/FlavorShowcase.astro';
+import StorySection from '../astro/StorySection.astro';
+import GallerySection from '../astro/GallerySection.astro';
+import ReviewsSection from '../astro/ReviewsSection.astro';
+import VisitSection from '../astro/VisitSection.astro';
+import Footer from '../astro/Footer.astro';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath } from '../../lib/i18n';
+import type { PublicSiteContent } from '../../lib/public/site-content';
+
+interface Props {
+  locale?: LocaleCode;
+  site: PublicSiteContent;
+}
+
+const { locale = DEFAULT_LOCALE, site } = Astro.props;
+const dict = getPublicDictionary(locale);
+---
+
+<Layout
+  seo={site.seo.home}
+  restaurant={site.restaurant}
+  publishedAt={site.publishedAt}
+  locale={locale}
+  availableLocales={site.supportedLocales}
+>
+  <Header
+    client:load
+    currentPath={localizePath('/', locale)}
+    locale={locale}
+    availableLocales={site.supportedLocales}
+    restaurant={site.restaurant}
+  />
+  <main id="main-content">
+    {site.announcement.enabled && (
+      <aside
+        class:list={['site-announcement', `site-announcement-${site.announcement.tone}`]}
+        aria-label={dict.announcement.regionAria}
+      >
+        <strong>{site.announcement.title}</strong>
+        <span>{site.announcement.message}</span>
+      </aside>
+    )}
+    <Hero content={site.hero} locale={locale} />
+    <SignatureDishes locale={locale} />
+    <FlavorShowcase section={site.sections.flavors} flavors={site.flavors} locale={locale} />
+    <StorySection content={site.story} locale={locale} />
+    <GallerySection
+      section={site.sections.gallery}
+      reels={site.galleryReels}
+      photos={site.galleryPhotos}
+      instagramUrl={site.restaurant.links.instagram}
+      mapsUrl={site.restaurant.links.maps}
+      locale={locale}
+    />
+    <ReviewsSection
+      section={site.sections.reviews}
+      reviews={site.reviews}
+      reviewsUrl={site.restaurant.links.googleReviews}
+      locale={locale}
+    />
+    <VisitSection section={site.sections.visit} restaurant={site.restaurant} locale={locale} />
+  </main>
+  <Footer restaurant={site.restaurant} content={site.footer} locale={locale} />
+</Layout>
+
+<style>
+  .site-announcement {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #7f1d1d;
+    color: #fff4e8;
+    font-size: 13px;
+    text-align: center;
+  }
+  .site-announcement-info { background: #1e3a5f; }
+  .site-announcement-success { background: #14532d; }
+</style>

@@ -1,0 +1,35 @@
+# Copy to .dev.vars for local work. Never commit the copied file.
+# Production values belong in Cloudflare secrets/environment configuration.
+
+APP_ENV=local
+PUBLIC_SITE_URL=http://localhost:4321
+
+# Cloudflare account/deployment values (required before any deploy)
+CLOUDFLARE_ZONE_NAME=
+PUBLIC_HOSTNAME=
+ADMIN_HOSTNAME=
+ADMIN_BASE_URL=
+ADMIN_D1_NAME=
+ADMIN_D1_ID=
+PUBLICATION_STATE_KV_ID=
+CONTENT_SNAPSHOTS_BUCKET=
+MEDIA_PUBLIC_BUCKET=
+MEDIA_STAGING_BUCKET=
+PUBLIC_WORKER_NAME=
+
+# Cloudflare Access: exact addresses only, comma separated.
+# Production fails closed until all three values are supplied.
+ADMIN_ALLOWED_EMAILS=
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
+
+# Shared secret for the active admin -> public revalidation and media-revocation hook.
+ADMIN_REVALIDATION_TOKEN=
+
+# Never set to true outside local development. Ignored in production and on any
+# non-loopback ADMIN_BASE_URL. Used only with `npm run dev:admin`.
+ALLOW_DEV_AUTH_BYPASS=false
+# Example local-only values for `npm run dev:admin`:
+# ADMIN_BASE_URL=http://localhost:4322
+# ADMIN_ALLOWED_EMAILS=owner@example.com
+# ALLOW_DEV_AUTH_BYPASS=true

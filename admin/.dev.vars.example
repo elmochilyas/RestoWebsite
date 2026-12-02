@@ -1,0 +1,11 @@
+# Local-only values for `npm run dev:admin`. Copy to admin/.dev.vars.
+# Never commit the copied file. Production values belong in Cloudflare secrets.
+APP_ENV=local
+ADMIN_BASE_URL=http://localhost:4322
+PUBLIC_SITE_URL=http://localhost:4321
+ADMIN_ALLOWED_EMAILS=owner@example.com
+ALLOW_DEV_AUTH_BYPASS=true
+
+# Leave empty locally unless testing real Access JWT verification.
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
