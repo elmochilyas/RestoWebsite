@@ -21,6 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/deploy/verify-local.mjs
       - run: npm run verify:privacy
       - run: npm run verify:i18n-seo
       - run: npm run lint

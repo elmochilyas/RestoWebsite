@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import ts from 'typescript'
+import { parse as parseYaml } from 'yaml'
 
 const root = process.cwd()
 const errors = []
@@ -213,7 +214,19 @@ assert(cd.includes("ENABLE_REMOTE_DEPLOY == 'true'"), 'cd.yml must require ENABL
 assert(cd.includes('DEPLOY-STAGING'), 'cd.yml must require an explicit staging confirmation string')
 assert(cd.includes('DEPLOY-PRODUCTION'), 'cd.yml must require an explicit production confirmation string')
 assert(cd.includes('environment: staging') && cd.includes('environment: production'), 'cd.yml must isolate staging and production environments')
-assert(!/wrangler deploy(?! --dry-run)/.test(cd), 'cd.yml must not contain an automatic deploy command')
+// Deployment commands are allowed only inside the guarded manual release graph.
+// The old placeholder workflow had no executable deploy steps at all.
+const releaseWorkflow = parseYaml(cd)
+assert(Object.keys(releaseWorkflow.on).length === 1 && 'workflow_dispatch' in releaseWorkflow.on, 'cd.yml must have no automatic trigger')
+assert(releaseWorkflow.jobs.preflight.if.includes("vars.ENABLE_REMOTE_DEPLOY == 'true'"), 'preflight must be gated before checkout')
+for (const [name, job] of Object.entries(releaseWorkflow.jobs)) {
+  const hasRemoteMutation = job.steps?.some((step) => /wrangler (?:deploy(?! --dry-run)|rollback|d1 migrations apply)/.test(step.run ?? ''))
+  if (!hasRemoteMutation) continue
+  const needs = Array.isArray(job.needs) ? job.needs : [job.needs]
+  assert(needs.includes('preflight'), `${name} must depend on the guarded preflight`)
+  assert(Boolean(job.environment), `${name} must select a GitHub Environment`)
+  assert(typeof job.if === 'string' && !job.if.includes('always()'), `${name} must not bypass failed dependencies`)
+}
 
 if (errors.length > 0) {
   for (const err of errors) console.error(`ERREUR i18n/SEO/CD: ${err}`)

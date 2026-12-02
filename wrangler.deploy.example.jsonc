@@ -1,15 +1,16 @@
 {
-  // Copy to wrangler.deploy.jsonc and replace every ${PLACEHOLDER} before a
+  // Copy to wrangler.deploy.jsonc and replace every placeholder before a
   // deployment. Never commit the copied file or real resource identifiers.
-  "name": "periperigrill-public",
+  "name": "${PUBLIC_WORKER_NAME}",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     {
-      "pattern": "${PUBLIC_HOSTNAME}/*",
-      "zone_name": "${CLOUDFLARE_ZONE_NAME}"
+      "pattern": "${PUBLIC_HOSTNAME}",
+      "custom_domain": true
     }
   ],
   "assets": {
@@ -44,7 +45,7 @@
   // Optional protected revalidation endpoint: store the matching shared secret
   // with `wrangler secret put ADMIN_REVALIDATION_TOKEN`; never place it in vars.
   "vars": {
-    "APP_ENV": "production",
+    "APP_ENV": "${APP_ENV}",
     "PUBLIC_SITE_URL": "${PUBLIC_SITE_URL}",
     "DEFAULT_LOCALE": "fr"
   }

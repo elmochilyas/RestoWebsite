@@ -4,11 +4,12 @@
   // Every route below must also be covered by a Cloudflare Access application
   // with an exact-email allow policy. Do not expose workers.dev or preview URLs
   // unless an equivalent Access policy protects that exact hostname.
-  "name": "periperigrill-admin",
+  "name": "${ADMIN_WORKER_NAME}",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
@@ -16,8 +17,8 @@
   },
   "routes": [
     {
-      "pattern": "${ADMIN_HOSTNAME}/*",
-      "zone_name": "${CLOUDFLARE_ZONE_NAME}"
+      "pattern": "${ADMIN_HOSTNAME}",
+      "custom_domain": true
     }
   ],
   "d1_databases": [
