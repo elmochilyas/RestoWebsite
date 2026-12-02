@@ -54,6 +54,8 @@ try {
   assert.equal(workflow.concurrency['cancel-in-progress'], false)
   const preflight = workflow.jobs.preflight.steps.find((step) => step.id === 'validate').run
   assert.ok(preflight.includes('.head_branch == "main"'))
+  assert.ok(preflight.includes('gh api --paginate'))
+  assert.ok(preflight.includes('.head_sha == env.RELEASE_SHA'))
   assert.ok(preflight.includes('"$ENABLE_REMOTE_DEPLOY" == "true"'))
   assert.ok(preflight.includes('git merge-base --is-ancestor'))
   assert.ok(preflight.includes('DEPLOY-PRODUCTION'))

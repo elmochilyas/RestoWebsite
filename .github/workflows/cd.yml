@@ -95,8 +95,8 @@ jobs:
               [[ "$(git rev-parse HEAD)" == "$RELEASE_SHA" ]] || { echo "Checked-out commit does not match release_sha."; exit 1; }
               git fetch --no-tags origin main
               git merge-base --is-ancestor "$RELEASE_SHA" origin/main || { echo "Release commit is not reachable from main."; exit 1; }
-              ci_success="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${RELEASE_SHA}&per_page=100" --jq 'any(.workflow_runs[]; .head_sha == env.RELEASE_SHA and .head_branch == "main" and .event == "push" and .status == "completed" and .conclusion == "success")')"
-              [[ "$ci_success" == "true" ]] || { echo "No successful push CI run for the exact release commit."; exit 1; }
+              successful_ci_runs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_sha == env.RELEASE_SHA and .head_branch == "main" and .event == "push" and .status == "completed" and .conclusion == "success") | .id')"
+              [[ -n "$successful_ci_runs" ]] || { echo "No successful push CI run for the exact release commit."; exit 1; }
               echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
               ;;
             rollback)
