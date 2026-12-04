@@ -15,7 +15,7 @@ export const restaurant = {
     maps: 'https://maps.app.goo.gl/Kc2EKpU6KKtLf8yj8?g_st=ac',
     googleReviews: 'https://www.google.com/maps/place/Peri+Peri+Grill+-+Agadir+Bay/@30.4009873,-9.5862738,17z/data=!4m8!3m7!1s0xdb3b7005eef9ac9:0x9d960a9e5742f997!8m2!3d30.4009873!4d-9.5862738!9m1!1b1!16s%2Fg%2F11xgb0nlhq',
     instagram: 'https://www.instagram.com/africanaperiperigrill',
-    website: 'https://periperigrill.ma/',
+    website: 'https://periperi.ma/',
     glovo: 'https://glovoapp.com/fr/ma/agadir/stores/peri-peri-grill-agadir-bay-agd',
     whatsapp: 'https://wa.me/212609470316',
   },

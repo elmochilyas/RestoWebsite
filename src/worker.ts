@@ -40,6 +40,17 @@ function protectedJson(message: string, status: number): Response {
 export default {
   async fetch(request: Request, env: CloudflareEnv, context: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url)
+    if (env.APP_ENV === 'production') {
+      try {
+        const canonicalOrigin = new URL(env.PUBLIC_SITE_URL ?? '')
+        const redirectHost = `www.${canonicalOrigin.hostname}`
+        if (url.hostname.toLowerCase() === redirectHost.toLowerCase()) {
+          return Response.redirect(canonicalOrigin.origin + url.pathname + url.search, 301)
+        }
+      } catch {
+        // The public origin validation in the application remains fail-closed.
+      }
+    }
     const mediaKey = publicMediaKeyFromPath(url.pathname)
     if (mediaKey) {
       if (request.method !== 'GET' && request.method !== 'HEAD') {

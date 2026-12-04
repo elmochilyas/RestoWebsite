@@ -67,15 +67,15 @@ describe('Phase 6 request body limits', () => {
 
 describe('Phase 6 canonical URL safety', () => {
   it('accepts only validated HTTPS production origins', () => {
-    expect(validatePublicOrigin('https://periperigrill.ma/', 'production')).toEqual({
-      origin: 'https://periperigrill.ma',
+    expect(validatePublicOrigin('https://periperi.ma/', 'production')).toEqual({
+      origin: 'https://periperi.ma',
       production: true,
     })
-    expect(validatePublicOrigin('http://periperigrill.ma', 'production')).toBeNull()
+    expect(validatePublicOrigin('http://periperi.ma', 'production')).toBeNull()
     expect(validatePublicOrigin('https://example.workers.dev', 'production')).toBeNull()
     expect(validatePublicOrigin('https://localhost', 'production')).toBeNull()
-    expect(validatePublicOrigin('https://user:pass@periperigrill.ma', 'production')).toBeNull()
-    expect(validatePublicOrigin('https://periperigrill.ma/menu', 'production')).toBeNull()
+    expect(validatePublicOrigin('https://user:pass@periperi.ma', 'production')).toBeNull()
+    expect(validatePublicOrigin('https://periperi.ma/menu', 'production')).toBeNull()
     expect(validatePublicOrigin('http://localhost:4321', 'local')).toEqual({
       origin: 'http://localhost:4321',
       production: false,
@@ -87,8 +87,8 @@ describe('Phase 6 canonical URL safety', () => {
     expect(isPublicRoute('/menu')).toBe(true)
     expect(isPublicRoute('/seo')).toBe(false)
     expect(isPublicRoute('/preview')).toBe(false)
-    expect(publicUrl('https://periperigrill.ma', '/menu')).toBe('https://periperigrill.ma/menu')
-    expect(publicUrl('https://periperigrill.ma', '/admin')).toBe('https://periperigrill.ma/')
+    expect(publicUrl('https://periperi.ma', '/menu')).toBe('https://periperi.ma/menu')
+    expect(publicUrl('https://periperi.ma', '/admin')).toBe('https://periperi.ma/')
   })
 })
 
@@ -163,12 +163,12 @@ describe('Phase 6 structured data provenance', () => {
 
   it('emits a stable graph with verified facts only', () => {
     const first = buildRestaurantStructuredData(restaurant, {
-      siteUrl: 'https://periperigrill.ma',
+      siteUrl: 'https://periperi.ma',
       canonicalPath: '/menu',
       publishedAt: '2026-11-20T00:00:00.000Z',
     })
     const second = buildRestaurantStructuredData(restaurant, {
-      siteUrl: 'https://periperigrill.ma',
+      siteUrl: 'https://periperi.ma',
       canonicalPath: '/menu',
     })
     expect(first).not.toBeNull()
@@ -203,7 +203,7 @@ describe('Phase 6 structured data provenance', () => {
     const serialized = JSON.stringify(
       buildRestaurantStructuredData(
         { ...restaurant, hoursVerified: false, verifiedFacts: [] },
-        { siteUrl: 'https://periperigrill.ma', canonicalPath: '/' },
+        { siteUrl: 'https://periperi.ma', canonicalPath: '/' },
       ),
     )
     expect(serialized).toContain('FastFoodRestaurant')

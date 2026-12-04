@@ -97,6 +97,10 @@ const replacements = {
 
 function render(templatePath) {
   let template = fs.readFileSync(templatePath, 'utf8')
+  const redirectRoute = environment === 'production'
+    ? `,\n    {\n      "pattern": "www.${zone}",\n      "custom_domain": true\n    }`
+    : ''
+  template = template.replaceAll('${PUBLIC_REDIRECT_ROUTE}', redirectRoute)
   for (const [key, value] of Object.entries(replacements)) {
     template = template.replaceAll(`\${${key}}`, JSON.stringify(value).slice(1, -1))
   }

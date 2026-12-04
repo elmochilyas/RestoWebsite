@@ -11,7 +11,7 @@
     {
       "pattern": "${PUBLIC_HOSTNAME}",
       "custom_domain": true
-    }
+    }${PUBLIC_REDIRECT_ROUTE}
   ],
   "assets": {
     "directory": "./dist/client",

@@ -39,7 +39,7 @@ export function analyticsEventForHref(
   if (value.startsWith('tel:')) return 'call_click'
 
   try {
-    const url = new URL(value, 'https://periperigrill.ma')
+    const url = new URL(value, 'https://periperi.ma')
     const host = url.hostname
     if (host === 'glovoapp.com' || host.endsWith('.glovoapp.com')) return 'glovo_click'
     if (host === 'wa.me' || host.endsWith('.wa.me')) return 'whatsapp_click'

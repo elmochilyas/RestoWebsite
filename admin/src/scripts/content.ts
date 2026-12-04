@@ -866,7 +866,7 @@ function renderSeo(items: AdminContentSeoPage[]): void {
 
     const refresh = (): void => {
       previewTitle.textContent = metaTitle.value.trim() || trAdmin('Titre de la page')
-      previewUrl.textContent = `periperigrill.ma${canonicalPath.value}`
+      previewUrl.textContent = `periperi.ma${canonicalPath.value}`
       previewDescription.textContent =
         metaDescription.value.trim() || trAdmin('Ajoutez une description pour expliquer le contenu de cette page.')
       const messages: string[] = []

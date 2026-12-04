@@ -758,6 +758,25 @@ Client inputs: permanent owner email, explicit invitation approval, domain purch
 confirmation/legal owner, admin/reviewer email lists, billing activation confirmation,
 existing mail provider/DNS export, and billing notification recipients.
 
+## 10. Active domain correction — 2026-12-04
+
+The active Cloudflare zone and deployment target are `periperi.ma` in the dedicated
+Peri Peri Grill account. The current hostname map is:
+
+| Role | Active hostname |
+| :--- | :--- |
+| Production public | `https://periperi.ma` |
+| Production `www` alias | `https://www.periperi.ma` → 301 to `https://periperi.ma` |
+| Production admin | `https://admin.periperi.ma` |
+| Private staging public | `https://staging.periperi.ma` |
+| Private staging admin | `https://admin-staging.periperi.ma` |
+
+Application seed data, admin SEO preview text, analytics URL parsing and canonical-URL
+tests use `periperi.ma`. The production Worker template attaches the `www` custom
+domain only for `DEPLOY_ENV=production` and redirects it to the canonical origin;
+staging does not attach or expose that production alias. Sections 8 and 9 retain
+their dated pre-correction domain and authorization records as historical evidence.
+
 Separate authorizations remain necessary for the invitation, client-performed R2
 billing, remote D1/KV/R2/Access/service-token provisioning, GitHub environment/secrets
 configuration, DNS changes, CD enablement, staging deployment and production release.
