@@ -80,6 +80,17 @@ figure is asserted in this document.
 | `ADMIN_REVALIDATION_TOKEN` | **Both** Workers, as a Worker **secret** | One identical shared value set with `wrangler secret put ADMIN_REVALIDATION_TOKEN` on each Worker. Never place it in `vars` or a client bundle. Guards `POST /__admin/revalidate`. |
 | `DEFAULT_LOCALE=fr`, `ALLOW_DEV_AUTH_BYPASS=false` | Both / Admin | Fixed production values from the templates. Do not change them. |
 
+The public build also accepts the optional `PUBLIC_GA4_MEASUREMENT_ID` and
+`PUBLIC_GA4_ENV` build variables. Analytics is emitted only when the ID matches
+the GA4 `G-...` format and `PUBLIC_GA4_ENV=production`; the admin Worker never
+loads it. Visitors must opt in through the multilingual consent control before
+the loader or events are sent. Staging should leave both variables empty. For
+local or staging verification, `PUBLIC_GA4_MOCK=true` records a network-free
+event queue on `window.__PERI_ANALYTICS_EVENTS__` and never contacts Google.
+These flags do not replace the required Moroccan privacy/legal assessment or
+client authorization; do not set them in a production GitHub Environment until
+both are complete.
+
 ### 2.3 Binding map
 
 | Binding | Public Worker | Admin Worker | Purpose |

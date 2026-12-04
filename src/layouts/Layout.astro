@@ -9,6 +9,7 @@ import '../styles/index.css';
 import BaseHead from '../components/seo/BaseHead.astro';
 import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
 import SkipLink from '../components/ui/SkipLink.astro';
+import Analytics from '../components/analytics/Analytics.astro';
 import { DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
 import { getLocaleDirection } from '../lib/i18n';
 import type { PublicRestaurant, SeoContent } from '../lib/public/site-content';
@@ -85,5 +86,6 @@ const arabicFontCss =
   <body class="bg-coal-950 font-body text-cream antialiased selection:bg-peri-red selection:text-cream">
     <SkipLink locale={locale} />
     <slot />
+    <Analytics />
   </body>
 </html>

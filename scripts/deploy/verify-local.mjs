@@ -52,6 +52,10 @@ try {
   const workflow = yaml(fs.readFileSync('.github/workflows/cd.yml', 'utf8'))
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch'])
   assert.equal(workflow.concurrency['cancel-in-progress'], false)
+  assert.equal(workflow.jobs['deploy-staging'].env.PUBLIC_GA4_MEASUREMENT_ID, '')
+  assert.equal(workflow.jobs['deploy-staging'].env.PUBLIC_GA4_ENV, 'staging')
+  assert.equal(workflow.jobs['deploy-production'].env.PUBLIC_GA4_MEASUREMENT_ID, '${{ vars.PUBLIC_GA4_MEASUREMENT_ID }}')
+  assert.equal(workflow.jobs['deploy-production'].env.PUBLIC_GA4_ENV, '${{ vars.PUBLIC_GA4_ENV }}')
   const preflight = workflow.jobs.preflight.steps.find((step) => step.id === 'validate').run
   assert.ok(preflight.includes('.head_branch == "main"'))
   assert.ok(preflight.includes('gh api --paginate'))

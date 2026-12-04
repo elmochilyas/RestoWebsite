@@ -216,8 +216,9 @@ export function applyPublicSecurityHeaders(response: Response, environment: stri
   headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()')
   headers.set(
     'content-security-policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-      "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
+    "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; " +
+      "img-src 'self' data: blob: https://www.google-analytics.com; font-src 'self' data:; " +
+      "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com; " +
       "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; " +
       'upgrade-insecure-requests',
   )

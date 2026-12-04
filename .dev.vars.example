@@ -4,6 +4,12 @@
 APP_ENV=local
 PUBLIC_SITE_URL=http://localhost:4321
 
+# Optional GA4 build configuration. Leave disabled until the client approves
+# the Measurement ID and privacy/legal activation. Mock mode never contacts Google.
+PUBLIC_GA4_MEASUREMENT_ID=
+PUBLIC_GA4_ENV=
+PUBLIC_GA4_MOCK=false
+
 # Cloudflare account/deployment values (required before any deploy)
 CLOUDFLARE_ZONE_NAME=
 PUBLIC_HOSTNAME=

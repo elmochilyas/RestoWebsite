@@ -1,0 +1,51 @@
+---
+import { shouldEnableAnalytics } from '../../lib/public/analytics';
+
+const measurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim() ?? '';
+const environment = import.meta.env.PUBLIC_GA4_ENV?.trim() ?? '';
+const mock = import.meta.env.PUBLIC_GA4_MOCK === 'true';
+const enabled = shouldEnableAnalytics({ measurementId, environment, mock });
+---
+
+{enabled && (
+  <>
+    <script
+      src="../../lib/public/analytics-client.ts"
+      data-peri-analytics
+      data-measurement-id={measurementId}
+      data-environment={environment}
+      data-mock={mock ? 'true' : 'false'}
+    />
+    <style>
+      [data-peri-analytics-consent] {
+        position: fixed;
+        inset-inline: 1rem;
+        bottom: 1rem;
+        z-index: 60;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 52rem;
+        margin-inline: auto;
+        padding: 1rem;
+        border: 1px solid rgb(246 234 215 / 18%);
+        border-radius: 1rem;
+        background: rgb(18 13 10 / 96%);
+        color: #f6ead7;
+        box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%);
+      }
+      [data-peri-analytics-consent-copy] { min-width: 0; }
+      [data-peri-analytics-consent] h2 { margin: 0; font-size: .8rem; font-weight: 800; }
+      [data-peri-analytics-consent] p { margin: .35rem 0 0; color: #bbafa5; font-size: .75rem; line-height: 1.45; }
+      [data-peri-analytics-consent-actions] { display: flex; flex-shrink: 0; gap: .5rem; align-items: center; }
+      [data-peri-analytics-consent] button { min-height: 2.5rem; border: 1px solid rgb(246 234 215 / 20%); border-radius: 999px; padding: .5rem .8rem; color: #f6ead7; background: transparent; font-size: .7rem; font-weight: 800; cursor: pointer; }
+      [data-peri-analytics-consent] button:last-child { border-color: #e7371f; background: #b93422; }
+      [data-peri-analytics-consent] button:focus-visible { outline: 2px solid #ffab78; outline-offset: 2px; }
+      @media (max-width: 640px) {
+        [data-peri-analytics-consent] { flex-direction: column; align-items: stretch; }
+        [data-peri-analytics-consent-actions] { justify-content: flex-end; }
+      }
+    </style>
+  </>
+)}
