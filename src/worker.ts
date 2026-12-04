@@ -45,7 +45,15 @@ export default {
         const canonicalOrigin = new URL(env.PUBLIC_SITE_URL ?? '')
         const redirectHost = `www.${canonicalOrigin.hostname}`
         if (url.hostname.toLowerCase() === redirectHost.toLowerCase()) {
-          return Response.redirect(canonicalOrigin.origin + url.pathname + url.search, 301)
+          const redirect = new Response(null, {
+            status: 301,
+            headers: {
+              location: canonicalOrigin.origin + url.pathname + url.search,
+              'cache-control': 'no-store, max-age=0',
+              'cloudflare-cdn-cache-control': 'no-store',
+            },
+          })
+          return applyPublicSecurityHeaders(redirect, env.APP_ENV ?? 'production')
         }
       } catch {
         // The public origin validation in the application remains fail-closed.
