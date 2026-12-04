@@ -192,7 +192,7 @@ export function adminSecurityHeaders(
     vary: 'Origin',
     'content-security-policy':
       `default-src 'self'; script-src 'self'${nonceSource}; ` +
-      "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
+      "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; " +
       `font-src 'self' data:; connect-src ${connectSource}; ` +
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   })

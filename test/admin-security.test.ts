@@ -495,6 +495,7 @@ describe('worker-level page gate', () => {
     const html = await response.text()
     expect(html).not.toContain('__ADMIN_CSP_NONCE__')
     expect(response.headers.get('content-security-policy')).toContain('nonce-')
+    expect(response.headers.get('content-security-policy')).toContain("media-src 'self' blob:")
     expect(response.headers.get('set-cookie')).toBeNull()
   })
 
