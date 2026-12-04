@@ -12,6 +12,7 @@ import {
   restaurantHoursUpdateSchema,
 } from '../src/lib/contracts/restaurant-admin'
 import { publishSite } from '../src/lib/db/mutations'
+import { readDraftPreview } from '../src/lib/db/publication-admin'
 import { queryAll } from '../src/lib/db/read'
 import type { AdminContentState } from '../src/lib/db/content-admin'
 import type { AdminRestaurantState } from '../src/lib/db/restaurant-admin'
@@ -454,5 +455,8 @@ describe('hero text and restaurant hours publication workflow', () => {
     expect(publicAfterRollback.hero.description).toBe(baselineDescription)
     expect(publicAfterRollback.hero.titleLines[0]?.text).toBe(baselineTitle)
     expect(publicAfterRollback.restaurant.hoursVerified).toBe(false)
+
+    const previewAfterRollback = await readDraftPreview(appEnv)
+    expect(previewAfterRollback.draftOfVersion).toBe(publishedVersion + 1)
   })
 })

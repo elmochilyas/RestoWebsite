@@ -94,14 +94,16 @@ export async function checkPublication(
 
 export async function readDraftPreview(env: CloudflareEnv): Promise<Record<string, unknown>> {
   if (!env.DB) throw new DataConflictError('Données indisponibles.')
-  const [catalog, check, publication] = await Promise.all([
+  const [catalog, check, publication, maxRows] = await Promise.all([
     buildPublishedSite(env.DB, undefined, true),
     checkPublication(env),
     getPublicationStateRow(env.DB),
+    queryAll<{ max: number }>(env.DB, 'SELECT COALESCE(MAX(version), 0) AS max FROM publication_versions'),
   ])
+  const nextVersion = Math.max(publication.version, Number(maxRows[0]?.max ?? 0)) + 1
   return {
     isPreview: true,
-    draftOfVersion: publication.version + 1,
+    draftOfVersion: nextVersion,
     canPublish: check.ok,
     issues: check.issues,
     notes: check.notes,
