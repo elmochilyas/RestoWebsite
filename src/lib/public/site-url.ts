@@ -10,7 +10,7 @@ export function isPublicRoute(path: string | null | undefined): path is PublicRo
 
 export function isProductionEnvironment(environment?: string): boolean {
   const normalized = environment?.trim().toLowerCase()
-  return normalized === undefined || normalized === '' || normalized === 'production'
+  return normalized === 'production'
 }
 
 export interface PublicOrigin {
