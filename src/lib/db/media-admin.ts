@@ -195,7 +195,7 @@ export async function createUploadSession(
     throw new MediaValidationError('Quota quotidien de médias atteint.')
   }
   const sessionId = `upl-${crypto.randomUUID()}`
-  const familyId = input.familyId ?? `mf-${crypto.randomUUID()}`
+  const familyId = input.familyId ?? `mf_${crypto.randomUUID()}`
   const createdAt = nowIso()
   const expiresAt = new Date(Date.now() + MEDIA_SESSION_TTL_MS).toISOString()
   await db
