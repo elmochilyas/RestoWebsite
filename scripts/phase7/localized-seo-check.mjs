@@ -206,7 +206,7 @@ function inspectRoute(route, html) {
   if (lang !== route.locale) failures.push(`html lang=${lang || 'missing'}, expected ${route.locale}`)
   if (dir !== DIRS[route.locale]) failures.push(`html dir=${dir || 'missing'}, expected ${DIRS[route.locale]}`)
   if (canonical !== expectedCanonical) failures.push(`canonical=${canonical || 'missing'}, expected ${expectedCanonical}`)
-  if (robots !== 'index, follow') failures.push(`robots=${robots || 'missing'}`)
+  if (robots !== 'noindex, nofollow') failures.push(`robots=${robots || 'missing'}`)
   if (ogLocale !== OG_LOCALES[route.locale]) failures.push(`og:locale=${ogLocale || 'missing'}`)
   for (const expectedLocale of Object.keys(expectedAlternates)) {
     if (alternates.get(expectedLocale) !== expectedAlternates.get(expectedLocale)) {

@@ -53,7 +53,12 @@ const alternateOgLocales = availableLocales
   .filter((item) => item !== locale)
   .map((item) => getPublicDictionary(item).ogLocale);
 const socialImageHref = configuredOrigin && image ? new URL(image, configuredOrigin.origin).toString() : undefined;
-const safeRobots = /^(index|noindex), (follow|nofollow)$/.test(robots) ? robots : 'index, follow';
+// Only the explicitly production environment may be indexable. Staging and
+// local deployments must remain out of search results even if published D1
+// content carries production SEO defaults.
+const safeRobots = configuredOrigin?.production && /^(index|noindex), (follow|nofollow)$/.test(robots)
+  ? robots
+  : 'noindex, nofollow';
 ---
 
 <!-- Global Metadata -->
