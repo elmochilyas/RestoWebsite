@@ -94,6 +94,16 @@ describe('admin runtime configuration', () => {
     ).toThrow()
   })
 
+  it('keeps staging protected while reporting the staging environment', () => {
+    const settings = settingsWith({
+      APP_ENV: 'staging',
+      ADMIN_BASE_URL: 'https://admin-staging.example.com',
+      ALLOW_DEV_AUTH_BYPASS: 'true',
+    })
+    expect(settings.environment).toBe('staging')
+    expect(settings.allowDevAuthBypass).toBe(false)
+  })
+
   it('never enables the development bypass in production', () => {
     const settings = settingsWith({
       APP_ENV: 'production',
@@ -485,6 +495,7 @@ describe('worker-level page gate', () => {
     const html = await response.text()
     expect(html).not.toContain('__ADMIN_CSP_NONCE__')
     expect(response.headers.get('content-security-policy')).toContain('nonce-')
+    expect(response.headers.get('content-security-policy')).toContain("media-src 'self' blob:")
     expect(response.headers.get('set-cookie')).toBeNull()
   })
 

@@ -1,6 +1,6 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export type AdminEnvironment = 'local' | 'development' | 'production'
+export type AdminEnvironment = 'local' | 'development' | 'staging' | 'production'
 
 export interface AdminAccessSettings {
   environment: AdminEnvironment
@@ -23,6 +23,7 @@ function normalizeEnvironment(value: string | undefined): AdminEnvironment {
   // explicitly named local environments may relax Access configuration.
   if (normalized === 'local') return 'local'
   if (normalized === 'development' || normalized === 'dev') return 'development'
+  if (normalized === 'staging' || normalized === 'stage') return 'staging'
   return 'production'
 }
 
@@ -58,9 +59,9 @@ export function readAdminAccessSettings(raw: Record<string, string | undefined>)
   const allowedEmails = parseAllowedEmails(raw.ADMIN_ALLOWED_EMAILS)
   const accessTeamDomain = normalizeAccessTeamDomain(raw.CF_ACCESS_TEAM_DOMAIN)
   const accessAud = (raw.CF_ACCESS_AUD ?? '').trim()
-  const isProduction = environment === 'production'
+  const isProtectedDeployment = environment === 'staging' || environment === 'production'
 
-  if (isProduction) {
+  if (isProtectedDeployment) {
     if (allowedEmails.length === 0) {
       throw new AdminAccessConfigurationError(
         'Administration indisponible: aucune adresse administratrice exacte n’est configurée.',
@@ -78,7 +79,7 @@ export function readAdminAccessSettings(raw: Record<string, string | undefined>)
     allowedEmails,
     accessTeamDomain,
     accessAud,
-    allowDevAuthBypass: !isProduction && raw.ALLOW_DEV_AUTH_BYPASS === 'true',
+    allowDevAuthBypass: !isProtectedDeployment && raw.ALLOW_DEV_AUTH_BYPASS === 'true',
   }
 }
 

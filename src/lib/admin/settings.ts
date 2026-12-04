@@ -46,7 +46,7 @@ export function readAdminRuntimeSettings(
   const adminBaseUrl = normalizedUrl(raw.ADMIN_BASE_URL)
   const publicSiteUrl = normalizedUrl(raw.PUBLIC_SITE_URL) || 'http://localhost:4321'
 
-  if (access.environment === 'production') {
+  if (access.environment === 'staging' || access.environment === 'production') {
     if (!adminBaseUrl || !isHttpsUrl(adminBaseUrl)) {
       throw new AdminAccessConfigurationError(
         'Administration indisponible: origine HTTPS administrative non configurée.',

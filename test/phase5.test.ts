@@ -240,6 +240,23 @@ async function deleteAssetDirectly(assetId: string) {
 }
 
 describe('Phase 5 media contracts and capability limits', () => {
+  it('generates a family id accepted by the upload contract when omitted', async () => {
+    const result = await call('/api/media-uploads', 'POST', {
+      kind: 'image',
+      role: 'image-320',
+      fileName: 'generated-family-id.jpg',
+      contentType: 'image/jpeg',
+      byteSize: jpegBytes().byteLength,
+      sha256: await sha256Bytes(jpegBytes()),
+      width: 320,
+      height: 240,
+      purpose: 'menu-card',
+    }, 201)
+    const session = result.data as SessionView
+    expect(session.familyId).toMatch(/^mf_[a-z0-9-]{8,80}$/)
+    await db.prepare('DELETE FROM upload_sessions WHERE id = ?').bind(session.sessionId).run()
+  })
+
   it('checks declared signatures and rejects oversized or inconsistent upload metadata', () => {
     expect(matchesMediaSignature('image/jpeg', jpegBytes())).toBe(true)
     expect(matchesMediaSignature('image/webp', webpBytes())).toBe(true)
