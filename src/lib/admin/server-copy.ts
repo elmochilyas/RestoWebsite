@@ -231,6 +231,21 @@ const GENERIC_BY_CODE: Partial<Record<AdminApiErrorCode, LocalizedString>> = {
     en: 'Authentication required.',
     ar: 'المصادقة مطلوبة.',
   },
+  PASSWORD_CHANGE_REQUIRED: {
+    fr: 'Modifiez votre mot de passe avant de continuer.',
+    en: 'Change your password before continuing.',
+    ar: 'غيّر كلمة المرور قبل المتابعة.',
+  },
+  RATE_LIMITED: {
+    fr: 'Trop de tentatives. Réessayez plus tard.',
+    en: 'Too many attempts. Try again later.',
+    ar: 'محاولات كثيرة. حاول لاحقاً.',
+  },
+  PERMISSION_DENIED: {
+    fr: 'Action non autorisée.',
+    en: 'Action not allowed.',
+    ar: 'الإجراء غير مسموح به.',
+  },
   SESSION_INVALID: {
     fr: 'Session expirée ou assertion invalide. Reconnectez-vous.',
     en: 'Session expired or invalid assertion. Sign in again.',

@@ -4,6 +4,11 @@ import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
 
 const uiLocale = resolveAdminUiLocale(Astro.request)
 const dict = getAdminDictionary(uiLocale)
+const securityCopy = {
+  fr: { passwordTitle: 'Sécurité du compte', passwordBody: 'Choisissez un mot de passe long et unique. Il doit contenir au moins 15 caractères.', current: 'Mot de passe actuel', next: 'Nouveau mot de passe', confirm: 'Confirmer le nouveau mot de passe', change: 'Modifier le mot de passe', changing: 'Modification…', changed: 'Mot de passe modifié.', sessionsTitle: 'Sessions actives', sessionsBody: 'Révoquez une session que vous ne reconnaissez pas ou toutes les autres sessions.', refreshSessions: 'Actualiser', revokeAll: 'Révoquer les autres sessions', required: 'Vous devez modifier votre mot de passe avant de continuer.', genericError: 'Impossible de modifier le mot de passe.' },
+  en: { passwordTitle: 'Account security', passwordBody: 'Choose a long, unique password. It must contain at least 15 characters.', current: 'Current password', next: 'New password', confirm: 'Confirm new password', change: 'Change password', changing: 'Changing…', changed: 'Password changed.', sessionsTitle: 'Active sessions', sessionsBody: 'Revoke a session you do not recognize or all other sessions.', refreshSessions: 'Refresh', revokeAll: 'Revoke other sessions', required: 'You must change your password before continuing.', genericError: 'Unable to change the password.' },
+  ar: { passwordTitle: 'أمان الحساب', passwordBody: 'اختر كلمة مرور طويلة وفريدة. يجب أن تتكون من 15 حرفاً على الأقل.', current: 'كلمة المرور الحالية', next: 'كلمة المرور الجديدة', confirm: 'تأكيد كلمة المرور الجديدة', change: 'تغيير كلمة المرور', changing: 'جارٍ التغيير…', changed: 'تم تغيير كلمة المرور.', sessionsTitle: 'الجلسات النشطة', sessionsBody: 'ألغِ جلسة لا تعرفها أو ألغِ كل الجلسات الأخرى.', refreshSessions: 'تحديث', revokeAll: 'إلغاء الجلسات الأخرى', required: 'يجب تغيير كلمة المرور قبل المتابعة.', genericError: 'تعذر تغيير كلمة المرور.' },
+}[uiLocale]
 ---
 
 <AdminLayout
@@ -12,6 +17,30 @@ const dict = getAdminDictionary(uiLocale)
   description={dict.nav.settings.description}
 >
   <div class="section-stack">
+    <section class="card" aria-labelledby="password-title">
+      <div class="card-head">
+        <h3 id="password-title">{securityCopy.passwordTitle}</h3>
+      </div>
+      <p class="notice" data-password-required hidden>{securityCopy.required}</p>
+      <p class="notice">{securityCopy.passwordBody}</p>
+      <form data-password-form class="settings-password-form">
+        <label>{securityCopy.current}<input type="password" name="currentPassword" autocomplete="current-password" required minlength="15" /></label>
+        <label>{securityCopy.next}<input type="password" name="newPassword" autocomplete="new-password" required minlength="15" /></label>
+        <label>{securityCopy.confirm}<input type="password" name="confirmPassword" autocomplete="new-password" required minlength="15" /></label>
+        <p class="message" data-password-message aria-live="polite"></p>
+        <button class="button primary" type="submit" data-password-submit>{securityCopy.change}</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="sessions-title">
+      <div class="card-head">
+        <h3 id="sessions-title">{securityCopy.sessionsTitle}</h3>
+        <div class="action-bar"><button class="button secondary small" type="button" data-sessions-reload>{securityCopy.refreshSessions}</button><button class="button secondary small" type="button" data-sessions-revoke-all>{securityCopy.revokeAll}</button></div>
+      </div>
+      <p class="notice">{securityCopy.sessionsBody}</p>
+      <div data-auth-sessions aria-live="polite"></div>
+    </section>
+
     <section class="card" aria-labelledby="session-title">
       <div class="card-head">
         <h3 id="session-title">{dict.settingsPage.sessionTitle}</h3>

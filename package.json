@@ -20,6 +20,7 @@
     "test:admin-browser": "node scripts/test-admin-browser.mjs",
     "db:seed": "node scripts/generate-seed.mjs",
     "db:migrate:local": "wrangler d1 migrations apply peri_peri_admin_local --local --config wrangler.local.jsonc",
+    "auth:provision": "node scripts/provision-admin.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs",
     "verify:i18n-seo": "node scripts/verify-i18n-seo.mjs",
@@ -62,10 +63,14 @@
     "sharp": "^0.35.3",
     "typescript": "~6.0.2",
     "vitest": "4.1.12",
-    "wrangler": "4.165.0"
+    "wrangler": "^4.171.0"
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "ws": "8.23.1",
+    "wrangler": "$wrangler"
   },
   "allowScripts": {
     "esbuild": true,
@@ -73,8 +78,5 @@
     "workerd@1.20260815.1": true,
     "workerd@1.20261117.1": true,
     "workerd@1.20261118.1": true
-  },
-  "overrides": {
-    "ws": "8.23.1"
   }
 }

@@ -8,6 +8,7 @@ import type { AdminServerLocale } from './server-copy'
 export interface AdminRuntimeSettings extends AdminAccessSettings {
   adminBaseUrl: string
   publicSiteUrl: string
+  authMode: 'application' | 'cloudflare-access'
   /** Interface language for this request; independent from edited content language. */
   uiLocale?: AdminServerLocale
 }
@@ -37,7 +38,7 @@ function isLocalUrl(value: string): boolean {
 /**
  * Runtime configuration is read from Worker bindings on every request. Secrets
  * are never bundled into the admin client. Production fails closed when the
- * exact admin emails, Access settings, or HTTPS admin origin are missing.
+ * selected authentication mode or HTTPS admin origin is not configured.
  */
 export function readAdminRuntimeSettings(
   raw: Record<string, string | undefined>,
@@ -45,6 +46,11 @@ export function readAdminRuntimeSettings(
   const access = readAdminAccessSettings(raw)
   const adminBaseUrl = normalizedUrl(raw.ADMIN_BASE_URL)
   const publicSiteUrl = normalizedUrl(raw.PUBLIC_SITE_URL) || 'http://localhost:4321'
+  const configuredAuthMode = (raw.AUTH_MODE ?? '').trim().toLowerCase()
+  if (configuredAuthMode && configuredAuthMode !== 'application' && configuredAuthMode !== 'cloudflare-access') {
+    throw new AdminAccessConfigurationError('Mode d’authentification administrative invalide.')
+  }
+  const authMode = configuredAuthMode === 'application' ? 'application' : 'cloudflare-access'
 
   if (access.environment === 'staging' || access.environment === 'production') {
     if (!adminBaseUrl || !isHttpsUrl(adminBaseUrl)) {
@@ -56,6 +62,7 @@ export function readAdminRuntimeSettings(
 
   return {
     ...access,
+    authMode,
     // A bypass can never be used from a public preview, workers.dev, or any
     // non-loopback origin, even if APP_ENV is mistakenly set to development.
     allowDevAuthBypass: access.allowDevAuthBypass && isLocalUrl(adminBaseUrl),
@@ -64,8 +71,9 @@ export function readAdminRuntimeSettings(
   }
 }
 
-/** Cloudflare Access logout endpoint with a validated application return URL. */
+/** Returns the selected authentication mode's validated logout URL. */
 export function accessLogoutUrl(settings: AdminRuntimeSettings): string | null {
+  if (settings.authMode === 'application') return settings.adminBaseUrl ? `${settings.adminBaseUrl}/logout` : '/logout'
   if (!settings.accessTeamDomain || !settings.adminBaseUrl) return null
   const url = new URL(`https://${settings.accessTeamDomain}/cdn-cgi/access/logout`)
   url.searchParams.set('returnTo', settings.adminBaseUrl)

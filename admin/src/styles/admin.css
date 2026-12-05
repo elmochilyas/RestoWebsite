@@ -2109,6 +2109,64 @@ textarea.input {
   font-size: 0.78rem;
 }
 
+.settings-password-form {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.settings-password-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.settings-password-form input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.settings-password-form input:focus-visible {
+  outline: 3px solid rgba(185, 52, 31, 0.22);
+  outline-offset: 2px;
+  border-color: var(--red);
+}
+
+.settings-password-form .message {
+  min-height: 22px;
+  margin: 0;
+  color: var(--red);
+  font-size: 0.82rem;
+}
+
+[data-auth-sessions] {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 0.8rem;
+}
+
+.auth-session-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+}
+
 @media (max-width: 1023px) {
   .panel-grid {
     grid-template-columns: minmax(0, 1fr);

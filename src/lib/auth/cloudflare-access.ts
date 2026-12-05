@@ -23,7 +23,11 @@ export class AccessDeniedError extends Error {
 
 export interface VerifiedAdminIdentity {
   email: string
-  source: 'cloudflare-access' | 'development'
+  source: 'cloudflare-access' | 'development' | 'application'
+  accountId?: string
+  role?: 'restaurant_owner' | 'technical_admin'
+  mustChangePassword?: boolean
+  sessionId?: string
 }
 
 type JosePayload = Record<string, unknown>

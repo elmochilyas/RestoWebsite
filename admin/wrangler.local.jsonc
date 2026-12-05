@@ -43,6 +43,7 @@
     "APP_ENV": "local",
     "PUBLIC_SITE_URL": "http://localhost:4321",
     "ADMIN_BASE_URL": "http://localhost:4322",
+    "AUTH_MODE": "application",
     "DEFAULT_LOCALE": "fr",
     "ALLOW_DEV_AUTH_BYPASS": "false",
     "ADMIN_ALLOWED_EMAILS": "",

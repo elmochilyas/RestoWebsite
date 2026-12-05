@@ -50,9 +50,10 @@ function parseAllowedEmails(value: string | undefined): string[] {
 }
 
 /**
- * Production administration is fail-closed: exact emails and Cloudflare Access
- * settings must be configured before the admin Worker can start. A development
- * bypass can never be enabled in production, even if the variable is set.
+ * Legacy Cloudflare Access mode is fail-closed in production. Application mode
+ * uses the authoritative D1 account table instead; Access configuration remains
+ * available for staged rollout and rollback. A development bypass can never be
+ * enabled in production, even if the variable is set.
  */
 export function readAdminAccessSettings(raw: Record<string, string | undefined>): AdminAccessSettings {
   const environment = normalizeEnvironment(raw.APP_ENV)
@@ -60,14 +61,15 @@ export function readAdminAccessSettings(raw: Record<string, string | undefined>)
   const accessTeamDomain = normalizeAccessTeamDomain(raw.CF_ACCESS_TEAM_DOMAIN)
   const accessAud = (raw.CF_ACCESS_AUD ?? '').trim()
   const isProtectedDeployment = environment === 'staging' || environment === 'production'
+  const applicationAuth = (raw.AUTH_MODE ?? '').trim().toLowerCase() === 'application'
 
   if (isProtectedDeployment) {
-    if (allowedEmails.length === 0) {
+    if (!applicationAuth && allowedEmails.length === 0) {
       throw new AdminAccessConfigurationError(
         'Administration indisponible: aucune adresse administratrice exacte n’est configurée.',
       )
     }
-    if (!accessTeamDomain || !accessAud) {
+    if (!applicationAuth && (!accessTeamDomain || !accessAud)) {
       throw new AdminAccessConfigurationError(
         'Administration indisponible: Cloudflare Access n’est pas configuré.',
       )

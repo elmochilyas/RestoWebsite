@@ -67,6 +67,7 @@ export interface CloudflareEnv {
   DEFAULT_LOCALE?: string
   ADMIN_BASE_URL?: string
   ADMIN_ALLOWED_EMAILS?: string
+  AUTH_MODE?: string
   ADMIN_REVALIDATION_TOKEN?: string
   CF_ACCESS_TEAM_DOMAIN?: string
   CF_ACCESS_AUD?: string

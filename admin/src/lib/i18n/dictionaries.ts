@@ -358,7 +358,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       unknownError: 'Une erreur est survenue.',
       sessionRenewTitle: 'Session à renouveler',
       actionFailedTitle: 'Action impossible',
-      reconnectAccess: 'Se reconnecter via Cloudflare Access',
+      reconnectAccess: 'Se reconnecter',
       retry: 'Réessayer',
       neverPublished: 'Jamais publié',
       unknownDate: 'Date inconnue',
@@ -546,7 +546,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       refreshButton: 'Actualiser',
       sessionTitle: 'Informations de session',
       safetyTitle: 'Ce qui ne peut pas être modifié ici',
-      safetyNotice: 'Les adresses autorisées, la configuration Cloudflare Access et les secrets sont gérés sur le serveur. Cette page n’affiche aucun secret et ne permet ni ajout d’utilisateur ni changement de mot de passe.',
+      safetyNotice: 'Les comptes administrateurs et les secrets sont gérés sur le serveur. Cette page n’affiche aucun secret et vous permet de sécuriser votre propre compte.',
       connectedEmail: 'Adresse connectée',
       connectionMode: 'Mode de connexion',
       environment: 'Environnement',
@@ -565,6 +565,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       authSources: {
         'cloudflare-access': 'Accès Cloudflare',
         dev: 'Accès local de développement',
+        application: 'Mot de passe de l’administration',
       },
     },
     contentPage: {
@@ -684,7 +685,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       unknownError: 'An unexpected error occurred.',
       sessionRenewTitle: 'Session expired',
       actionFailedTitle: 'Action could not be completed',
-      reconnectAccess: 'Sign in again via Cloudflare Access',
+      reconnectAccess: 'Sign in again',
       retry: 'Retry',
       neverPublished: 'Never published',
       unknownDate: 'Unknown date',
@@ -872,7 +873,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       refreshButton: 'Refresh',
       sessionTitle: 'Session information',
       safetyTitle: 'What cannot be changed here',
-      safetyNotice: 'Allowed emails, Cloudflare Access configuration, and secrets are managed on the server. This page displays no credentials and does not allow user creation or password changes.',
+      safetyNotice: 'Administrator accounts and secrets are managed on the server. This page displays no credentials and lets you secure your own account.',
       connectedEmail: 'Signed-in address',
       connectionMode: 'Authentication mode',
       environment: 'Environment',
@@ -891,6 +892,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       authSources: {
         'cloudflare-access': 'Cloudflare Access',
         dev: 'Local development access',
+        application: 'Application password',
       },
     },
     contentPage: {
@@ -1010,7 +1012,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       unknownError: 'حدث خطأ غير متوقع.',
       sessionRenewTitle: 'انتهت صلاحية الجلسة',
       actionFailedTitle: 'تعذر تنفيذ الإجراء',
-      reconnectAccess: 'إعادة تسجيل الدخول عبر Cloudflare Access',
+      reconnectAccess: 'إعادة تسجيل الدخول',
       retry: 'إعادة المحاولة',
       neverPublished: 'لم يُنشر بعد',
       unknownDate: 'تاريخ غير معروف',
@@ -1217,6 +1219,7 @@ export const ADMIN_UI_DICTIONARIES: Record<AdminLocaleCode, AdminUiDictionary> =
       authSources: {
         'cloudflare-access': 'Cloudflare Access',
         dev: 'بيئة التطوير المحلية',
+        application: 'كلمة مرور الإدارة',
       },
     },
     contentPage: {

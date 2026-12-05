@@ -4,6 +4,10 @@ import {
   type JwtVerifier,
   type VerifiedAdminIdentity,
 } from '../auth/cloudflare-access'
+import {
+  ApplicationAuthError,
+  authenticateApplicationRequest,
+} from '../auth/application-auth'
 import { AdminAccessConfigurationError } from '../contracts/admin-access'
 import {
   adminSecurityHeaders,
@@ -57,6 +61,7 @@ export function adminConfigErrorResponse(
     allowDevAuthBypass: false,
     adminBaseUrl: '',
     publicSiteUrl: '',
+    authMode: 'cloudflare-access',
     uiLocale: locale,
   }
   return htmlResponse(
@@ -149,6 +154,25 @@ ${logoutLink}
 </html>`
 }
 
+function redirectResponse(location: string, environment: string, status = 302): Response {
+  const headers = adminSecurityHeaders(environment, 'text/html; charset=utf-8')
+  headers.set('location', location)
+  return new Response(null, { status, headers })
+}
+
+function loginRedirect(request: Request, settings: AdminRuntimeSettings): Response {
+  const url = new URL('/login', request.url)
+  const returnPath = safeReturnPath(request, settings)
+  if (returnPath !== '/' && returnPath !== '/login') url.searchParams.set('returnTo', returnPath)
+  return redirectResponse(url.toString(), settings.environment)
+}
+
+function passwordChangeRedirect(request: Request, settings: AdminRuntimeSettings): Response {
+  const url = new URL('/settings', request.url)
+  url.searchParams.set('password', 'required')
+  return redirectResponse(url.toString(), settings.environment)
+}
+
 function sanitizedRequest(
   request: Request,
   identity: VerifiedAdminIdentity,
@@ -218,6 +242,22 @@ export async function handleAdminPageRequest(
   const nonce = createCspNonce()
   const method = request.method.toUpperCase()
   const locale = resolveAdminUiLocale(request)
+  const pathname = new URL(request.url).pathname
+
+  if (context.settings.authMode === 'application' && (pathname === '/login' || pathname === '/logout')) {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return htmlResponse(authPageHtml(
+        copyForError(new RequestSecurityError('Méthode non autorisée.'), locale),
+        request,
+        context.settings,
+        locale,
+      ), 405, context.settings.environment, nonce)
+    }
+    const downstream = await next(request)
+    const contentType = downstream.headers.get('content-type') ?? ''
+    if (!/^text\/html\b/i.test(contentType)) return withAssetSecurityHeaders(downstream, context.settings)
+    return finalizeHtmlResponse(downstream, context.settings, nonce)
+  }
 
   if (method !== 'GET' && method !== 'HEAD') {
     return htmlResponse(authPageHtml(
@@ -229,6 +269,16 @@ export async function handleAdminPageRequest(
   }
 
   try {
+    if (context.settings.authMode === 'application') {
+      const identity = await authenticateApplicationRequest(request, context.env.DB)
+      if (identity.mustChangePassword && pathname !== '/settings') {
+        return passwordChangeRedirect(request, context.settings)
+      }
+      const downstream = await next(sanitizedRequest(request, identity, context.settings))
+      const contentType = downstream.headers.get('content-type') ?? ''
+      if (!/^text\/html\b/i.test(contentType)) return withAssetSecurityHeaders(downstream, context.settings)
+      return finalizeHtmlResponse(downstream, context.settings, nonce)
+    }
     const identity = await authenticateAdminRequest(
       request,
       context.settings,
@@ -241,6 +291,17 @@ export async function handleAdminPageRequest(
     }
     return finalizeHtmlResponse(downstream, context.settings, nonce)
   } catch (error) {
+    if (context.settings.authMode === 'application' && error instanceof ApplicationAuthError) {
+      if (error.reason === 'missing-session' || error.reason === 'invalid-session' || error.reason === 'account-disabled') {
+        return loginRedirect(request, context.settings)
+      }
+      return htmlResponse(authPageHtml(
+        copyForError(new RequestSecurityError('Authentification indisponible.'), locale),
+        request,
+        context.settings,
+        locale,
+      ), 503, context.settings.environment, nonce)
+    }
     const copy = copyForError(error, locale)
     return htmlResponse(authPageHtml(copy, request, context.settings, locale), copy.status, context.settings.environment, nonce)
   }

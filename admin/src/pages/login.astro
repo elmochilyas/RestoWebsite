@@ -1,0 +1,145 @@
+---
+import { resolveAdminUiLocale } from '../../../src/lib/admin/server-copy'
+
+const locale = resolveAdminUiLocale(Astro.request)
+const setupRequested = Astro.url.searchParams.has('setup')
+---
+
+<!doctype html>
+<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} data-auth-locale={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#b9341f" />
+    <title>Administration · Peri Peri Grill</title>
+    <style>
+      :root { color-scheme: light; --paper:#f7f2ea; --ink:#26201b; --muted:#73675e; --red:#b9341f; --line:#e3d9cc; --white:#fffdf9; }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--paper); color:var(--ink); font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif; }
+      main { width:min(100%, 480px); background:var(--white); border:1px solid var(--line); border-radius:20px; padding:clamp(28px,6vw,48px); box-shadow:0 18px 50px rgba(48,31,20,.09); }
+      .brand { display:flex; align-items:center; gap:12px; margin-bottom:34px; }
+      .mark { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--red); color:white; font-size:23px; font-weight:800; }
+      .brand strong { display:block; font-size:1.05rem; letter-spacing:.02em; }
+      .brand span { display:block; margin-top:2px; color:var(--muted); font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; }
+      .eyebrow { margin:0 0 10px; color:var(--red); font-size:.75rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+      h1 { margin:0 0 10px; font-size:clamp(1.75rem,6vw,2.35rem); line-height:1.1; letter-spacing:-.035em; }
+      .intro { margin:0 0 26px; color:var(--muted); line-height:1.6; }
+      form { display:grid; gap:16px; }
+      label { display:grid; gap:7px; font-size:.9rem; font-weight:750; }
+      input { width:100%; min-height:48px; border:1px solid var(--line); border-radius:10px; padding:0 13px; background:#fff; color:var(--ink); font:inherit; font-size:1rem; }
+      input:focus-visible, button:focus-visible { outline:3px solid rgba(185,52,31,.32); outline-offset:2px; border-color:var(--red); }
+      .password-wrap { position:relative; }
+      .password-wrap input { padding-inline-end:86px; }
+      .toggle { position:absolute; inset-inline-end:8px; top:7px; min-height:34px; border:0; border-radius:8px; padding:0 9px; background:transparent; color:var(--red); font:inherit; font-size:.78rem; font-weight:750; cursor:pointer; }
+      .remember { display:flex; align-items:center; gap:9px; font-weight:500; color:var(--muted); }
+      .remember input { width:17px; min-height:17px; accent-color:var(--red); }
+      .submit { min-height:50px; margin-top:4px; border:0; border-radius:10px; background:var(--red); color:white; font:inherit; font-weight:800; cursor:pointer; }
+      .submit:disabled { cursor:wait; opacity:.65; }
+      .message { min-height:24px; margin:0; color:var(--red); font-size:.9rem; line-height:1.5; }
+      .language { display:flex; justify-content:center; gap:8px; margin-top:26px; }
+      .language button { border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:transparent; color:var(--muted); font:inherit; font-size:.75rem; cursor:pointer; }
+      .language button[aria-pressed="true"] { border-color:var(--red); color:var(--red); font-weight:800; }
+      [hidden] { display:none !important; }
+      @media (max-width:390px) { body { padding:14px; } main { padding:26px 20px; } }
+    </style>
+  </head>
+  <body>
+    <main data-auth-root data-auth-mode={setupRequested ? 'setup' : 'login'}>
+      <div class="brand" aria-label="Peri Peri Grill">
+        <div class="mark" aria-hidden="true">🔥</div>
+        <div><strong>Peri Peri Grill</strong><span>Agadir Bay · administration</span></div>
+      </div>
+      <p class="eyebrow" data-auth-eyebrow>Administration</p>
+      <h1 data-auth-title>Connectez-vous à votre espace de gestion.</h1>
+      <p class="intro" data-auth-intro>Gérez le contenu du restaurant en toute sécurité.</p>
+      <form data-auth-form novalidate>
+        <label data-email-field>Adresse e-mail<input name="email" type="email" autocomplete="username" inputmode="email" dir="ltr" required /></label>
+        <label data-password-field>Mot de passe
+          <span class="password-wrap"><input name="password" type="password" autocomplete={setupRequested ? 'new-password' : 'current-password'} dir="ltr" required minlength="15" /><button class="toggle" type="button" data-password-toggle>Afficher</button></span>
+        </label>
+        <label data-confirm-field hidden>Confirmer le mot de passe
+          <span class="password-wrap"><input name="confirmPassword" type="password" autocomplete="new-password" dir="ltr" minlength="15" /><button class="toggle" type="button" data-confirm-toggle>Afficher</button></span>
+        </label>
+        <label class="remember" data-remember-field><input name="rememberMe" type="checkbox" /> <span data-remember-label>Se souvenir de moi</span></label>
+        <p class="message" data-auth-message aria-live="polite"></p>
+        <button class="submit" type="submit" data-submit>Se connecter</button>
+      </form>
+      <div class="language" role="group" aria-label="Language">
+        <button type="button" data-locale-button="fr" aria-pressed={locale === 'fr' ? 'true' : 'false'}>FR</button>
+        <button type="button" data-locale-button="en" aria-pressed={locale === 'en' ? 'true' : 'false'}>EN</button>
+        <button type="button" data-locale-button="ar" aria-pressed={locale === 'ar' ? 'true' : 'false'}>AR</button>
+      </div>
+    </main>
+    <script is:inline>
+      const copy = {
+        fr: { eyebrow:'Administration', loginTitle:'Connectez-vous à votre espace de gestion.', loginIntro:'Gérez le contenu du restaurant en toute sécurité.', setupTitle:'Choisissez votre mot de passe.', setupIntro:'Ce lien de configuration est à usage unique et expire rapidement.', email:'Adresse e-mail', password:'Mot de passe', confirm:'Confirmer le mot de passe', remember:'Se souvenir de moi', submit:'Se connecter', setupSubmit:'Enregistrer le mot de passe', show:'Afficher', hide:'Masquer', invalid:'Adresse e-mail ou mot de passe incorrect.', rate:'Trop de tentatives. Réessayez plus tard.', setupInvalid:'Lien de configuration invalide ou expiré.', mismatch:'Les mots de passe ne correspondent pas.', weak:'Utilisez au moins 15 caractères.', unavailable:'Authentification temporairement indisponible.', loading:'Connexion…', setupLoading:'Enregistrement…' },
+        en: { eyebrow:'Administration', loginTitle:'Sign in to your management space.', loginIntro:'Manage the restaurant content securely.', setupTitle:'Choose your password.', setupIntro:'This setup link is single-use and expires shortly.', email:'Email address', password:'Password', confirm:'Confirm password', remember:'Remember me', submit:'Sign in', setupSubmit:'Save password', show:'Show', hide:'Hide', invalid:'Email address or password is incorrect.', rate:'Too many attempts. Try again later.', setupInvalid:'This setup link is invalid or expired.', mismatch:'Passwords do not match.', weak:'Use at least 15 characters.', unavailable:'Authentication is temporarily unavailable.', loading:'Signing in…', setupLoading:'Saving…' },
+        ar: { eyebrow:'الإدارة', loginTitle:'سجّل الدخول إلى مساحة الإدارة.', loginIntro:'أدر محتوى المطعم بأمان.', setupTitle:'اختر كلمة المرور الخاصة بك.', setupIntro:'رابط الإعداد صالح لمرة واحدة وينتهي قريباً.', email:'البريد الإلكتروني', password:'كلمة المرور', confirm:'تأكيد كلمة المرور', remember:'تذكرني', submit:'تسجيل الدخول', setupSubmit:'حفظ كلمة المرور', show:'إظهار', hide:'إخفاء', invalid:'البريد الإلكتروني أو كلمة المرور غير صحيحة.', rate:'محاولات كثيرة. حاول لاحقاً.', setupInvalid:'رابط الإعداد غير صالح أو منتهي.', mismatch:'كلمتا المرور غير متطابقتين.', weak:'استخدم 15 حرفاً على الأقل.', unavailable:'المصادقة غير متاحة مؤقتاً.', loading:'جارٍ الدخول…', setupLoading:'جارٍ الحفظ…' },
+      };
+      const root = document.querySelector('[data-auth-root]');
+      const form = document.querySelector('[data-auth-form]');
+      const mode = root?.dataset.authMode === 'setup' ? 'setup' : 'login';
+      let currentLocale = document.documentElement.dataset.authLocale || 'fr';
+      const message = document.querySelector('[data-auth-message]');
+      const tokenFromFragment = () => new URLSearchParams(location.hash.replace(/^#/, '')).get('setup') || '';
+      function applyLocale(locale) {
+        currentLocale = copy[locale] ? locale : 'fr';
+        const c = copy[currentLocale];
+        document.documentElement.lang = currentLocale;
+        document.documentElement.dir = currentLocale === 'ar' ? 'rtl' : 'ltr';
+        document.querySelector('[data-auth-eyebrow]').textContent = c.eyebrow;
+        document.querySelector('[data-auth-title]').textContent = mode === 'setup' ? c.setupTitle : c.loginTitle;
+        document.querySelector('[data-auth-intro]').textContent = mode === 'setup' ? c.setupIntro : c.loginIntro;
+        document.querySelector('[data-email-field]').childNodes[0].textContent = c.email;
+        document.querySelector('[data-password-field]').childNodes[0].textContent = c.password;
+        document.querySelector('[data-confirm-field]').childNodes[0].textContent = c.confirm;
+        document.querySelector('[data-remember-label]').textContent = c.remember;
+        document.querySelector('[data-submit]').textContent = mode === 'setup' ? c.setupSubmit : c.submit;
+        document.querySelector('[data-password-toggle]').textContent = c.show;
+        document.querySelector('[data-confirm-toggle]').textContent = c.show;
+        document.querySelectorAll('[data-locale-button]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.localeButton === currentLocale ? 'true' : 'false'));
+        document.cookie = `admin_ui_locale=${currentLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      }
+      function togglePassword(button, selector) {
+        const input = document.querySelector(selector);
+        const visible = input.type === 'text';
+        input.type = visible ? 'password' : 'text';
+        button.textContent = visible ? copy[currentLocale].show : copy[currentLocale].hide;
+      }
+      document.querySelector('[data-password-toggle]').addEventListener('click', (event) => togglePassword(event.currentTarget, '[name="password"]'));
+      document.querySelector('[data-confirm-toggle]').addEventListener('click', (event) => togglePassword(event.currentTarget, '[name="confirmPassword"]'));
+      document.querySelectorAll('[data-locale-button]').forEach((button) => button.addEventListener('click', () => applyLocale(button.dataset.localeButton)));
+      if (mode === 'setup') {
+        document.querySelector('[data-email-field]').hidden = true;
+        document.querySelector('[data-confirm-field]').hidden = false;
+        document.querySelector('[data-remember-field]').hidden = true;
+      }
+      applyLocale(currentLocale);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const c = copy[currentLocale];
+        const submit = document.querySelector('[data-submit]');
+        const password = form.elements.password.value;
+        if (password.length < 15 || new TextEncoder().encode(password).length > 1024) { message.textContent = c.weak; return; }
+        if (mode === 'setup' && password !== form.elements.confirmPassword.value) { message.textContent = c.mismatch; return; }
+        submit.disabled = true;
+        submit.textContent = mode === 'setup' ? c.setupLoading : c.loading;
+        message.textContent = '';
+        const body = mode === 'setup'
+          ? { token: tokenFromFragment(), password }
+          : { email: form.elements.email.value, password, rememberMe: form.elements.rememberMe.checked, returnTo: new URLSearchParams(location.search).get('returnTo') || '/' };
+        try {
+          const response = await fetch(mode === 'setup' ? '/api/auth/setup' : '/api/auth/login', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{ 'content-type':'application/json', accept:'application/json' }, body:JSON.stringify(body) });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            message.textContent = response.status === 429 ? c.rate : (mode === 'setup' ? c.setupInvalid : response.status >= 500 ? c.unavailable : c.invalid);
+            return;
+          }
+          location.assign(payload.redirect || '/');
+        } catch { message.textContent = c.unavailable; }
+        finally { submit.disabled = false; submit.textContent = mode === 'setup' ? c.setupSubmit : c.submit; }
+      });
+    </script>
+  </body>
+</html>

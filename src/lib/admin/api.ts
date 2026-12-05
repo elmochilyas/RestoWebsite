@@ -5,6 +5,23 @@ import {
   type JwtVerifier,
   type VerifiedAdminIdentity,
 } from '../auth/cloudflare-access'
+import {
+  ApplicationAuthError,
+  authenticateApplicationRequest,
+  changePassword,
+  completeSetup,
+  listApplicationSessions,
+  listAdminAccounts,
+  loginWithPassword,
+  logoutApplicationSession,
+  issueRecoveryToken,
+  provisionAdminAccount,
+  revokeAllApplicationSessions,
+  revokeApplicationSession,
+  updateAdminAccount,
+  type AdminRole,
+  type ApplicationIdentity,
+} from '../auth/application-auth'
 import { AdminAccessConfigurationError } from '../contracts/admin-access'
 import {
   adminSecurityHeaders,
@@ -141,6 +158,9 @@ import { readAdminOverview } from './overview'
 
 export type AdminApiErrorCode =
   | 'ACCESS_REQUIRED'
+  | 'PASSWORD_CHANGE_REQUIRED'
+  | 'RATE_LIMITED'
+  | 'PERMISSION_DENIED'
   | 'SESSION_INVALID'
   | 'EMAIL_NOT_ALLOWED'
   | 'ADMIN_NOT_CONFIGURED'
@@ -205,6 +225,20 @@ function deniedResponse(error: AccessDeniedError, settings: AdminRuntimeSettings
   }
 }
 
+function applicationDeniedResponse(error: ApplicationAuthError, settings: AdminRuntimeSettings): Response {
+  if (error.reason === 'rate-limited') {
+    const response = errorResponse('RATE_LIMITED', 'Trop de tentatives. Réessayez plus tard.', settings, 429)
+    if (error.retryAfterSeconds) response.headers.set('retry-after', String(error.retryAfterSeconds))
+    return response
+  }
+  if (error.reason === 'request-rejected') return errorResponse('DATA_UNAVAILABLE', 'Authentification indisponible.', settings, 503)
+  if (error.reason === 'invalid-password') return errorResponse('VALIDATION_FAILED', error.message, settings, 422)
+  if (error.reason === 'invalid-token') return errorResponse('REQUEST_REJECTED', 'Lien de configuration invalide ou expiré.', settings, 400)
+  if (error.reason === 'forbidden') return errorResponse('PERMISSION_DENIED', error.message, settings, 403)
+  if (error.reason === 'invalid-credentials') return errorResponse('SESSION_INVALID', 'Adresse e-mail ou mot de passe incorrect.', settings, 401)
+  return errorResponse('ACCESS_REQUIRED', 'Authentification requise. Connectez-vous.', settings, 401)
+}
+
 function methodNotAllowed(settings: AdminRuntimeSettings): Response {
   return errorResponse('METHOD_NOT_ALLOWED', 'Méthode non autorisée.', settings, 405)
 }
@@ -249,6 +283,160 @@ function readQuery<T extends ZodType>(request: Request, schema: T): z.infer<T> {
   return schema.parse(Object.fromEntries(url.searchParams.entries()))
 }
 
+const loginBodySchema = z.object({
+  email: z.string().max(320),
+  password: z.string().min(1).max(1024),
+  rememberMe: z.boolean().optional().default(false),
+  returnTo: z.string().max(2048).optional(),
+})
+
+const setupBodySchema = z.object({
+  token: z.string().min(1).max(256),
+  password: z.string().min(1).max(1024),
+})
+
+const passwordBodySchema = z.object({
+  currentPassword: z.string().min(1).max(1024),
+  newPassword: z.string().min(1).max(1024),
+})
+
+const adminAccountCreateSchema = z.object({
+  email: z.string().max(320),
+  role: z.enum(['restaurant_owner', 'technical_admin']),
+})
+
+const adminAccountUpdateSchema = z.object({
+  status: z.enum(['active', 'disabled']).optional(),
+  role: z.enum(['restaurant_owner', 'technical_admin']).optional(),
+}).refine((value) => value.status !== undefined || value.role !== undefined, 'Une modification est requise.')
+
+function safeReturnTo(value: string | undefined, request: Request, settings: AdminRuntimeSettings): string {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) return '/'
+  try {
+    const candidate = new URL(value, request.url)
+    const base = new URL(settings.adminBaseUrl || request.url)
+    return candidate.origin === base.origin ? `${candidate.pathname}${candidate.search}${candidate.hash}` : '/'
+  } catch {
+    return '/'
+  }
+}
+
+function authJsonResponse(
+  body: unknown,
+  status: number,
+  settings: AdminRuntimeSettings,
+  setCookie?: string,
+  retryAfter?: number,
+): Response {
+  const response = jsonResponse(body, status, settings.environment)
+  if (setCookie) response.headers.set('set-cookie', setCookie)
+  if (retryAfter) response.headers.set('retry-after', String(retryAfter))
+  return response
+}
+
+function isApplicationAuthPath(pathname: string): boolean {
+  return pathname === '/api/auth/login'
+    || pathname === '/api/auth/setup'
+    || pathname === '/api/auth/logout'
+    || pathname === '/api/auth/me'
+    || pathname === '/api/auth/password'
+    || pathname === '/api/auth/sessions'
+    || pathname.startsWith('/api/auth/sessions/')
+    || pathname === '/api/auth/admins'
+    || pathname.startsWith('/api/auth/admins/')
+}
+
+async function handleApplicationAuthApiRequest(
+  request: Request,
+  context: AdminApiContext,
+): Promise<Response> {
+  const settings = { ...context.settings, uiLocale: resolveAdminUiLocale(request) }
+  const pathname = new URL(request.url).pathname
+  const method = request.method.toUpperCase()
+  try {
+    if (pathname === '/api/auth/login') {
+      if (method !== 'POST') return methodNotAllowed(settings)
+      const input = await readJsonBody(request, loginBodySchema, settings)
+      const result = await loginWithPassword(context.env.DB, request, input.email, input.password, input.rememberMe)
+      return authJsonResponse({
+        ok: true,
+        redirect: safeReturnTo(input.returnTo, request, settings),
+        passwordChangeRequired: result.identity.mustChangePassword,
+      }, 200, settings, result.setCookie)
+    }
+    if (pathname === '/api/auth/setup') {
+      if (method !== 'POST') return methodNotAllowed(settings)
+      const input = await readJsonBody(request, setupBodySchema, settings)
+      const result = await completeSetup(context.env.DB, request, input.token, input.password)
+      return authJsonResponse({ ok: true, redirect: '/', passwordChangeRequired: false }, 200, settings, result.setCookie)
+    }
+    if (pathname === '/api/auth/logout') {
+      if (method !== 'POST') return methodNotAllowed(settings)
+      let identity: ApplicationIdentity | undefined
+      try { identity = await authenticateApplicationRequest(request, context.env.DB) } catch { /* clearing remains idempotent */ }
+      const cookie = await logoutApplicationSession(context.env.DB, request, identity)
+      return authJsonResponse({ ok: true, redirect: '/login' }, 200, settings, cookie)
+    }
+
+    const identity = await authenticateApplicationRequest(request, context.env.DB)
+    if (pathname === '/api/auth/me') {
+      if (method !== 'GET') return methodNotAllowed(settings)
+      return authJsonResponse({ data: { email: identity.email, role: identity.role, mustChangePassword: identity.mustChangePassword } }, 200, settings)
+    }
+    if (pathname === '/api/auth/password') {
+      if (method !== 'POST') return methodNotAllowed(settings)
+      const input = await readJsonBody(request, passwordBodySchema, settings)
+      const result = await changePassword(context.env.DB, request, identity, input.currentPassword, input.newPassword)
+      return authJsonResponse({ ok: true, message: 'Mot de passe modifié.' }, 200, settings, result.setCookie)
+    }
+    if (pathname === '/api/auth/sessions') {
+      if (method !== 'GET') return methodNotAllowed(settings)
+      return authJsonResponse({ data: await listApplicationSessions(context.env.DB, identity) }, 200, settings)
+    }
+    if (pathname === '/api/auth/admins') {
+      if (method === 'GET') return authJsonResponse({ data: await listAdminAccounts(context.env.DB, identity) }, 200, settings)
+      if (method === 'POST') {
+        const input = await readJsonBody(request, adminAccountCreateSchema, settings)
+        const provisioned = await provisionAdminAccount(context.env.DB, request, identity, input.email, input.role as AdminRole)
+        const setupUrl = `${settings.adminBaseUrl || new URL(request.url).origin}/login?setup=1#setup=${encodeURIComponent(provisioned.setupToken)}`
+        return authJsonResponse({ data: { id: provisioned.id, email: provisioned.email, role: provisioned.role, setupUrl } }, 201, settings)
+      }
+      return methodNotAllowed(settings)
+    }
+    if (pathname === '/api/auth/sessions/revoke-all') {
+      if (method !== 'POST') return methodNotAllowed(settings)
+      const result = await revokeAllApplicationSessions(context.env.DB, request, identity)
+      return authJsonResponse({ ok: true }, 200, settings, result.setCookie)
+    }
+    if (pathname.startsWith('/api/auth/admins/')) {
+      const adminParts = pathname.slice('/api/auth/admins/'.length).split('/').filter(Boolean)
+      const accountId = adminParts[0] ?? ''
+      if (adminParts[1] === 'recovery') {
+        if (method !== 'POST') return methodNotAllowed(settings)
+        const token = await issueRecoveryToken(context.env.DB, request, identity, accountId)
+        const recoveryUrl = `${settings.adminBaseUrl || new URL(request.url).origin}/login?setup=1#setup=${encodeURIComponent(token)}`
+        return authJsonResponse({ data: { recoveryUrl } }, 201, settings)
+      }
+      if (method !== 'PATCH') return methodNotAllowed(settings)
+      const input = await readJsonBody(request, adminAccountUpdateSchema, settings)
+      await updateAdminAccount(context.env.DB, request, identity, accountId, input.status, input.role as AdminRole | undefined)
+      return authJsonResponse({ ok: true }, 200, settings)
+    }
+    const sessionId = pathname.slice('/api/auth/sessions/'.length)
+    if (sessionId) {
+      if (method !== 'DELETE') return methodNotAllowed(settings)
+      const cookie = await revokeApplicationSession(context.env.DB, request, identity, decodeURIComponent(sessionId))
+      return authJsonResponse({ ok: true }, 200, settings, cookie ?? undefined)
+    }
+    return errorResponse('NOT_FOUND', 'Ressource introuvable.', settings, 404)
+  } catch (error) {
+    if (error instanceof ApplicationAuthError) return applicationDeniedResponse(error, settings)
+    if (error instanceof z.ZodError) return errorResponse('VALIDATION_FAILED', validationMessage(error, settings.uiLocale), settings, 422)
+    if (error instanceof RequestSecurityError) return errorResponse('REQUEST_REJECTED', error.message, settings, 400)
+    return errorResponse('INTERNAL_ERROR', 'Une erreur interne est survenue.', settings, 500)
+  }
+}
+
 /**
  * Protected admin API. Authentication and exact-email authorization run before
  * routing so unknown API paths cannot be probed anonymously. All mutations are
@@ -264,8 +452,17 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
   const pathname = new URL(request.url).pathname
   const segments = pathname.split('/').filter(Boolean)
 
+  if (settings.authMode === 'application' && isApplicationAuthPath(pathname)) {
+    return handleApplicationAuthApiRequest(request, { ...context, settings })
+  }
+
   try {
-    const identity = await authenticateAdminRequest(request, settings, verifier)
+    const identity = settings.authMode === 'application'
+      ? await authenticateApplicationRequest(request, env.DB)
+      : await authenticateAdminRequest(request, settings, verifier)
+    if (settings.authMode === 'application' && identity.mustChangePassword && pathname !== '/api/me') {
+      return errorResponse('PASSWORD_CHANGE_REQUIRED', 'Modifiez votre mot de passe avant de continuer.', settings, 403)
+    }
     const actor = actorFromIdentity(identity, request)
 
     if (segments[0] !== 'api') {
@@ -820,6 +1017,7 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
         503,
       )
     }
+    if (error instanceof ApplicationAuthError) return applicationDeniedResponse(error, settings)
     if (error instanceof AccessDeniedError) return deniedResponse(error, settings)
     if (error instanceof RequestSecurityError) {
       return errorResponse('REQUEST_REJECTED', error.message, settings, 400)
