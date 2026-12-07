@@ -36,11 +36,24 @@ const dict = getAdminDictionary(uiLocale)
     <span class="sr-only" data-content-blocks-count></span>
   </section>
 
+  <section class="card owner-content-card" aria-labelledby="content-reviews-title">
+    <div class="card-head">
+      <div>
+        <h3 id="content-reviews-title">Google reviews</h3>
+        <p class="card-subtitle">Verify a real customer quote before it appears on the website.</p>
+      </div>
+      <span class="owner-language-badge">Owner approval</span>
+    </div>
+    <div class="content-block-list" data-content-reviews>
+      <div class="skeleton" data-skeleton style="min-height:180px"></div>
+    </div>
+    <span class="sr-only" data-content-reviews-count></span>
+  </section>
+
   <!-- These targets keep the existing save/read client logic available without exposing technical panels to owners. -->
   <div hidden aria-hidden="true">
     <span data-content-pending-count></span><div data-content-pending-facts></div>
     <span data-content-flavors-count></span><div data-content-flavors></div>
-    <span data-content-reviews-count></span><div data-content-reviews></div>
     <span data-content-gallery-count></span><div data-content-gallery></div>
     <span data-content-seo-count></span><div data-content-seo></div>
   </div>
