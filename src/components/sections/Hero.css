@@ -6,7 +6,14 @@
   padding-bottom: 48px;
 }
 
-.hero-photo { object-position: 70% center; }
+.hero-photo {
+  object-position: 70% center;
+  transform-origin: center;
+}
+
+/* Arabic reads best against the photograph's naturally darker side. Mirror
+   only the artwork so the copy, controls, and icons keep their RTL direction. */
+.hero-section-arabic .hero-photo { transform: scaleX(-1); }
 
 /* The server-rendered hero stays visible without JavaScript or hydration.
    Motion is a CSS enhancement, never a prerequisite for showing content. */
@@ -101,4 +108,39 @@
   }
   .hero-eyebrow { margin-bottom: 28px; }
   .hero-description { max-width: 34rem; }
+}
+
+/* Arabic hero treatment: a calmer, more legible display block with enough
+   vertical rhythm for connected Arabic glyphs. */
+.hero-section-arabic .hero-scrim {
+  background: linear-gradient(270deg, #120d0af5 0%, #120d0ad9 35%, #120d0ab3 70%, #120d0a59 100%);
+}
+
+.hero-section-arabic .hero-headline {
+  font-family: var(--font-body);
+  font-size: clamp(2.75rem, 7.2vw, 5.25rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.hero-section-arabic .hero-headline-line {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.04em;
+}
+
+.hero-section-arabic .hero-headline-line > span {
+  white-space: normal;
+}
+
+.hero-section-arabic .hero-eyebrow {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.hero-section-arabic .hero-description {
+  max-width: 36rem;
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  line-height: 2;
 }

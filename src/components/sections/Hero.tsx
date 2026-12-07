@@ -23,7 +23,9 @@ export function Hero({ content, locale = DEFAULT_LOCALE }: HeroProps) {
     <section
       id="hero"
       aria-label={dict.hero.sectionAria}
-      className="hero-section relative overflow-hidden bg-coal-950 text-cream"
+      className={`hero-section relative overflow-hidden bg-coal-950 text-cream ${
+        locale === 'ar' ? 'hero-section-arabic' : ''
+      }`}
     >
       {/* ── Background Food Photography ── */}
       <div
