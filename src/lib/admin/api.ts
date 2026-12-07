@@ -61,6 +61,7 @@ import {
 import {
   contentAdminReadQuerySchema,
   contentBlockUpdateSchema,
+  galleryItemArchiveSchema,
   flavorUpdateSchema,
   galleryItemUpdateSchema,
   reviewUpdateSchema,
@@ -102,7 +103,7 @@ import {
   specialHourDeleteSchema,
   specialHourUpdateSchema,
 } from '../contracts/restaurant-admin'
-import { readAdminContent, updateContentBlock, updateFlavor, updateGalleryItem, updateReview, updateSeoPage } from '../db/content-admin'
+import { archiveGalleryItem, readAdminContent, updateContentBlock, updateFlavor, updateGalleryItem, updateReview, updateSeoPage } from '../db/content-admin'
 import {
   approveTranslations,
   readTranslationOverview,
@@ -566,7 +567,7 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
           assertAdminReadRequest(request)
           if (!env.DB) return errorResponse('DATA_UNAVAILABLE', 'Données indisponibles.', settings, 503)
           const query = readQuery(request, menuListQuerySchema)
-          return jsonResponse({ data: await readAdminMenu(env.DB, query) }, 200, settings.environment)
+          return jsonResponse({ data: await readAdminMenu(env.DB, query, query.locale) }, 200, settings.environment)
         }
         case 'featured': {
           if (method === 'GET') {
@@ -980,6 +981,10 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
     if (segments.length === 5 && method === 'POST') {
       if (!env.DB) return errorResponse('DATA_UNAVAILABLE', 'Données indisponibles.', settings, 503)
       const [, resource, section, groupOrId, idOrAction] = segments
+      if (resource === 'content' && section === 'gallery' && idOrAction === 'archive') {
+        const input = await readJsonBody(request, galleryItemArchiveSchema, settings)
+        return jsonResponse({ data: await archiveGalleryItem(env.DB, groupOrId, input, actor) }, 200, settings.environment)
+      }
       if (resource === 'restaurant' && section === 'special-hours' && idOrAction === 'archive') {
         const input = await readJsonBody(request, specialHourDeleteSchema, settings)
         return jsonResponse(

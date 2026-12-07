@@ -1,10 +1,10 @@
 ---
 ---
 <!doctype html>
-<html lang="fr">
-  <head><meta charset="utf-8" /><meta name="robots" content="noindex, nofollow" /><title>Déconnexion</title></head>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex, nofollow" /><title>Signing out</title></head>
   <body>
-    <p>Déconnexion…</p>
+    <p>Signing out…</p>
     <script is:inline>
       fetch('/api/auth/logout', { method:'POST', credentials:'same-origin', headers:{ 'content-type':'application/json', accept:'application/json' }, body:'{}' })
         .finally(() => location.replace('/login'));

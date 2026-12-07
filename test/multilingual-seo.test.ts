@@ -113,11 +113,12 @@ describe('Localized server-side admin errors', () => {
     expect(translateAdminMessage('ar', unknown, 'CONFLICT')).not.toMatch(/[àâçéèêëîïôöùûœ]/i)
   })
 
-  it('resolves the admin interface locale from query, cookie, or default', () => {
+  it('keeps the admin interface in English regardless of query or cookie', () => {
     const base = 'https://admin.example.test/'
-    expect(resolveAdminUiLocale(new Request(base))).toBe('fr')
-    expect(resolveAdminUiLocale(new Request(`${base}?ui_locale=ar`))).toBe('ar')
+    expect(resolveAdminUiLocale(new Request(base))).toBe('en')
+    expect(resolveAdminUiLocale(new Request(`${base}?ui_locale=ar`))).toBe('en')
     expect(resolveAdminUiLocale(new Request(base, { headers: { cookie: 'admin_ui_locale=en' } }))).toBe('en')
+    expect(resolveAdminUiLocale(new Request(base, { headers: { cookie: 'admin_ui_locale=fr' } }))).toBe('en')
   })
 })
 

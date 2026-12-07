@@ -1,8 +1,9 @@
 import type { D1Database, D1Result } from '../db/types'
 
-export const PASSWORD_MIN_LENGTH = 15
+export const PASSWORD_MIN_LENGTH = 8
 export const PASSWORD_MAX_BYTES = 1024
 export const PBKDF2_ITERATIONS = 600_000
+const PBKDF2_MAX_WEBCRYPTO_ITERATIONS = 100_000
 export const SESSION_COOKIE_NAME = '__Host-admin_session'
 export const STANDARD_IDLE_TIMEOUT_SECONDS = 30 * 60
 export const STANDARD_ABSOLUTE_TIMEOUT_SECONDS = 12 * 60 * 60
@@ -194,34 +195,64 @@ export async function isCompromisedPassword(
   }
 }
 
+async function derivePasswordBits(password: string, salt: Uint8Array, iterations: number): Promise<{ version: 1 | 2; bits: Uint8Array }> {
+  const passwordBytes = new TextEncoder().encode(password)
+  if (iterations <= PBKDF2_MAX_WEBCRYPTO_ITERATIONS) {
+    const key = await crypto.subtle.importKey('raw', arrayBuffer(passwordBytes), 'PBKDF2', false, ['deriveBits'])
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: arrayBuffer(salt), iterations, hash: 'SHA-256' },
+      key,
+      256,
+    )
+    return { version: 1, bits: new Uint8Array(bits) }
+  }
+
+  // Cloudflare Workers caps one WebCrypto PBKDF2 operation at 100k rounds.
+  // Version 2 preserves the requested 600k logical work factor by chaining
+  // domain-separated 100k-round PBKDF2 stages.
+  let material = passwordBytes
+  let remaining = iterations
+  let stage = 0
+  while (remaining > 0) {
+    const stageIterations = Math.min(PBKDF2_MAX_WEBCRYPTO_ITERATIONS, remaining)
+    const stageSalt = new Uint8Array(salt.byteLength + 4)
+    stageSalt.set(salt)
+    new DataView(stageSalt.buffer).setUint32(salt.byteLength, stage)
+    const key = await crypto.subtle.importKey('raw', arrayBuffer(material), 'PBKDF2', false, ['deriveBits'])
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: arrayBuffer(stageSalt), iterations: stageIterations, hash: 'SHA-256' },
+      key,
+      256,
+    )
+    material = new Uint8Array(bits)
+    remaining -= stageIterations
+    stage += 1
+  }
+  return { version: 2, bits: material }
+}
+
 export async function hashPassword(password: string, iterations = PBKDF2_ITERATIONS): Promise<string> {
   validatePassword(password)
+  if (!Number.isSafeInteger(iterations) || iterations < 100_000 || iterations > 2_000_000) {
+    throw new ApplicationAuthError('Paramètres de hachage invalides.', 'request-rejected')
+  }
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt: arrayBuffer(salt), iterations, hash: 'SHA-256' },
-    key,
-    256,
-  )
-  return `pbkdf2_sha256$1$${iterations}$${base64Url(salt)}$${base64Url(new Uint8Array(bits))}`
+  const derived = await derivePasswordBits(password, salt, iterations)
+  return `pbkdf2_sha256$${derived.version}$${iterations}$${base64Url(salt)}$${base64Url(derived.bits)}`
 }
 
 export async function verifyPassword(password: string, encoded: string): Promise<boolean> {
   if (typeof encoded !== 'string') return false
   const parts = encoded.split('$')
-  if (parts.length !== 5 || parts[0] !== 'pbkdf2_sha256' || parts[1] !== '1') return false
+  if (parts.length !== 5 || parts[0] !== 'pbkdf2_sha256' || (parts[1] !== '1' && parts[1] !== '2')) return false
   const iterations = Number(parts[2])
   if (!Number.isSafeInteger(iterations) || iterations < 100_000 || iterations > 2_000_000) return false
   try {
     const salt = fromBase64Url(parts[3] ?? '')
     const expected = fromBase64Url(parts[4] ?? '')
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
-    const bits = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt: arrayBuffer(salt), iterations, hash: 'SHA-256' },
-      key,
-      expected.byteLength * 8,
-    )
-    return equalBytes(new Uint8Array(bits), expected)
+    if (expected.byteLength !== 32) return false
+    const derived = await derivePasswordBits(password, salt, iterations)
+    return derived.version === Number(parts[1]) && equalBytes(derived.bits, expected)
   } catch {
     return false
   }

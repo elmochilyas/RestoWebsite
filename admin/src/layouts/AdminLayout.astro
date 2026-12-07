@@ -1,12 +1,10 @@
 ---
-import { Flame, LogOut, Menu, X, ArrowUpRight, Eye, ChevronRight, MapPin, ShieldCheck } from 'lucide-react'
-import { ADMIN_NAV_ITEMS, type AdminNavKey } from '../lib/navigation'
-import { ADMIN_SUPPORTED_LOCALES, getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+import { Flame, LogOut, Menu, X, MapPin } from 'lucide-react'
+import { OWNER_NAV_ITEMS, type AdminNavKey } from '../lib/navigation'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
 import '../styles/admin.css'
 import '../styles/workspace.css'
 import adminFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url'
-import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url'
-import arabic700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url'
 
 interface Props {
   title?: string
@@ -18,16 +16,8 @@ const uiLocale = resolveAdminUiLocale(Astro.request)
 const dict = getAdminDictionary(uiLocale)
 
 const { title: rawTitle, navKey, description: rawDescription } = Astro.props
-const title = uiLocale === 'fr' && rawTitle ? rawTitle : dict.nav[navKey].label
-const description = uiLocale === 'fr' && rawDescription ? rawDescription : dict.nav[navKey].description
-const everydayKeys = ['overview', 'menu', 'restaurant', 'content', 'media', 'preview', 'publication']
-const advancedKeys = ['featured', 'seo', 'history', 'settings']
-const sectionLabel = advancedKeys.includes(navKey) ? dict.layout.sectionAdvanced : dict.layout.sectionEveryday
-const arabicFontCss =
-  uiLocale === 'ar'
-    ? `@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('${arabic400}') format('woff2');}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('${arabic700}') format('woff2');}`
-    : ''
-
+const title = rawTitle || dict.nav[navKey].label
+const description = rawDescription || dict.nav[navKey].description
 const email = Astro.request.headers.get('x-admin-verified-email') ?? ''
 const logoutUrl = Astro.request.headers.get('x-admin-logout-url') ?? ''
 const initials = email
@@ -47,13 +37,6 @@ const initials = email
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#b9341f" />
     <link rel="preload" href={adminFont} as="font" type="font/woff2" crossorigin />
-    {uiLocale === 'ar' && (
-      <>
-        <link rel="preload" href={arabic400} as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href={arabic700} as="font" type="font/woff2" crossorigin />
-        <style is:inline set:html={arabicFontCss} />
-      </>
-    )}
     <link rel="icon" href="data:," />
     <title>{title} · {dict.layout.titleSuffix}</title>
   </head>
@@ -73,45 +56,22 @@ const initials = email
         <div class="restaurant-location"><span class="location-icon"><MapPin size={17} /></span><span><strong>Agadir Bay</strong><small>{dict.layout.locationSub}</small></span><span class="location-dot" aria-hidden="true"></span></div>
 
         <nav class="admin-nav" aria-label={dict.layout.sectionsAria}>
-          <div class="nav-group">
-          <p class="nav-label">{dict.layout.todoLabel}</p>
+          <p class="nav-label">Your website</p>
+          <p class="nav-help">Choose one thing to change.</p>
           <ul>
-            {ADMIN_NAV_ITEMS.filter((item) => everydayKeys.includes(item.key)).map((item) => {
+            {OWNER_NAV_ITEMS.map((item) => {
               const Icon = item.icon
-              const isActive = item.key === navKey
               return (
                 <li>
-                  <a
-                    class="nav-link"
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
+                  <a class="nav-link" href={item.href} aria-current={item.key === navKey ? 'page' : undefined}>
                     <Icon aria-hidden="true" />
-                    <span>{dict.nav[item.key].label}</span>
-                    {item.status === 'planned' && <span class="nav-badge">{dict.layout.comingSoonBadge}</span>}
+                    <span>{item.label}</span>
                   </a>
                 </li>
               )
             })}
           </ul>
-          </div>
-          <details class="advanced-nav" open={advancedKeys.includes(navKey)}>
-            <summary>{dict.layout.advancedLabel}</summary>
-            <ul>
-              {ADMIN_NAV_ITEMS.filter((item) => advancedKeys.includes(item.key)).map((item) => {
-                const Icon = item.icon
-                return <li><a class="nav-link" href={item.href} aria-current={item.key === navKey ? 'page' : undefined}><Icon aria-hidden="true" /><span>{dict.nav[item.key].label}</span></a></li>
-              })}
-            </ul>
-          </details>
         </nav>
-
-        <div class="sidebar-footer">
-          <span class="sidebar-footer-icon"><ShieldCheck size={20} /></span>
-          <strong>{dict.layout.sidebarFooterTitle}</strong>
-          {dict.layout.sidebarFooterBody}
-          <a href="/preview">{dict.layout.sidebarFooterCta} <ArrowUpRight size={14} /></a>
-        </div>
       </aside>
 
       <div class="scrim" data-nav-close hidden></div>
@@ -132,23 +92,8 @@ const initials = email
           </button>
 
           <div class="page-heading">
-            <span class="breadcrumb-parent">{sectionLabel}</span><ChevronRight size={14} className="rtl-flip" aria-hidden="true" /><span class="breadcrumb-current">{title}</span>
+            <span class="breadcrumb-current">{title}</span>
           </div>
-
-          <div class="admin-ui-locale" role="group" aria-label={dict.layout.uiLanguageLabel}>
-            {ADMIN_SUPPORTED_LOCALES.map((loc) => (
-              <button
-                type="button"
-                class:list={['admin-locale-btn', { 'is-active': loc === uiLocale }]}
-                data-admin-ui-locale={loc}
-                aria-pressed={loc === uiLocale}
-              >
-                {loc.toUpperCase()}
-              </button>
-            ))}
-          </div>
-
-          <a class="topbar-preview" href="/preview" aria-label={dict.layout.previewSite}><Eye size={17} aria-hidden="true" /><span>{dict.layout.previewSite}</span></a>
           <div class="identity" title={email}>
             <span class="avatar" aria-hidden="true">{initials}</span>
             <span class="identity-text">
@@ -167,19 +112,6 @@ const initials = email
         <main class="main" id="main-content" tabindex="-1">
           <div class="workspace-heading">
             <div><p class="workspace-eyebrow">PERI PERI GRILL · AGADIR BAY</p><h1>{title}</h1>{description && <p class="workspace-description">{description}</p>}</div>
-            {navKey !== 'publication' && navKey !== 'overview' && <a class="button secondary workspace-publish" href="/publication">{dict.layout.managePublication} <ArrowUpRight size={16} /></a>}
-          </div>
-          {navKey !== 'overview' && navKey !== 'settings' && (
-            <div class="workflow-guide" aria-label={dict.layout.workflowAria}>
-              <span class:list={['workflow-step', navKey !== 'preview' && navKey !== 'publication' && 'is-current']}><b>1</b> {dict.layout.workflowStep1}</span>
-              <span aria-hidden="true">{dict.dir === 'rtl' ? '←' : '→'}</span>
-              <a class:list={['workflow-step', navKey === 'preview' && 'is-current']} href="/preview"><b>2</b> {dict.layout.workflowStep2}</a>
-              <span aria-hidden="true">{dict.dir === 'rtl' ? '←' : '→'}</span>
-              <a class:list={['workflow-step', navKey === 'publication' && 'is-current']} href="/publication"><b>3</b> {dict.layout.workflowStep3}</a>
-            </div>
-          )}
-          <div class="section-navigation-slot">
-            <nav class="section-navigation" aria-label={dict.layout.inThisPageAria} data-section-navigation hidden></nav>
           </div>
           <slot />
         </main>

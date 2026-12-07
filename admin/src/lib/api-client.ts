@@ -282,6 +282,7 @@ export function formatDate(value: string | null | undefined, customDict?: AdminU
 export interface AdminContentBlock {
   id: string
   key: string
+  locale: string
   data: Record<string, unknown>
   status: string
   version: number
@@ -308,6 +309,7 @@ export interface AdminContentReview {
   topic: string
   authorLabel: string
   rating: number
+  isVerified: boolean
   status: string
   version: number
   hasUnpublishedChanges: boolean

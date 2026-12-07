@@ -1,18 +1,4 @@
-import { trAdmin } from './i18n'
-import {
-  Eye,
-  FileText,
-  History,
-  Images,
-  LayoutDashboard,
-  MapPin,
-  Rocket,
-  Search,
-  Settings,
-  Star,
-  UtensilsCrossed,
-  type LucideIcon,
-} from 'lucide-react'
+import { FileText, Images, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 
 export type AdminNavKey =
   | 'overview'
@@ -27,24 +13,35 @@ export type AdminNavKey =
   | 'history'
   | 'settings'
 
-export interface AdminNavItem {
-  key: AdminNavKey
+export interface OwnerNavItem {
+  key: Exclude<AdminNavKey, 'overview'>
   label: string
+  description: string
   href: string
   icon: LucideIcon
-  status: 'available' | 'planned'
 }
 
-export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
-  { key: 'overview', label: trAdmin('Accueil'), href: '/', icon: LayoutDashboard, status: 'available' },
-  { key: 'menu', label: 'Modifier le menu', href: '/menu', icon: UtensilsCrossed, status: 'available' },
-  { key: 'featured', label: 'Plats à la une', href: '/featured', icon: Star, status: 'available' },
-  { key: 'preview', label: trAdmin('Vérifier le site'), href: '/preview', icon: Eye, status: 'available' },
-  { key: 'publication', label: trAdmin('Mettre en ligne'), href: '/publication', icon: Rocket, status: 'available' },
-  { key: 'content', label: 'Changer les textes', href: '/content', icon: FileText, status: 'available' },
-  { key: 'media', label: 'Photos et vidéos', href: '/media', icon: Images, status: 'available' },
-  { key: 'restaurant', label: 'Horaires et contact', href: '/restaurant', icon: MapPin, status: 'available' },
-  { key: 'seo', label: 'Référencement', href: '/seo', icon: Search, status: 'available' },
-  { key: 'history', label: 'Historique', href: '/history', icon: History, status: 'available' },
-  { key: 'settings', label: 'Session et accès', href: '/settings', icon: Settings, status: 'available' },
+/** The only three jobs exposed in the owner dashboard. */
+export const OWNER_NAV_ITEMS: readonly OwnerNavItem[] = [
+  {
+    key: 'content',
+    label: 'Website text',
+    description: 'Change the words visitors see on your website.',
+    href: '/content',
+    icon: FileText,
+  },
+  {
+    key: 'menu',
+    label: 'Manage dishes',
+    description: 'Add, change, or remove dishes and prices.',
+    href: '/menu',
+    icon: UtensilsCrossed,
+  },
+  {
+    key: 'media',
+    label: 'Photos & videos',
+    description: 'Add pictures and videos where they belong.',
+    href: '/media',
+    icon: Images,
+  },
 ]

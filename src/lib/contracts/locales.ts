@@ -8,8 +8,8 @@ export const LOCALE_METADATA: Record<
   { nativeName: string; direction: 'ltr' | 'rtl'; routePrefix: string; published: boolean }
 > = {
   fr: { nativeName: 'Français', direction: 'ltr', routePrefix: '/', published: true },
-  en: { nativeName: 'English', direction: 'ltr', routePrefix: '/en/', published: false },
-  ar: { nativeName: 'العربية', direction: 'rtl', routePrefix: '/ar/', published: false },
+  en: { nativeName: 'English', direction: 'ltr', routePrefix: '/en/', published: true },
+  ar: { nativeName: 'العربية', direction: 'rtl', routePrefix: '/ar/', published: true },
 }
 
 export function isSupportedLocale(value: string): value is LocaleCode {

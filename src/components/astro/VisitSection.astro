@@ -25,8 +25,25 @@ const commonLateClose = hours.length > 0 && hours.every(
 ) ? hours[0]?.close : null;
 const earliestOpen = [...hours].map((day) => day.open).sort()[0] ?? '';
 const laterDays = hours.filter((day) => day.open > earliestOpen);
-const mapQuery = `${restaurant.name} - ${restaurant.locationName}, ${restaurant.address}`;
-const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
+const mapImageAlt = `${dict.visit.mapTitlePrefix} ${restaurant.name} — ${restaurant.locationName}, ${restaurant.city}`;
+const GOOGLE_MAP_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3441.2380480627926!2d-9.5862738!3d30.4009873!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xdb3b7005eef9ac9%3A0x9d960a9e5742f997!2sPeri%20Peri%20Grill%20-%20Agadir%20Bay!5e0!3m2!1sfr!2sma!4v1796640044308!5m2!1sfr!2sma';
+
+function trustedGoogleMapEmbed(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.hostname !== 'www.google.com' ||
+      parsed.pathname !== '/maps/embed' ||
+      !parsed.searchParams.has('pb')
+    ) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+const mapEmbedUrl = trustedGoogleMapEmbed(GOOGLE_MAP_EMBED_URL);
 const [addressLine, ...addressRest] = restaurant.address.split(',').map((line) => line.trim());
 ---
 
@@ -50,7 +67,21 @@ const [addressLine, ...addressRest] = restaurant.address.split(',').map((line) =
     <div class="visit-layout">
       <div class="visit-map-card">
         <div class="visit-map-heading"><div><p class="visit-map-kicker"><MapPin className="size-3" aria-hidden="true" />{restaurant.locationName} · {restaurant.city}</p><h3>{restaurant.name}</h3></div><a class="visit-map-icon" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.mapExpandAria}><ArrowUpRight className="size-5" aria-hidden="true" /></a></div>
-        <div class="visit-map-frame"><iframe src={mapEmbedUrl} title={`${dict.visit.mapTitlePrefix} ${restaurant.name} — ${restaurant.locationName}, ${restaurant.city}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <div class="visit-map-frame">
+          {mapEmbedUrl && <iframe
+            class="visit-map-embed"
+            src={mapEmbedUrl}
+            title={mapImageAlt}
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>}
+          <div class="visit-map-fallback">
+            <MapPin className="size-4" aria-hidden="true" />
+            <span><strong>{addressLine}</strong>{addressRest.join(', ')}</span>
+            <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer">{dict.visit.directions}</a>
+          </div>
+        </div>
         <div class="visit-map-footer">
           <address class="visit-address"><MapPin className="size-4" aria-hidden="true" /><span><strong>{addressLine}</strong>{addressRest.join(', ')}</span></address>
           <a class="visit-directions" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.directionsAria}><Navigation aria-hidden="true" /><span>{dict.visit.directions}</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>

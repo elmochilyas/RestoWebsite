@@ -19,8 +19,13 @@
 .visit-map-kicker { display: flex; align-items: center; gap: 6px; color: #bcab99; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 .visit-map-heading h3 { margin-top: 5px; font-family: var(--font-editorial); font-size: 28px; font-weight: 450; line-height: 1.1; }
 .visit-map-icon { display: flex; width: 42px; height: 42px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid #f6ead729; border-radius: 50%; color: #ffab78; }
-.visit-map-frame { position: relative; background: #e9e3d4; }
-.visit-map-frame iframe { display: block; width: 100%; height: 322px; border: 0; }
+.visit-map-frame { position: relative; height: 322px; overflow: hidden; background: #e9e3d4; }
+.visit-map-embed { display: block; width: 100%; height: 100%; border: 0; }
+.visit-map-fallback { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 9px; max-width: 440px; padding: 10px 12px; border: 1px solid #24171226; border-radius: 12px; background: #fffdf8ed; color: #3d322b; box-shadow: 0 8px 22px #24171222; font-size: 10px; line-height: 1.45; }
+.visit-map-fallback > svg { flex: 0 0 auto; color: #a42d1d; }
+.visit-map-fallback span { min-width: 0; }
+.visit-map-fallback strong { display: block; font-size: 11px; }
+.visit-map-fallback a { margin-left: auto; flex: 0 0 auto; color: #a42d1d; font-size: 10px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .visit-map-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; }
 .visit-address { display: flex; align-items: flex-start; gap: 10px; font-style: normal; font-size: 11px; line-height: 1.65; color: #bcab99; }
 .visit-address > svg { flex-shrink: 0; margin-top: 2px; color: #ffab78; }
@@ -106,7 +111,8 @@
   .visit-intro { font-size: 13px; }
   .visit-map-heading { padding: 20px; }
   .visit-map-heading h3 { font-size: 26px; }
-  .visit-map-frame iframe { height: 280px; }
+  .visit-map-frame { height: 280px; }
+  .visit-map-pin { top: 164px; }
   .visit-map-footer { flex-direction: column; align-items: stretch; padding: 20px; gap: 18px; }
   .visit-address { font-size: 12px; }
   .visit-address strong { font-size: 13px; }

@@ -18,9 +18,9 @@ const sessionsReload = document.querySelector<HTMLButtonElement>('[data-sessions
 const sessionsRevokeAll = document.querySelector<HTMLButtonElement>('[data-sessions-revoke-all]')
 
 const authCopy = {
-  fr: { current: 'Session actuelle', remember: 'Session persistante', standard: 'Session standard', revoke: 'Révoquer', noSessions: 'Aucune autre session active.', changed: 'Mot de passe modifié.', mismatch: 'Les mots de passe ne correspondent pas.', weak: 'Utilisez au moins 15 caractères.', generic: 'Cette action n’a pas pu être effectuée.' },
-  en: { current: 'Current session', remember: 'Persistent session', standard: 'Standard session', revoke: 'Revoke', noSessions: 'No other active sessions.', changed: 'Password changed.', mismatch: 'Passwords do not match.', weak: 'Use at least 15 characters.', generic: 'This action could not be completed.' },
-  ar: { current: 'الجلسة الحالية', remember: 'جلسة مستمرة', standard: 'جلسة عادية', revoke: 'إلغاء', noSessions: 'لا توجد جلسات نشطة أخرى.', changed: 'تم تغيير كلمة المرور.', mismatch: 'كلمتا المرور غير متطابقتين.', weak: 'استخدم 15 حرفاً على الأقل.', generic: 'تعذر تنفيذ هذا الإجراء.' },
+  fr: { current: 'Session actuelle', remember: 'Session persistante', standard: 'Session standard', revoke: 'Révoquer', noSessions: 'Aucune autre session active.', changed: 'Mot de passe modifié.', mismatch: 'Les mots de passe ne correspondent pas.', weak: 'Utilisez au moins 8 caractères.', generic: 'Cette action n’a pas pu être effectuée.' },
+  en: { current: 'Current session', remember: 'Persistent session', standard: 'Standard session', revoke: 'Revoke', noSessions: 'No other active sessions.', changed: 'Password changed.', mismatch: 'Passwords do not match.', weak: 'Use at least 8 characters.', generic: 'This action could not be completed.' },
+  ar: { current: 'الجلسة الحالية', remember: 'جلسة مستمرة', standard: 'جلسة عادية', revoke: 'إلغاء', noSessions: 'لا توجد جلسات نشطة أخرى.', changed: 'تم تغيير كلمة المرور.', mismatch: 'كلمتا المرور غير متطابقتين.', weak: 'استخدم 8 أحرف على الأقل.', generic: 'تعذر تنفيذ هذا الإجراء.' },
 } as const
 
 function authLocale(): keyof typeof authCopy {
@@ -120,7 +120,7 @@ passwordForm?.addEventListener('submit', async (event) => {
   const newPassword = String(form.get('newPassword') ?? '')
   const confirmPassword = String(form.get('confirmPassword') ?? '')
   const c = authCopy[authLocale()]
-  if (newPassword.length < 15 || new TextEncoder().encode(newPassword).length > 1024) { passwordMessage.textContent = c.weak; return }
+  if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 1024) { passwordMessage.textContent = c.weak; return }
   if (newPassword !== confirmPassword) { passwordMessage.textContent = c.mismatch; return }
   passwordSubmit.disabled = true
   passwordMessage.textContent = ''

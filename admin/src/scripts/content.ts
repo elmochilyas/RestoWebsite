@@ -55,7 +55,9 @@ const selectUnreviewedButton = document.querySelector<HTMLButtonElement>('[data-
 const approveSelectedButton = document.querySelector<HTMLButtonElement>('[data-translation-approve-selected]')
 const localeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-content-locale]'))
 
-let activeContentLocale: 'fr' | 'en' | 'ar' = 'fr'
+// The owner view intentionally edits the English website copy only. Translation
+// approvals remain an internal capability and are not part of this workspace.
+let activeContentLocale: 'fr' | 'en' | 'ar' = 'en'
 
 interface LocaleTranslationSummary {
   locale: 'fr' | 'en' | 'ar'
@@ -255,48 +257,6 @@ function repeatable<T>(
   }
 }
 
-function titleLineRow(value: TitleLine, remove: () => void): Row<TitleLine> {
-  const text = textInput(value.text)
-  const accent = toggle(trAdmin('Mise en évidence'), value.accent)
-  return {
-    node: el('div', { className: 'repeatable-row' }, [
-      field('Texte', text),
-      el('div', { className: 'field-checkbox' }, [accent.node]),
-      actionButton('Retirer', remove, 'button secondary small'),
-    ]),
-    read: () => ({ text: text.value, accent: accent.input.checked }),
-  }
-}
-
-function stringRow(value: string, remove: () => void): Row<string> {
-  const text = textInput(value)
-  return {
-    node: el('div', { className: 'repeatable-row' }, [
-      field('Texte', text),
-      actionButton('Retirer', remove, 'button secondary small'),
-    ]),
-    read: () => text.value,
-  }
-}
-
-function beatRow(
-  value: { id: string; title: string; body: string },
-  remove: () => void,
-): Row<{ id: string; title: string; body: string }> {
-  const id = textInput(value.id)
-  const title = textInput(value.title)
-  const body = textArea(value.body, 3)
-  return {
-    node: el('div', { className: 'repeatable-row repeatable-row-wide' }, [
-      field(trAdmin('Identifiant stable'), id, trAdmin('Conservez l’identifiant existant.')),
-      field(trAdmin('Titre de l’étape'), title),
-      field('Texte', body),
-      actionButton('Retirer', remove, 'button secondary small'),
-    ]),
-    read: () => ({ id: id.value, title: title.value, body: body.value }),
-  }
-}
-
 function serviceRow(
   value: { id: string; label: string },
   remove: () => void,
@@ -310,22 +270,6 @@ function serviceRow(
       actionButton('Retirer', remove, 'button secondary small'),
     ]),
     read: () => ({ id: id.value, label: label.value }),
-  }
-}
-
-function ctaFields(value: unknown, label: string): { node: HTMLElement; read(): { label: string; href: string } } {
-  const data = asObject(value)
-  const buttonLabel = textInput(asText(data.label))
-  const href = textInput(asText(data.href))
-  return {
-    node: el('div', { className: 'field' }, [
-      el('span', { className: 'field-label', text: label }),
-      el('div', { className: 'form-grid' }, [
-        field(trAdmin('Libellé du bouton'), buttonLabel),
-        field('Lien', href, trAdmin('Chemin local commençant par / ou URL HTTPS.')),
-      ]),
-    ]),
-    read: () => ({ label: buttonLabel.value, href: href.value }),
   }
 }
 
@@ -347,36 +291,46 @@ function advancedField(values: Record<string, unknown>): { node: HTMLElement; re
   }
 }
 
-function renderHeading(
+function simpleTitleField(
   data: Record<string, unknown>,
   fields: HTMLElement[],
   bind: (key: string, reader: () => unknown) => void,
 ): void {
   const eyebrow = textInput(asText(data.eyebrow))
-  fields.push(field('Surtitre', eyebrow))
+  fields.push(field('Small heading', eyebrow))
   bind('eyebrow', () => eyebrow.value)
 
-  const hasTitleLines = Array.isArray(data.titleLines)
-  const hasTitle = Array.isArray(data.title)
+  const titleKey = Array.isArray(data.titleLines) || !Array.isArray(data.title) ? 'titleLines' : 'title'
+  const original = titleKey === 'titleLines'
+    ? asTitleLines(data.titleLines)
+    : asStrings(data.title).map((text) => ({ text, accent: false }))
+  const title = textArea(original.map((line) => line.text).join('\n'), 3)
+  fields.push(field('Heading', title, 'Use one line per row.'))
+  bind(titleKey, () => {
+    const lines = title.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    return titleKey === 'title'
+      ? lines
+      : lines.map((text, index) => ({ text, accent: original[index]?.accent === true }))
+  })
+}
 
-  if (hasTitleLines || !hasTitle) {
-    const lines = repeatable(
-      trAdmin('Lignes du titre'),
-      asTitleLines(data.titleLines),
-      () => ({ text: '', accent: false }),
-      titleLineRow,
-      { max: 4 },
-    )
-    fields.push(lines.node)
-    bind('titleLines', lines.read)
-  } else {
-    delete data.titleLines
-  }
+function markHandled(handled: Set<string>, data: Record<string, unknown>): void {
+  for (const key of Object.keys(data)) handled.add(key)
+}
 
-  if (hasTitle) {
-    const lines = repeatable(trAdmin('Lignes du titre (simples)'), asStrings(data.title), () => '', stringRow, { max: 4 })
-    fields.push(lines.node)
-    bind('title', lines.read)
+function simpleBeatRow(
+  value: { id: string; title: string; body: string },
+  remove: () => void,
+): Row<{ id: string; title: string; body: string }> {
+  const title = textInput(value.title)
+  const body = textArea(value.body, 3)
+  return {
+    node: el('div', { className: 'repeatable-row' }, [
+      field('Step title', title),
+      field('Step text', body),
+      actionButton('Remove step', remove, 'button secondary small'),
+    ]),
+    read: () => ({ id: value.id, title: title.value, body: body.value }),
   }
 }
 
@@ -394,44 +348,11 @@ function renderBlock(block: AdminContentBlock): HTMLElement {
 
   switch (block.key) {
     case 'hero': {
-      const eyebrow = textInput(asText(draft.eyebrow))
-      fields.push(field('Surtitre', eyebrow))
-      bind('eyebrow', () => eyebrow.value)
-
-      const lines = repeatable(
-        trAdmin('Lignes du titre'),
-        asTitleLines(draft.titleLines),
-        () => ({ text: '', accent: false }),
-        titleLineRow,
-        { max: 4 },
-      )
-      fields.push(lines.node)
-      bind('titleLines', lines.read)
-
+      simpleTitleField(draft, fields, bind)
       const description = textArea(asText(draft.description), 4)
       fields.push(field('Description', description, trAdmin('20 caractères minimum.')))
       bind('description', () => description.value)
-
-      const primary = ctaFields(draft.primaryCta, trAdmin('Appel à l’action principal'))
-      fields.push(primary.node)
-      bind('primaryCta', primary.read)
-
-      const hasSecondary = draft.secondaryCta !== null && typeof draft.secondaryCta === 'object'
-      const secondaryToggle = toggle(trAdmin('Afficher l’appel à l’action secondaire'), hasSecondary)
-      const secondary = ctaFields(draft.secondaryCta, trAdmin('Appel à l’action secondaire'))
-      fields.push(secondaryToggle.node, secondary.node)
-      bind('secondaryCta', () => (secondaryToggle.input.checked ? secondary.read() : null))
-
-      const imageAssetId = textInput(asText(draft.imageAssetId))
-      fields.push(
-        mediaAssetPickerField(imageAssetId, {
-          label: trAdmin('Identifiant de l’image'),
-          hint: trAdmin('Laissez vide pour ne pas associer d’image.'),
-          pickerTitle: trAdmin('Choisir une image pour la section d’accueil'),
-          dataAttr: 'hero-image',
-        }),
-      )
-      bind('imageAssetId', () => imageAssetId.value.trim() || null)
+      markHandled(handled, { primaryCta: draft.primaryCta, secondaryCta: draft.secondaryCta, imageAssetId: draft.imageAssetId })
       break
     }
     case 'flavors':
@@ -439,25 +360,26 @@ function renderBlock(block: AdminContentBlock): HTMLElement {
     case 'reviews':
     case 'visit':
     case 'menu-heading':
-      renderHeading(draft, fields, bind)
+      simpleTitleField(draft, fields, bind)
+      markHandled(handled, draft)
       break
     case 'story': {
-      renderHeading(draft, fields, bind)
+      simpleTitleField(draft, fields, bind)
 
       const intro = textArea(asText(draft.intro), 3)
       fields.push(field('Introduction', intro))
       bind('intro', () => intro.value)
 
       const beats = repeatable(
-        trAdmin('Étapes de l’histoire'),
+        'Story steps',
         asRecords(draft.beats).map((beat) => ({
           id: asText(beat.id),
           title: asText(beat.title),
           body: asText(beat.body),
         })),
         () => ({ id: '', title: '', body: '' }),
-        beatRow,
-        { max: 6, addLabel: trAdmin('Ajouter une étape') },
+        simpleBeatRow,
+        { max: 6, addLabel: 'Add story step' },
       )
       fields.push(beats.node)
       bind('beats', beats.read)
@@ -466,16 +388,7 @@ function renderBlock(block: AdminContentBlock): HTMLElement {
       fields.push(field(trAdmin('Phrase de conclusion'), statement))
       bind('statement', () => statement.value)
 
-      const imageAssetId = textInput(asText(draft.imageAssetId))
-      fields.push(
-        mediaAssetPickerField(imageAssetId, {
-          label: trAdmin('Identifiant de l’image'),
-          hint: trAdmin('Laissez vide pour ne pas associer d’image à l’histoire.'),
-          pickerTitle: trAdmin('Choisir une image pour notre histoire'),
-          dataAttr: 'story-image',
-        }),
-      )
-      bind('imageAssetId', () => imageAssetId.value.trim() || null)
+      markHandled(handled, { imageAssetId: draft.imageAssetId })
       break
     }
     case 'announcement': {
@@ -564,16 +477,22 @@ function renderBlock(block: AdminContentBlock): HTMLElement {
   )
   save.setAttribute('data-content-block-save', block.id)
 
-  return el('article', { className: 'content-block-card', attrs: { 'data-content-block': block.id } }, [
-    el('div', { className: 'content-block-head' }, [
-      el('div', {}, [
-        el('h4', { className: 'content-block-title', text: blockLabels[block.key] ?? block.key }),
-        el('span', { className: 'list-row-meta', text: `${block.key} · v${block.version}` }),
-      ]),
-      el('div', { className: 'row-actions' }, [stateBadge(block.status, block.hasUnpublishedChanges), save]),
+  const details = el('details', { className: 'content-block-card owner-block-card', attrs: { 'data-content-block': block.id } }) as HTMLDetailsElement
+  details.open = block.key === 'hero'
+  details.append(
+    el('summary', { className: 'owner-block-summary' }, [
+      el('span', { className: 'content-block-title', text: blockLabels[block.key] ?? block.key }),
+      el('span', { className: 'list-row-meta', text: 'English website text' }),
     ]),
-    el('div', { className: 'content-block-fields' }, fields),
-  ])
+    el('div', { className: 'owner-block-body' }, [
+      el('div', { className: 'content-block-head' }, [
+        el('span', { className: 'owner-block-hint', text: 'Change the words in this section.' }),
+        el('div', { className: 'row-actions' }, [stateBadge(block.status, block.hasUnpublishedChanges), save]),
+      ]),
+      el('div', { className: 'content-block-fields' }, fields),
+    ]),
+  )
+  return details
 }
 
 function renderBlocks(blocks: AdminContentBlock[]): void {
@@ -591,7 +510,9 @@ function renderBlocks(blocks: AdminContentBlock[]): void {
     return
   }
 
-  const sorted = [...blocks].sort((left, right) => {
+  const ownerBlocks = blocks.filter((block) => block.locale === activeContentLocale && new Set(['hero', 'flavors', 'story', 'gallery', 'reviews', 'visit', 'announcement', 'footer', 'menu-heading']).has(block.key))
+  blocksCount.textContent = `${ownerBlocks.length} section(s)`
+  const sorted = [...ownerBlocks].sort((left, right) => {
     const leftIndex = blockOrder.indexOf(left.key)
     const rightIndex = blockOrder.indexOf(right.key)
     return (
@@ -698,6 +619,10 @@ function renderReviews(items: AdminContentReview[]): void {
     const authorLabel = textInput(item.authorLabel)
     const sourceUrl = textInput(item.sourceUrl)
     const rating = selectControl(String(item.rating), ['1', '2', '3', '4', '5'])
+    const verification = selectControl(item.isVerified ? 'verified' : 'unverified', [
+      { value: 'unverified', label: trAdmin('À vérifier') },
+      { value: 'verified', label: trAdmin('Vérifié') },
+    ])
 
     const save = actionButton(
       trAdmin('Enregistrer l’avis'),
@@ -712,6 +637,7 @@ function renderReviews(items: AdminContentReview[]): void {
               authorLabel: authorLabel.value,
               sourceUrl: sourceUrl.value,
               rating: Number(rating.value),
+              isVerified: verification.value === 'verified',
             }),
           trAdmin('Avis enregistré en brouillon.'),
         )
@@ -732,6 +658,7 @@ function renderReviews(items: AdminContentReview[]): void {
           field(trAdmin('Libellé de l’auteur'), authorLabel),
           field(trAdmin('Source HTTPS'), sourceUrl),
           field('Note', rating),
+          field(trAdmin('Publication du témoignage'), verification, trAdmin('Vérifiez la citation avant de l’afficher sur le site.')),
         ],
         [save],
         'data-content-review',
@@ -1115,13 +1042,12 @@ function applyContentInputDirection(): void {
 async function load(): Promise<void> {
   setStatus(trAdmin('Chargement du contenu…'))
   try {
-    const [state, translations] = await Promise.all([
-      apiGet<AdminContentState>(`/api/content?locale=${activeContentLocale}`),
-      apiGet<TranslationOverviewPayload>('/api/translations'),
-    ])
+    const state = await apiGet<AdminContentState>(`/api/content?locale=${activeContentLocale}`)
     render(state)
     applyContentInputDirection()
-    renderTranslationManager(translations)
+    if (translationSummaryRoot || translationChecklistRoot) {
+      renderTranslationManager(await apiGet<TranslationOverviewPayload>('/api/translations'))
+    }
     setStatus(getActiveAdminDict().contentPage.loadedMsg, 'success')
   } catch (error) {
     reportError(error, () => void load())

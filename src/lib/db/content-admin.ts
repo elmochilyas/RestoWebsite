@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import {
   contentBlockDataSchemaFor,
   type ContentBlockUpdateInput,
+  type GalleryItemArchiveInput,
   type FlavorUpdateInput,
   type GalleryItemUpdateInput,
   type ReviewUpdateInput,
@@ -17,7 +18,7 @@ import {
   type AdminActor,
 } from './menu-admin'
 import { MenuNotFoundError, MenuValidationError } from './menu-errors'
-import { prepareMediaReferences } from './media-references'
+import { clearMediaReferences, prepareMediaReferences } from './media-references'
 import { queryAll } from './read'
 import { DataConflictError, type D1Database, type D1PreparedStatement } from './types'
 
@@ -59,6 +60,7 @@ interface ReviewRow {
   topic: string
   author_label: string
   rating: number
+  is_verified: number
   status: string
   version: number
 }
@@ -120,6 +122,7 @@ export interface AdminContentState {
     topic: string
     authorLabel: string
     rating: number
+    isVerified: boolean
     status: string
     version: number
     hasUnpublishedChanges: boolean
@@ -219,6 +222,7 @@ export async function readAdminContent(
     blocks: blocks.map((block) => ({
       id: block.id,
       key: block.block_key,
+      locale: block.locale,
       data: parseData(block.data_json),
       status: block.status,
       version: Number(block.version),
@@ -243,6 +247,7 @@ export async function readAdminContent(
       topic: review.topic,
       authorLabel: review.author_label,
       rating: Number(review.rating),
+      isVerified: review.is_verified === 1,
       status: review.status,
       version: Number(review.version),
       hasUnpublishedChanges: draftKeys.has(`review:${review.id}`),
@@ -446,7 +451,7 @@ export async function updateReview(
 ): Promise<{ id: string; version: number }> {
   const current = await getRow<ReviewRow>(
     db,
-    `SELECT id, quote, reviewer, source_url, topic, author_label, rating, status, version FROM reviews WHERE id = ? LIMIT 1`,
+    `SELECT id, quote, reviewer, source_url, topic, author_label, rating, is_verified, status, version FROM reviews WHERE id = ? LIMIT 1`,
     [id],
   )
   if (!current) throw new MenuNotFoundError('Avis introuvable.')
@@ -459,11 +464,11 @@ export async function updateReview(
   const results = await db.batch([
     db
       .prepare(
-        `UPDATE reviews SET quote = ?, reviewer = ?, source_url = ?, topic = ?, author_label = ?, rating = ?,
+        `UPDATE reviews SET quote = ?, reviewer = ?, source_url = ?, topic = ?, author_label = ?, rating = ?, is_verified = ?,
                 status = 'draft', version = ?, updated_at = ?
           WHERE id = ? AND version = ?`,
       )
-      .bind(input.quote, input.reviewer, input.sourceUrl, input.topic, input.authorLabel, input.rating,
+      .bind(input.quote, input.reviewer, input.sourceUrl, input.topic, input.authorLabel, input.rating, input.isVerified ? 1 : 0,
         nextVersion, now, id, input.expectedVersion),
     draftStatement(db, 'review', id, nextVersion, actor, 'content.review.update', now),
     revisionStatement(db, actor, 'review', id, '', 'content.review.update', {
@@ -525,6 +530,37 @@ export async function updateGalleryItem(
   )
   const results = await db.batch(statements)
   if (!changed(results[0])) throw new DataConflictError('La galerie a été modifiée entre-temps.')
+  return { id, version: nextVersion }
+}
+
+export async function archiveGalleryItem(
+  db: D1Database,
+  id: string,
+  input: GalleryItemArchiveInput,
+  actor: AdminActor,
+): Promise<{ id: string; version: number }> {
+  const current = await getRow<{ id: string; status: string; version: number }>(
+    db,
+    `SELECT id, status, version FROM gallery_items WHERE id = ? LIMIT 1`,
+    [id],
+  )
+  if (!current) throw new MenuNotFoundError('Gallery item not found.')
+  if (current.version !== input.expectedVersion) {
+    throw new DataConflictError('The gallery changed. Refresh the page and try again.')
+  }
+  if (current.status === 'archived') return { id, version: current.version }
+  const now = new Date().toISOString()
+  const nextVersion = current.version + 1
+  const results = await db.batch([
+    db
+      .prepare(`UPDATE gallery_items SET status = 'archived', version = ?, updated_at = ? WHERE id = ? AND version = ?`)
+      .bind(nextVersion, now, id, input.expectedVersion),
+    clearMediaReferences(db, 'gallery_item', id),
+    draftStatement(db, 'gallery_item', id, nextVersion, actor, 'content.gallery.archive', now),
+    revisionStatement(db, actor, 'gallery_item', id, '', 'content.gallery.archive', current, { status: 'archived' }, now),
+    auditStatement(db, actor, 'content.gallery.archive', 'gallery_item', id, 'success', {}, now),
+  ])
+  if (!changed(results[0])) throw new DataConflictError('The gallery changed. Refresh the page and try again.')
   return { id, version: nextVersion }
 }
 

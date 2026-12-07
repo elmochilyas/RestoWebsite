@@ -1,5 +1,7 @@
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
 
 function usage() {
   console.error('Usage: node scripts/provision-admin.mjs --email <address> --role <restaurant_owner|technical_admin> --database <d1-name> [--remote] [--base-url <https://admin.example>] [--config <wrangler.jsonc>]')
@@ -43,7 +45,22 @@ const sql = recovery
 if (remote) {
   const command = ['d1', 'execute', database, '--remote', '--command', sql]
   if (config) command.push('--config', config)
-  const result = spawnSync('wrangler', command, { stdio: 'inherit', shell: false })
+  let directory = process.cwd()
+  let wranglerBinary
+  let wranglerPrefix = []
+  while (true) {
+    const packageEntry = path.join(directory, 'node_modules', 'wrangler', 'bin', 'wrangler.js')
+    if (fs.existsSync(packageEntry)) {
+      wranglerBinary = process.execPath
+      wranglerPrefix = [packageEntry]
+      break
+    }
+    const parent = path.dirname(directory)
+    if (parent === directory) break
+    directory = parent
+  }
+  const wranglerArgs = wranglerBinary ? [...wranglerPrefix, ...command] : ['--no-install', 'wrangler', ...command]
+  const result = spawnSync(wranglerBinary ?? (process.platform === 'win32' ? 'npx.cmd' : 'npx'), wranglerArgs, { stdio: 'inherit', shell: false })
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 

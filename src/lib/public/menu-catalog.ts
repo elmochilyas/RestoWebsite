@@ -38,7 +38,7 @@ function localized(
   fallbackLocale: string,
 ): string {
   if (!values) return ''
-  return values[locale] || values[fallbackLocale] || Object.values(values).find(Boolean) || ''
+  return values[locale] || values[fallbackLocale] || ''
 }
 
 function minorToMad(value: number): number {

@@ -11,13 +11,8 @@ export function isAdminServerLocale(value: string | null | undefined): value is 
 
 /** Mirrors the client locale resolver without importing browser code into the Worker. */
 export function resolveAdminUiLocale(request: Request): AdminServerLocale {
-  const url = new URL(request.url)
-  const fromQuery = url.searchParams.get('ui_locale')
-  if (isAdminServerLocale(fromQuery)) return fromQuery
-  const cookies = request.headers.get('cookie') ?? ''
-  const fromCookie = cookies.match(/(?:^|;\s*)admin_ui_locale=(fr|en|ar)(?:;|$)/i)?.[1]
-  if (isAdminServerLocale(fromCookie)) return fromCookie
-  return 'fr'
+  void request
+  return 'en'
 }
 
 export function adminServerDirection(locale: AdminServerLocale): 'ltr' | 'rtl' {
@@ -125,6 +120,31 @@ const MSG = {
     fr: 'Session expirée ou assertion invalide. Reconnectez-vous.',
     en: 'Session expired or invalid assertion. Sign in again.',
     ar: 'انتهت الجلسة أو كان التأكيد غير صالح. سجّل الدخول مرة أخرى.',
+  },
+  'Adresse e-mail ou mot de passe incorrect.': {
+    fr: 'Adresse e-mail ou mot de passe incorrect.',
+    en: 'Email address or password is incorrect.',
+    ar: 'عنوان البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+  },
+  'Lien de configuration invalide ou expiré.': {
+    fr: 'Lien de configuration invalide ou expiré.',
+    en: 'This setup link is invalid or expired.',
+    ar: 'رابط الإعداد غير صالح أو منتهي الصلاحية.',
+  },
+  'Mot de passe trop court.': {
+    fr: 'Mot de passe trop court.',
+    en: 'Password is too short.',
+    ar: 'كلمة المرور قصيرة جداً.',
+  },
+  'Mot de passe trop long.': {
+    fr: 'Mot de passe trop long.',
+    en: 'Password is too long.',
+    ar: 'كلمة المرور طويلة جداً.',
+  },
+  'Mot de passe modifié.': {
+    fr: 'Mot de passe modifié.',
+    en: 'Password changed.',
+    ar: 'تم تغيير كلمة المرور.',
   },
   'Données invalides.': {
     fr: 'Données invalides.',

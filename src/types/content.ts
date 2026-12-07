@@ -77,6 +77,7 @@ export type Review = {
   topic?: string
   authorLabel?: string
   translated?: boolean
+  locale?: 'fr' | 'en' | 'ar'
 }
 
 export type ReputationTheme = {

@@ -1,12 +1,9 @@
 ---
-import { resolveAdminUiLocale } from '../../../src/lib/admin/server-copy'
-
-const locale = resolveAdminUiLocale(Astro.request)
 const setupRequested = Astro.url.searchParams.has('setup')
 ---
 
 <!doctype html>
-<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} data-auth-locale={locale}>
+<html lang="en" dir="ltr" data-auth-locale="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,9 +34,6 @@ const setupRequested = Astro.url.searchParams.has('setup')
       .submit { min-height:50px; margin-top:4px; border:0; border-radius:10px; background:var(--red); color:white; font:inherit; font-weight:800; cursor:pointer; }
       .submit:disabled { cursor:wait; opacity:.65; }
       .message { min-height:24px; margin:0; color:var(--red); font-size:.9rem; line-height:1.5; }
-      .language { display:flex; justify-content:center; gap:8px; margin-top:26px; }
-      .language button { border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:transparent; color:var(--muted); font:inherit; font-size:.75rem; cursor:pointer; }
-      .language button[aria-pressed="true"] { border-color:var(--red); color:var(--red); font-weight:800; }
       [hidden] { display:none !important; }
       @media (max-width:390px) { body { padding:14px; } main { padding:26px 20px; } }
     </style>
@@ -51,55 +45,36 @@ const setupRequested = Astro.url.searchParams.has('setup')
         <div><strong>Peri Peri Grill</strong><span>Agadir Bay · administration</span></div>
       </div>
       <p class="eyebrow" data-auth-eyebrow>Administration</p>
-      <h1 data-auth-title>Connectez-vous à votre espace de gestion.</h1>
-      <p class="intro" data-auth-intro>Gérez le contenu du restaurant en toute sécurité.</p>
+      <h1 data-auth-title>Sign in to your management space.</h1>
+      <p class="intro" data-auth-intro>Manage the restaurant content securely.</p>
       <form data-auth-form novalidate>
-        <label data-email-field>Adresse e-mail<input name="email" type="email" autocomplete="username" inputmode="email" dir="ltr" required /></label>
-        <label data-password-field>Mot de passe
-          <span class="password-wrap"><input name="password" type="password" autocomplete={setupRequested ? 'new-password' : 'current-password'} dir="ltr" required minlength="15" /><button class="toggle" type="button" data-password-toggle>Afficher</button></span>
+        <label data-email-field>Email address<input name="email" type="email" autocomplete="username" inputmode="email" dir="ltr" required /></label>
+        <label data-password-field>Password
+          <span class="password-wrap"><input name="password" type="password" autocomplete={setupRequested ? 'new-password' : 'current-password'} dir="ltr" required minlength="8" /><button class="toggle" type="button" data-password-toggle>Show</button></span>
         </label>
-        <label data-confirm-field hidden>Confirmer le mot de passe
-          <span class="password-wrap"><input name="confirmPassword" type="password" autocomplete="new-password" dir="ltr" minlength="15" /><button class="toggle" type="button" data-confirm-toggle>Afficher</button></span>
+        <label data-confirm-field hidden>Confirm password
+          <span class="password-wrap"><input name="confirmPassword" type="password" autocomplete="new-password" dir="ltr" minlength="8" /><button class="toggle" type="button" data-confirm-toggle>Show</button></span>
         </label>
-        <label class="remember" data-remember-field><input name="rememberMe" type="checkbox" /> <span data-remember-label>Se souvenir de moi</span></label>
+        <label class="remember" data-remember-field><input name="rememberMe" type="checkbox" /> <span data-remember-label>Remember me</span></label>
         <p class="message" data-auth-message aria-live="polite"></p>
-        <button class="submit" type="submit" data-submit>Se connecter</button>
+        <button class="submit" type="submit" data-submit>Sign in</button>
       </form>
-      <div class="language" role="group" aria-label="Language">
-        <button type="button" data-locale-button="fr" aria-pressed={locale === 'fr' ? 'true' : 'false'}>FR</button>
-        <button type="button" data-locale-button="en" aria-pressed={locale === 'en' ? 'true' : 'false'}>EN</button>
-        <button type="button" data-locale-button="ar" aria-pressed={locale === 'ar' ? 'true' : 'false'}>AR</button>
-      </div>
     </main>
     <script is:inline>
       const copy = {
-        fr: { eyebrow:'Administration', loginTitle:'Connectez-vous à votre espace de gestion.', loginIntro:'Gérez le contenu du restaurant en toute sécurité.', setupTitle:'Choisissez votre mot de passe.', setupIntro:'Ce lien de configuration est à usage unique et expire rapidement.', email:'Adresse e-mail', password:'Mot de passe', confirm:'Confirmer le mot de passe', remember:'Se souvenir de moi', submit:'Se connecter', setupSubmit:'Enregistrer le mot de passe', show:'Afficher', hide:'Masquer', invalid:'Adresse e-mail ou mot de passe incorrect.', rate:'Trop de tentatives. Réessayez plus tard.', setupInvalid:'Lien de configuration invalide ou expiré.', mismatch:'Les mots de passe ne correspondent pas.', weak:'Utilisez au moins 15 caractères.', unavailable:'Authentification temporairement indisponible.', loading:'Connexion…', setupLoading:'Enregistrement…' },
-        en: { eyebrow:'Administration', loginTitle:'Sign in to your management space.', loginIntro:'Manage the restaurant content securely.', setupTitle:'Choose your password.', setupIntro:'This setup link is single-use and expires shortly.', email:'Email address', password:'Password', confirm:'Confirm password', remember:'Remember me', submit:'Sign in', setupSubmit:'Save password', show:'Show', hide:'Hide', invalid:'Email address or password is incorrect.', rate:'Too many attempts. Try again later.', setupInvalid:'This setup link is invalid or expired.', mismatch:'Passwords do not match.', weak:'Use at least 15 characters.', unavailable:'Authentication is temporarily unavailable.', loading:'Signing in…', setupLoading:'Saving…' },
-        ar: { eyebrow:'الإدارة', loginTitle:'سجّل الدخول إلى مساحة الإدارة.', loginIntro:'أدر محتوى المطعم بأمان.', setupTitle:'اختر كلمة المرور الخاصة بك.', setupIntro:'رابط الإعداد صالح لمرة واحدة وينتهي قريباً.', email:'البريد الإلكتروني', password:'كلمة المرور', confirm:'تأكيد كلمة المرور', remember:'تذكرني', submit:'تسجيل الدخول', setupSubmit:'حفظ كلمة المرور', show:'إظهار', hide:'إخفاء', invalid:'البريد الإلكتروني أو كلمة المرور غير صحيحة.', rate:'محاولات كثيرة. حاول لاحقاً.', setupInvalid:'رابط الإعداد غير صالح أو منتهي.', mismatch:'كلمتا المرور غير متطابقتين.', weak:'استخدم 15 حرفاً على الأقل.', unavailable:'المصادقة غير متاحة مؤقتاً.', loading:'جارٍ الدخول…', setupLoading:'جارٍ الحفظ…' },
+        en: { eyebrow:'Administration', loginTitle:'Sign in to your management space.', loginIntro:'Manage the restaurant content securely.', setupTitle:'Choose your password.', setupIntro:'This setup link is single-use and expires shortly.', email:'Email address', password:'Password', confirm:'Confirm password', remember:'Remember me', submit:'Sign in', setupSubmit:'Save password', show:'Show', hide:'Hide', invalid:'Email address or password is incorrect.', rate:'Too many attempts. Try again later.', setupInvalid:'This setup link is invalid or expired.', mismatch:'Passwords do not match.', weak:'Use at least 8 characters.', unavailable:'Authentication is temporarily unavailable.', loading:'Signing in…', setupLoading:'Saving…' },
       };
       const root = document.querySelector('[data-auth-root]');
       const form = document.querySelector('[data-auth-form]');
       const mode = root?.dataset.authMode === 'setup' ? 'setup' : 'login';
-      let currentLocale = document.documentElement.dataset.authLocale || 'fr';
+      const currentLocale = 'en';
       const message = document.querySelector('[data-auth-message]');
       const tokenFromFragment = () => new URLSearchParams(location.hash.replace(/^#/, '')).get('setup') || '';
-      function applyLocale(locale) {
-        currentLocale = copy[locale] ? locale : 'fr';
+      function applyModeCopy() {
         const c = copy[currentLocale];
-        document.documentElement.lang = currentLocale;
-        document.documentElement.dir = currentLocale === 'ar' ? 'rtl' : 'ltr';
-        document.querySelector('[data-auth-eyebrow]').textContent = c.eyebrow;
         document.querySelector('[data-auth-title]').textContent = mode === 'setup' ? c.setupTitle : c.loginTitle;
         document.querySelector('[data-auth-intro]').textContent = mode === 'setup' ? c.setupIntro : c.loginIntro;
-        document.querySelector('[data-email-field]').childNodes[0].textContent = c.email;
-        document.querySelector('[data-password-field]').childNodes[0].textContent = c.password;
-        document.querySelector('[data-confirm-field]').childNodes[0].textContent = c.confirm;
-        document.querySelector('[data-remember-label]').textContent = c.remember;
         document.querySelector('[data-submit]').textContent = mode === 'setup' ? c.setupSubmit : c.submit;
-        document.querySelector('[data-password-toggle]').textContent = c.show;
-        document.querySelector('[data-confirm-toggle]').textContent = c.show;
-        document.querySelectorAll('[data-locale-button]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.localeButton === currentLocale ? 'true' : 'false'));
-        document.cookie = `admin_ui_locale=${currentLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
       }
       function togglePassword(button, selector) {
         const input = document.querySelector(selector);
@@ -109,19 +84,18 @@ const setupRequested = Astro.url.searchParams.has('setup')
       }
       document.querySelector('[data-password-toggle]').addEventListener('click', (event) => togglePassword(event.currentTarget, '[name="password"]'));
       document.querySelector('[data-confirm-toggle]').addEventListener('click', (event) => togglePassword(event.currentTarget, '[name="confirmPassword"]'));
-      document.querySelectorAll('[data-locale-button]').forEach((button) => button.addEventListener('click', () => applyLocale(button.dataset.localeButton)));
       if (mode === 'setup') {
         document.querySelector('[data-email-field]').hidden = true;
         document.querySelector('[data-confirm-field]').hidden = false;
         document.querySelector('[data-remember-field]').hidden = true;
       }
-      applyLocale(currentLocale);
+      applyModeCopy();
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const c = copy[currentLocale];
         const submit = document.querySelector('[data-submit]');
         const password = form.elements.password.value;
-        if (password.length < 15 || new TextEncoder().encode(password).length > 1024) { message.textContent = c.weak; return; }
+        if (password.length < 8 || new TextEncoder().encode(password).length > 1024) { message.textContent = c.weak; return; }
         if (mode === 'setup' && password !== form.elements.confirmPassword.value) { message.textContent = c.mismatch; return; }
         submit.disabled = true;
         submit.textContent = mode === 'setup' ? c.setupLoading : c.loading;

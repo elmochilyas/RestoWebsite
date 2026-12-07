@@ -171,7 +171,7 @@ describe('protected read-only admin APIs', () => {
       expect(response.status).toBe(401)
       const payload = await response.json()
       expect(payload.error.code).toBe('SESSION_INVALID')
-      expect(payload.error.message).toContain('Session expirée')
+      expect(payload.error.message).toContain('Session expired')
       assertNoSensitiveInfo(JSON.stringify(payload))
     }
   })
@@ -449,8 +449,8 @@ describe('worker-level page gate', () => {
     expect(response.status).toBe(401)
     expect(next).not.toHaveBeenCalled()
     const html = await response.text()
-    expect(html).toContain('Session expirée')
-    expect(html).toContain('Réessayer')
+    expect(html).toContain('Session expired')
+    expect(html).toContain('Retry')
     expect(response.headers.get('content-type')).toContain('text/html')
     expect(response.headers.get('set-cookie')).toBeNull()
     expect(response.headers.get('cache-control')).toContain('no-store')
@@ -467,7 +467,7 @@ describe('worker-level page gate', () => {
       () => new Response('<html>private</html>'),
     )
     expect(response.status).toBe(403)
-    expect(await response.text()).toContain('Compte non autorisé')
+    expect(await response.text()).toContain('Unauthorized account')
   })
 
   it('sanitizes spoofed headers and injects only server-verified identity headers', async () => {

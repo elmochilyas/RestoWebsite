@@ -115,9 +115,13 @@ export interface PublicUiDictionary {
     intro: string
     googleReviews: string
     excerptsCount: string
+    ratingLabel: string
+    reviewCountLabel: string
+    noExcerpts: string
     readOnGoogle: string
     readOnGoogleAria: string
     unconfirmedNote: string
+    verifiedNote: string
     trackAria: string
     starsAria: string
     excerptLabel: string
@@ -130,6 +134,8 @@ export interface PublicUiDictionary {
     invitation: string
     disclosure: string
     allReviewsLink: string
+    writeReview: string
+    writeReviewAria: string
   }
   visit: {
     introPrefix: string

@@ -415,7 +415,7 @@ export async function countPendingChanges(db: D1Database): Promise<PendingChange
 export async function readAdminMenu(
   db: D1Database,
   query: MenuListQuery,
-  locale: LocaleCode = DEFAULT_LOCALE,
+  locale: LocaleCode = query.locale ?? DEFAULT_LOCALE,
 ): Promise<AdminMenuPage> {
   const where: string[] = []
   const filterParams: (string | number)[] = []

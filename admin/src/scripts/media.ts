@@ -6,6 +6,14 @@ import {
   formatDate,
   mediaBytesUrl,
   showPageError,
+  type AdminContentBlock,
+  type AdminContentFlavor,
+  type AdminContentGalleryItem,
+  type AdminContentSeoPage,
+  type AdminContentState,
+  type AdminDishDetail,
+  type AdminDishSummary,
+  type AdminMenuPage,
   type AdminMeView,
   type MediaAssetView,
   type MediaCrop,
@@ -40,15 +48,40 @@ interface MediaFilters {
   sort: 'newest' | 'oldest' | 'name' | 'size'
 }
 
+type MediaPlacementKind = 'block' | 'flavor' | 'gallery' | 'dish' | 'seo'
+
+interface MediaPlacement {
+  kind: MediaPlacementKind
+  id: string
+  section: string
+  subsection?: string
+  label: string
+  helper: string
+  assetId: string | null
+  canRemove: boolean
+  block?: AdminContentBlock
+  flavor?: AdminContentFlavor
+  gallery?: AdminContentGalleryItem
+  dish?: AdminDishSummary
+  seo?: AdminContentSeoPage
+}
+
+interface WebsiteMediaState {
+  content: AdminContentState
+  menu: AdminMenuPage
+}
+
 function required<T extends HTMLElement>(selector: string): T {
   const node = document.querySelector<T>(selector)
-  if (!node) throw new Error(`Élément introuvable: ${selector}`)
+  if (!node) throw new Error(`Required element not found: ${selector}`)
   return node
 }
 
 const statusRoot = required<HTMLElement>('[data-media-status]')
 const capabilityRoot = required<HTMLElement>('[data-media-capability-notice]')
 const usageRoot = required<HTMLElement>('[data-media-usage]')
+const sectionsRoot = required<HTMLElement>('[data-media-sections]')
+const targetRoot = required<HTMLElement>('[data-media-target]')
 const searchInput = required<HTMLInputElement>('[data-media-search]')
 const kindFilter = required<HTMLSelectElement>('[data-media-kind]')
 const statusFilter = required<HTMLSelectElement>('[data-media-status-filter]')
@@ -101,6 +134,8 @@ let posterUrl: string | null = null
 let prepareToken = 0
 let prepareTimer = 0
 let uploadController: AbortController | null = null
+let websiteMediaState: WebsiteMediaState | null = null
+let selectedPlacement: MediaPlacement | null = null
 
 function setStatus(message: string, tone: 'info' | 'success' | 'error' = 'info'): void {
   statusRoot.replaceChildren(statusBanner(message, tone))
@@ -142,7 +177,7 @@ function statusChip(status: string): HTMLElement {
 function optimizationLabel(asset: MediaLibraryItem): string {
   if (!asset.originalByteSize || !asset.byteSize) return trAdmin('Optimisation inconnue')
   if (asset.byteSize >= asset.originalByteSize) return trAdmin('Taille d’origine conservée')
-  return `${Math.round((1 - asset.byteSize / asset.originalByteSize) * 100)} % plus léger`
+  return `${Math.round((1 - asset.byteSize / asset.originalByteSize) * 100)}% smaller`
 }
 
 function thumbnail(asset: MediaLibraryItem): HTMLElement {
@@ -187,9 +222,352 @@ function thumbnail(asset: MediaLibraryItem): HTMLElement {
   return frame
 }
 
+function mediaId(value: unknown): string | null {
+  return typeof value === 'string' && value.startsWith('media-') ? value : null
+}
+
+function blockImageId(block: AdminContentBlock): string | null {
+  return mediaId((block.data as Record<string, unknown>).imageAssetId)
+}
+
+function buildWebsitePlacements(state: WebsiteMediaState): MediaPlacement[] {
+  const placements: MediaPlacement[] = []
+  const block = (key: string) => state.content.blocks.find((item) => item.key === key && item.locale === 'en')
+
+  const hero = block('hero')
+  if (hero) {
+    placements.push({
+      kind: 'block',
+      id: hero.id,
+      section: 'Homepage',
+      label: 'Hero image',
+      helper: 'The main picture at the top of the homepage.',
+      assetId: blockImageId(hero),
+      canRemove: true,
+      block: hero,
+    })
+  }
+
+  const story = block('story')
+  if (story) {
+    placements.push({
+      kind: 'block',
+      id: story.id,
+      section: 'Homepage',
+      label: 'Our story image',
+      helper: 'The picture beside the Our story section.',
+      assetId: blockImageId(story),
+      canRemove: true,
+      block: story,
+    })
+  }
+
+  for (const flavor of state.content.flavors) {
+    placements.push({
+      kind: 'flavor',
+      id: flavor.id,
+      section: 'Homepage',
+      label: `${flavor.name || flavor.id} sauce card`,
+      helper: 'The picture shown on this sauce card.',
+      assetId: mediaId(flavor.imageAssetId),
+      canRemove: true,
+      flavor,
+    })
+  }
+
+  state.content.gallery.filter((item) => item.status !== 'archived').forEach((item, index) => {
+    placements.push({
+      kind: 'gallery',
+      id: item.id,
+      section: 'Homepage',
+      label: `Gallery picture ${index + 1}${item.title || item.alt ? ` — ${item.title || item.alt}` : ''}`,
+      helper: `Gallery position ${index + 1} on the homepage.`,
+      assetId: mediaId(item.assetId),
+      canRemove: true,
+      gallery: item,
+    })
+  })
+
+  for (const dish of state.menu.items) {
+    placements.push({
+      kind: 'dish',
+      id: dish.id,
+      section: 'Menu',
+      subsection: dish.categoryName,
+      label: dish.name || dish.id,
+      helper: `Picture for the ${dish.categoryName} menu card.`,
+      assetId: mediaId(dish.imageAssetId),
+      canRemove: true,
+      dish,
+    })
+  }
+
+  for (const seo of state.content.seo.filter((item) => item.locale === 'en')) {
+    placements.push({
+      kind: 'seo',
+      id: `${seo.pageId}:${seo.locale}`,
+      section: 'Social sharing',
+      label: `${seo.pageId === 'home' ? 'Homepage' : 'Menu'} share image`,
+      helper: 'The picture shown when this page is shared online.',
+      assetId: mediaId(seo.socialImageAssetId),
+      canRemove: true,
+      seo,
+    })
+  }
+
+  return placements
+}
+
+function placementPurpose(placement: MediaPlacement): MediaPurpose {
+  if (placement.kind === 'block' && placement.block?.key === 'hero') return 'hero'
+  if (placement.kind === 'gallery') return 'gallery'
+  if (placement.kind === 'dish') return 'menu-card'
+  if (placement.kind === 'seo') return 'social'
+  if (placement.kind === 'flavor') return 'featured'
+  return 'general'
+}
+
+function setUploadTarget(placement: MediaPlacement | null): void {
+  selectedPlacement = placement
+  if (!placement) {
+    targetRoot.textContent = 'Choose “Upload new” on a website area above first.'
+    targetRoot.classList.remove('is-selected')
+    return
+  }
+  purposeInput.value = placementPurpose(placement)
+  targetRoot.textContent = `Uploading for: ${placement.section} → ${placement.label}`
+  targetRoot.classList.add('is-selected')
+}
+
+function emptyMediaPreview(): HTMLElement {
+  return el('div', { className: 'owner-media-empty-preview' }, [
+    el('span', { className: 'owner-media-empty-icon', text: '+' }),
+    el('span', { text: 'No picture assigned' }),
+  ])
+}
+
+function renderWebsiteMedia(): void {
+  sectionsRoot.replaceChildren()
+  if (!websiteMediaState) {
+    sectionsRoot.append(el('div', { className: 'owner-media-loading', text: 'Loading website areas…' }))
+    return
+  }
+
+  const placements = buildWebsitePlacements(websiteMediaState)
+  if (placements.length === 0) {
+    sectionsRoot.append(el('div', { className: 'owner-media-loading', text: 'No website areas are available yet.' }))
+    return
+  }
+
+  const grouped = new Map<string, MediaPlacement[]>()
+  for (const placement of placements) {
+    const list = grouped.get(placement.section) ?? []
+    list.push(placement)
+    grouped.set(placement.section, list)
+  }
+
+  for (const [section, sectionPlacements] of grouped) {
+    const renderSlot = (placement: MediaPlacement): HTMLElement => {
+      const asset = placement.assetId ? items.find((item) => item.id === placement.assetId) : undefined
+      const preview = asset ? thumbnail(asset) : emptyMediaPreview()
+      preview.classList.add('owner-media-slot-preview')
+      const current = asset ? asset.title || 'Current picture' : placement.assetId ? 'Current picture' : 'No picture assigned'
+      const choose = actionButton(
+        asset ? 'Replace picture' : 'Choose picture',
+        () => void choosePlacement(placement),
+        'button primary small',
+      )
+      const upload = actionButton('Upload new', () => selectUploadTarget(placement), 'button secondary small')
+      const actions: HTMLElement[] = [choose, upload]
+      if (placement.canRemove && asset) {
+        actions.push(actionButton('Remove', () => void clearPlacement(placement), 'button secondary small'))
+      }
+      return el('article', { className: `owner-media-slot${asset ? ' has-media' : ' is-empty'}` }, [
+        preview,
+        el('div', { className: 'owner-media-slot-body' }, [
+          el('h4', { text: placement.label }),
+          el('p', { className: 'owner-media-slot-helper', text: placement.helper }),
+          el('p', { className: 'owner-media-slot-current', text: current }),
+          el('div', { className: 'owner-media-slot-actions' }, actions),
+        ]),
+      ])
+    }
+    const content: HTMLElement[] = []
+    if (section === 'Menu') {
+      const menuGroups = new Map<string, MediaPlacement[]>()
+      for (const placement of sectionPlacements) {
+        const key = placement.subsection || 'Other dishes'
+        const list = menuGroups.get(key) ?? []
+        list.push(placement)
+        menuGroups.set(key, list)
+      }
+      let groupIndex = 0
+      for (const [category, categoryPlacements] of menuGroups) {
+        const groupGrid = el('div', { className: 'owner-media-slot-grid' })
+        for (const placement of categoryPlacements) groupGrid.append(renderSlot(placement))
+        const group = el('details', { className: 'owner-media-menu-group' }) as HTMLDetailsElement
+        group.open = groupIndex === 0
+        group.append(
+          el('summary', {}, [
+            el('strong', { text: category }),
+            el('span', { className: 'list-row-meta', text: `${categoryPlacements.length} dish(es)` }),
+          ]),
+          groupGrid,
+        )
+        content.push(group)
+        groupIndex += 1
+      }
+    } else {
+      const grid = el('div', { className: 'owner-media-slot-grid' })
+      for (const placement of sectionPlacements) grid.append(renderSlot(placement))
+      content.push(grid)
+    }
+    sectionsRoot.append(
+      el('section', { className: 'owner-media-area' }, [
+        el('div', { className: 'owner-media-area-head' }, [
+          el('h4', { text: section }),
+          el('span', { className: 'list-row-meta', text: `${sectionPlacements.length} place(s)` }),
+        ]),
+        ...content,
+      ]),
+    )
+  }
+}
+
+async function loadWebsiteMedia(): Promise<void> {
+  const [contentResult, menuResult] = await Promise.allSettled([
+    apiGet<AdminContentState>('/api/content?locale=en'),
+    apiGet<AdminMenuPage>('/api/menu?locale=en&perPage=100&page=1'),
+  ])
+  if (contentResult.status === 'fulfilled' && menuResult.status === 'fulfilled') {
+    websiteMediaState = { content: contentResult.value, menu: menuResult.value }
+    renderWebsiteMedia()
+    return
+  }
+  websiteMediaState = null
+  sectionsRoot.replaceChildren(
+    el('div', { className: 'owner-media-loading', text: 'Website areas could not be loaded. Refresh and try again.' }),
+  )
+}
+
+async function persistPlacement(placement: MediaPlacement, assetId: string | null): Promise<void> {
+  if (placement.kind === 'block' && placement.block) {
+    await apiMutate('PATCH', `/api/content/blocks/${encodeURIComponent(placement.block.id)}`, {
+      blockKey: placement.block.key,
+      expectedVersion: placement.block.version,
+      data: { ...placement.block.data, imageAssetId: assetId },
+    })
+    return
+  }
+  if (placement.kind === 'flavor' && placement.flavor) {
+    await apiMutate('PATCH', `/api/content/flavors/${encodeURIComponent(placement.flavor.id)}`, {
+      expectedVersion: placement.flavor.version,
+      sortOrder: placement.flavor.sortOrder,
+      imageAssetId: assetId,
+      translations: {
+        en: {
+          name: placement.flavor.name,
+          tagline: placement.flavor.tagline,
+          imageAlt: placement.flavor.imageAlt,
+        },
+      },
+    })
+    return
+  }
+  if (placement.kind === 'gallery' && placement.gallery) {
+    if (!assetId) {
+      await apiMutate('POST', `/api/content/gallery/${encodeURIComponent(placement.gallery.id)}/archive`, {
+        expectedVersion: placement.gallery.version,
+      })
+      return
+    }
+    await apiMutate('PATCH', `/api/content/gallery/${encodeURIComponent(placement.gallery.id)}`, {
+      expectedVersion: placement.gallery.version,
+      assetId,
+      aspect: placement.gallery.aspect,
+      layoutRole: placement.gallery.layoutRole,
+      objectPosition: placement.gallery.objectPosition,
+      zoom: placement.gallery.zoom,
+      kind: placement.gallery.kind,
+      sortOrder: placement.gallery.sortOrder,
+      translations: {
+        en: {
+          altText: placement.gallery.alt,
+          caption: placement.gallery.caption,
+          title: placement.gallery.title,
+          subtitle: placement.gallery.subtitle,
+        },
+      },
+    })
+    return
+  }
+  if (placement.kind === 'dish' && placement.dish) {
+    const detail = await apiGet<AdminDishDetail>(`/api/menu/${encodeURIComponent(placement.dish.id)}`)
+    await apiMutate('PATCH', `/api/dishes/${encodeURIComponent(placement.dish.id)}`, {
+      expectedVersion: detail.item.version,
+      categoryId: detail.item.categoryId,
+      names: detail.names,
+      descriptions: detail.descriptions,
+      servesLabels: detail.servesLabels,
+      badges: detail.badges,
+      sortOrder: detail.item.sortOrder,
+      isAvailable: detail.item.isAvailable,
+      portionCount: detail.item.portionCount,
+      imageAssetId: assetId,
+    })
+    return
+  }
+  if (placement.kind === 'seo' && placement.seo) {
+    await apiMutate('PATCH', '/api/content/seo', {
+      pageId: placement.seo.pageId,
+      locale: placement.seo.locale,
+      expectedVersion: placement.seo.version,
+      metaTitle: placement.seo.metaTitle,
+      metaDescription: placement.seo.metaDescription,
+      canonicalPath: placement.seo.canonicalPath,
+      robots: placement.seo.robots,
+      socialTitle: placement.seo.socialTitle ?? '',
+      socialDescription: placement.seo.socialDescription ?? '',
+      socialImageAssetId: assetId,
+    })
+  }
+}
+
+async function assignPlacement(placement: MediaPlacement, assetId: string | null): Promise<void> {
+  setStatus(assetId ? 'Saving this picture to the website area…' : 'Removing this picture from the website area…')
+  try {
+    await persistPlacement(placement, assetId)
+    await loadLibrary(true)
+    await loadWebsiteMedia()
+    setStatus(assetId ? 'Picture assigned to the website area.' : 'Picture removed from the website area.', 'success')
+  } catch (error) {
+    reportError(error, () => void assignPlacement(placement, assetId))
+  }
+}
+
+async function choosePlacement(placement: MediaPlacement): Promise<void> {
+  const id = await openMediaPicker({
+    kind: 'image',
+    title: `${placement.assetId ? 'Replace' : 'Choose'} picture for ${placement.section} — ${placement.label}`,
+  })
+  if (id) await assignPlacement(placement, id)
+}
+
+async function clearPlacement(placement: MediaPlacement): Promise<void> {
+  if (!placement.assetId || !placement.canRemove) return
+  if (!window.confirm(`Remove the picture from “${placement.section} — ${placement.label}”?`)) return
+  await assignPlacement(placement, null)
+}
+
+function selectUploadTarget(placement: MediaPlacement): void {
+  setUploadTarget(placement)
+  targetRoot.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  fileInput.click()
+}
+
 function renderGrid(): void {
   gridRoot.replaceChildren()
-  countRoot.textContent = `${items.length} média(s) affiché(s) sur ${total}`
+  countRoot.textContent = `${items.length} media item(s) shown out of ${total}`
   if (items.length === 0) {
     gridRoot.append(
       el('div', { className: 'empty-state' }, [
@@ -217,12 +595,12 @@ function renderGrid(): void {
           className: 'list-row-meta',
           text: `${asset.kind === 'video' ? trAdmin('Vidéo') : 'Image'} · ${dimensions}${duration} · ${formatMediaBytes(asset.byteSize)}`,
         }),
-        el('span', { className: 'list-row-meta', text: `Ajouté le ${formatDate(asset.createdAt)}` }),
+        el('span', { className: 'list-row-meta', text: `Added ${formatDate(asset.createdAt)}` }),
         el('span', { className: 'list-row-meta', text: optimizationLabel(asset) }),
         el('div', { className: 'media-card-badges' }, [
           statusChip(asset.status),
           provenanceBadge(asset),
-          el('span', { className: 'state-chip', text: `${asset.referenceCount} usage(s)` }),
+          el('span', { className: 'state-chip', text: `${asset.referenceCount} use(s)` }),
         ]),
         details,
       ]),
@@ -269,9 +647,9 @@ async function loadLibrary(reset: boolean): Promise<boolean> {
 
 function renderUsage(usage: MediaUsageSummary): void {
   usageRoot.replaceChildren(
-    el('span', { className: 'publication-version', text: `${usage.totalAssets} média(s)` }),
-    el('span', { className: 'publication-detail', text: `${usage.stagingAssets} privé(s) · ${usage.publishedAssets} publié(s) · ${usage.archivedAssets} archivé(s)` }),
-    el('span', { className: 'publication-detail', text: `${formatMediaBytes(usage.trackedBytes)} suivis · ${usage.unusedAssets} sans usage` }),
+    el('span', { className: 'publication-version', text: `${usage.totalAssets} media item(s)` }),
+    el('span', { className: 'publication-detail', text: `${usage.stagingAssets} private · ${usage.publishedAssets} published · ${usage.archivedAssets} archived` }),
+    el('span', { className: 'publication-detail', text: `${formatMediaBytes(usage.trackedBytes)} tracked · ${usage.unusedAssets} unused` }),
   )
 }
 
@@ -335,7 +713,7 @@ function renderDetail(detail: MediaAssetView): void {
 
   const meta = el('div', { className: 'media-detail-meta' }, [
     el('p', { className: 'list-row-meta', text: `${detail.kind === 'video' ? trAdmin('Vidéo') : 'Image'} · ${detail.width ?? '?'} × ${detail.height ?? '?'} · ${formatMediaBytes(detail.byteSize)}` }),
-    el('p', { className: 'list-row-meta', text: `Ajouté le ${formatDate(detail.createdAt)} · version ${detail.version}` }),
+    el('p', { className: 'list-row-meta', text: `Added ${formatDate(detail.createdAt)} · version ${detail.version}` }),
     el('div', { className: 'media-card-badges' }, [statusChip(detail.status), provenanceBadge(detail)]),
   ])
 
@@ -694,6 +1072,9 @@ async function selectSource(file: File, isReplace = false, familyId: string | nu
   resetUploadPanel()
   const request = sourceRequest
   sourceFile = file
+  const suggestedTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim()
+  titleInput.value = suggestedTitle
+  altInput.value = suggestedTitle
   replaceMode = isReplace
   replaceFamilyId = familyId
   if (!uploadsAvailable) {
@@ -736,6 +1117,10 @@ function uploadMetadata(): {
   provenance: MediaProvenance
   ownerConfirmed: boolean
 } | null {
+  if (!replaceMode && !selectedPlacement) {
+    setStatus('Choose a website area before uploading a picture.', 'error')
+    return null
+  }
   const decorative = decorativeInput.checked
   const altText = decorative ? '' : altInput.value.trim()
   const provenance = originInput.value as MediaProvenance
@@ -779,11 +1164,16 @@ async function submitUpload(): Promise<void> {
       signal: controller.signal,
       onProgress: setProgress,
     })
+    if (!replaceMode && selectedPlacement) {
+      await persistPlacement(selectedPlacement, asset.id)
+    }
     setStatus(replaceMode
       ? trAdmin('Nouvelle version de la même famille ajoutée en brouillon. Publiez-la pour le rendre visible sur le site.')
-      : trAdmin('Média ajouté en brouillon. Publiez-le pour le rendre visible sur le site.'), 'success')
+      : 'Picture added to the selected website area.', 'success')
     resetUploadPanel()
     await loadLibrary(true)
+    await loadWebsiteMedia()
+    if (!replaceMode) setUploadTarget(null)
     await openDetail(asset.id)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
@@ -840,7 +1230,8 @@ async function initialize(): Promise<void> {
   renderCapabilities(meResult.status === 'fulfilled' ? meResult.value : null)
   if (usageResult.status === 'fulfilled') renderUsage(usageResult.value)
   if (await loadLibrary(true)) {
-    setStatus(trAdmin('Médiathèque chargée. Les modifications restent privées jusqu’à la publication.'), 'success')
+    await loadWebsiteMedia()
+    setStatus('Media library ready.', 'success')
   }
 
   if ('IntersectionObserver' in window) {
@@ -879,6 +1270,9 @@ sortFilter.addEventListener('change', () => {
 reloadButton.addEventListener('click', () => void loadLibrary(true))
 loadMoreButton.addEventListener('click', () => void loadLibrary(false))
 originInput.addEventListener('change', syncOwnerRequirement)
+titleInput.addEventListener('input', () => {
+  altInput.value = titleInput.value.trim()
+})
 fileInput.addEventListener('change', () => {
   const file = fileInput.files?.[0]
   if (file) void selectSource(file)

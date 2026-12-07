@@ -217,6 +217,12 @@ export const galleryItemUpdateSchema = z
   })
   .strict()
 
+export const galleryItemArchiveSchema = z
+  .object({
+    expectedVersion: z.number().int().positive('Version invalide.'),
+  })
+  .strict()
+
 export const seoPageUpdateSchema = z
   .object({
     pageId: z.enum(['home', 'menu']),
@@ -245,6 +251,7 @@ export const reviewUpdateSchema = z
     authorLabel: shortTextSchema.default(''),
     sourceUrl: httpsUrlSchema.max(2_000),
     rating: z.number().int().min(1).max(5),
+    isVerified: z.boolean().default(false),
   })
   .strict()
 
@@ -259,5 +266,6 @@ export const safeExternalUrlSchema = httpsUrlSchema.max(2_000)
 export type ContentBlockUpdateInput = z.infer<typeof contentBlockUpdateSchema>
 export type FlavorUpdateInput = z.infer<typeof flavorUpdateSchema>
 export type GalleryItemUpdateInput = z.infer<typeof galleryItemUpdateSchema>
+export type GalleryItemArchiveInput = z.infer<typeof galleryItemArchiveSchema>
 export type SeoPageUpdateInput = z.infer<typeof seoPageUpdateSchema>
 export type ReviewUpdateInput = z.infer<typeof reviewUpdateSchema>

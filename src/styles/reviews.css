@@ -40,6 +40,7 @@
 
 .reviews-collection { margin-top: 44px; }
 .reviews-track { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 20px; padding-block: 12px; }
+.reviews-empty { margin: 0; padding: 28px; border: 1px dashed #2417123d; border-radius: 18px; color: #806857; font-size: 14px; }
 .review-ticket {
   --ticket-bg: #fffaf0;
   --ticket-text: #241712;
@@ -83,7 +84,9 @@
 .reviews-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 28px; padding-top: 24px; border-top: 1px solid #24171226; }
 .reviews-invitation { font-family: var(--font-editorial); font-size: 23px; font-style: italic; line-height: 1.3; }
 .reviews-disclosure { margin-top: 8px; max-width: 28rem; font-size: 10px; color: #806857; line-height: 1.7; }
+.reviews-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .reviews-all-link { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; padding: 6px 7px 6px 20px; border: 1px solid #a72c1b; border-radius: 999px; background: #b93422; color: #fff7e9; font-size: 12px; font-weight: 800; transition: background-color 180ms ease; }
+.reviews-write-link { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 7px 6px 18px; border: 1px solid #a72c1b; border-radius: 999px; color: #a72c1b; font-size: 12px; font-weight: 800; transition: background-color 180ms ease, color 180ms ease; }
 .reviews-all-link-arrow { display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 50%; background: #fff1d9; color: #a72c1b; }
 .reviews-section :focus-visible { outline: 3px solid #a72c1b; outline-offset: 5px; }
 .review-ticket-featured :focus-visible { outline-color: #ffc244; }
@@ -93,6 +96,7 @@
   .review-ticket:hover { transform: translateY(-5px); box-shadow: 0 12px 30px #24171212; }
   .review-source:hover { background: var(--ticket-line); }
   .reviews-all-link:hover { background: #942b1a; }
+  .reviews-write-link:hover { background: #f2dfc2; }
 }
 
 @media (max-width: 1023px) {
@@ -133,7 +137,8 @@
   .reviews-pagination button:disabled { opacity: .3; cursor: default; }
   .reviews-bottom { align-items: flex-start; flex-direction: column; gap: 20px; margin-top: 24px; }
   .reviews-invitation { font-size: 22px; }
-  .reviews-all-link { min-height: 50px; }
+  .reviews-actions { width: 100%; justify-content: flex-start; }
+  .reviews-all-link, .reviews-write-link { min-height: 50px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

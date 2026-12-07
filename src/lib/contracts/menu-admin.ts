@@ -5,6 +5,7 @@ import {
   stableIdSchema,
   translationMapSchema,
 } from './schemas'
+import type { LocaleCode } from './locales'
 
 /**
  * Money is entered as a human-readable MAD string and converted immediately to
@@ -26,6 +27,7 @@ export const madInputSchema = z
 
 export const menuListQuerySchema = z
   .object({
+    locale: localeCodeSchema.default('fr'),
     q: z.string().trim().max(120).default(''),
     category: z.union([z.literal('all'), stableIdSchema]).default('all'),
     availability: z.enum(['all', 'available', 'unavailable']).default('all'),
@@ -35,7 +37,7 @@ export const menuListQuerySchema = z
   })
   .strict()
 
-export type MenuListQuery = z.infer<typeof menuListQuerySchema>
+export type MenuListQuery = Omit<z.infer<typeof menuListQuerySchema>, 'locale'> & { locale?: LocaleCode }
 
 const localizedNamesSchema = translationMapSchema.refine((value) => Boolean(value.fr?.trim()), {
   message: 'Le nom français est obligatoire.',

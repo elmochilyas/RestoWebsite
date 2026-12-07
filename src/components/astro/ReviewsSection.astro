@@ -11,16 +11,17 @@ interface Props {
   section: SectionHeading;
   reviews: Review[];
   reviewsUrl: string;
+  googleRating: number | null;
+  googleReviewCount: number | null;
   locale?: LocaleCode;
 }
 
-const { section, reviews, reviewsUrl, locale = DEFAULT_LOCALE } = Astro.props;
+const { section, reviews, reviewsUrl, googleRating, googleReviewCount, locale = DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 
-// Aggregate rating and review count remain unpublished until the owner confirms
-// them against a current, visible source. Individual quoted excerpts are kept
-// as editorial content and still link to their original Google review.
 const googleReviews = reviews.filter((review) => review.source === 'Google');
+const ratingLabel = googleRating === null ? '—' : googleRating.toFixed(1);
+const reviewCountLabel = googleReviewCount === null ? '—' : String(googleReviewCount);
 ---
 
 <section id="reviews" class="reviews-section" aria-labelledby="reviews-title">
@@ -39,14 +40,14 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
       <a class="reviews-score" href={reviewsUrl} target="_blank" rel="noopener noreferrer"
         aria-label={dict.reviews.readOnGoogleAria}>
         <div class="reviews-score-top"><span class="reviews-google-mark"><SiGoogle className="size-4" aria-hidden="true" /></span><span>{dict.reviews.googleReviews}</span><ArrowUpRight className="size-4" aria-hidden="true" /></div>
-        <div class="reviews-score-main"><strong class="font-display">{googleReviews.length}</strong><span>{dict.reviews.excerptsCount}</span><div class="reviews-score-stars"><span>{dict.reviews.readOnGoogle}</span></div></div>
-        <span class="reviews-score-caption">{dict.reviews.unconfirmedNote}</span>
+        <div class="reviews-score-main"><strong class="font-display" aria-label={`${ratingLabel} ${dict.reviews.ratingLabel}`}>{ratingLabel}</strong><span>{dict.reviews.ratingLabel}</span><div class="reviews-score-stars"><span>{reviewCountLabel} {dict.reviews.reviewCountLabel}</span></div></div>
+        <span class="reviews-score-caption">{dict.reviews.verifiedNote}</span>
       </a>
     </header>
 
     <div class="reviews-collection" data-reviews-collection>
       <div class="reviews-track" id="reviews-track" role="region" aria-label={dict.reviews.trackAria} tabindex="0">
-        {googleReviews.map((review, index) => (
+        {googleReviews.length > 0 ? googleReviews.map((review, index) => (
           <article class:list={['review-ticket', { 'review-ticket-featured': index === 0 }]} aria-labelledby={`review-author-${review.id}`}>
             <div class="review-ticket-body">
               <div class="review-ticket-top"><span class="review-topic">{review.topic}</span><SiGoogle className="review-google-icon size-4" aria-label="Google" /></div>
@@ -54,7 +55,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
                 {Array.from({ length: 5 }, (_, star) => <Star className={`size-4 ${star < review.rating ? 'fill-current' : ''}`} aria-hidden="true" />)}
               </div>
               <Quote className="review-quote-mark" aria-hidden="true" />
-              <blockquote><p lang={locale}>« {review.quote} »</p></blockquote>
+              <blockquote><p lang={review.locale ?? locale}>« {review.quote} »</p></blockquote>
               <span class="review-excerpt">{dict.reviews.excerptLabel}{review.translated ? ` · ${dict.reviews.googleTranslation}` : ''}</span>
             </div>
             <footer class="review-ticket-footer">
@@ -65,7 +66,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
               <a class="review-source" href={review.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dict.reviews.readAuthorReviewAria} (${review.reviewer})`}><ArrowUpRight className="size-[18px]" aria-hidden="true" /></a>
             </footer>
           </article>
-        ))}
+        )) : <p class="reviews-empty">{dict.reviews.noExcerpts}</p>}
       </div>
       <div class="reviews-mobile-controls" data-review-controls hidden>
         <span class="reviews-mobile-hint">{dict.reviews.mobileHint}</span>
@@ -75,7 +76,10 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
 
     <div class="reviews-bottom">
       <div><p class="reviews-invitation">{dict.reviews.invitation}</p><p class="reviews-disclosure">{dict.reviews.disclosure}</p></div>
-      <a class="reviews-all-link" href={reviewsUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.reviews.readOnGoogleAria}><span>{dict.reviews.allReviewsLink}</span><span class="reviews-all-link-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span></a>
+      <div class="reviews-actions">
+        <a class="reviews-all-link" href={reviewsUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.reviews.readOnGoogleAria}><span>{dict.reviews.allReviewsLink}</span><span class="reviews-all-link-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span></a>
+        <a class="reviews-write-link" href={reviewsUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.reviews.writeReviewAria}><span>{dict.reviews.writeReview}</span><span class="reviews-all-link-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span></a>
+      </div>
     </div>
   </Container>
 </section>
@@ -85,34 +89,36 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
   if (collection) {
     const track = collection.querySelector<HTMLElement>('.reviews-track')!;
     const cards = Array.from(track.querySelectorAll<HTMLElement>('.review-ticket'));
-    const controls = collection.querySelector<HTMLElement>('[data-review-controls]')!;
-    const previous = collection.querySelector<HTMLButtonElement>('[data-review-prev]')!;
-    const next = collection.querySelector<HTMLButtonElement>('[data-review-next]')!;
-    const position = collection.querySelector<HTMLElement>('[data-review-position]')!;
-    let active = 0;
-    const sync = () => {
-      const trackLeft = track.getBoundingClientRect().left;
-      active = cards.reduce((nearest, card, index) =>
-        Math.abs(card.getBoundingClientRect().left - trackLeft) < Math.abs(cards[nearest].getBoundingClientRect().left - trackLeft) ? index : nearest, 0);
-      position.textContent = `${active + 1} / ${cards.length}`;
-      previous.disabled = active === 0;
-      next.disabled = active === cards.length - 1;
-    };
-    const go = (direction: number) => {
-      const card = cards[Math.max(0, Math.min(cards.length - 1, active + direction))];
-      track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    };
-    controls.hidden = false;
-    previous.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-    track.addEventListener('scroll', sync, { passive: true });
-    track.addEventListener('keydown', (event) => {
-      if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-      event.preventDefault();
-      go(event.key === 'ArrowRight' ? 1 : -1);
-    });
-    new ResizeObserver(sync).observe(track);
-    sync();
+    if (cards.length > 0) {
+      const controls = collection.querySelector<HTMLElement>('[data-review-controls]')!;
+      const previous = collection.querySelector<HTMLButtonElement>('[data-review-prev]')!;
+      const next = collection.querySelector<HTMLButtonElement>('[data-review-next]')!;
+      const position = collection.querySelector<HTMLElement>('[data-review-position]')!;
+      let active = 0;
+      const sync = () => {
+        const trackLeft = track.getBoundingClientRect().left;
+        active = cards.reduce((nearest, card, index) =>
+          Math.abs(card.getBoundingClientRect().left - trackLeft) < Math.abs(cards[nearest].getBoundingClientRect().left - trackLeft) ? index : nearest, 0);
+        position.textContent = `${active + 1} / ${cards.length}`;
+        previous.disabled = active === 0;
+        next.disabled = active === cards.length - 1;
+      };
+      const go = (direction: number) => {
+        const card = cards[Math.max(0, Math.min(cards.length - 1, active + direction))];
+        track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      };
+      controls.hidden = false;
+      previous.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      track.addEventListener('scroll', sync, { passive: true });
+      track.addEventListener('keydown', (event) => {
+        if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        go(event.key === 'ArrowRight' ? 1 : -1);
+      });
+      new ResizeObserver(sync).observe(track);
+      sync();
+    }
   }
 </script>

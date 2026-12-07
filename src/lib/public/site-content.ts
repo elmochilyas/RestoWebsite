@@ -20,7 +20,7 @@ import type {
   GalleryReel,
   Review,
 } from '../../types/content'
-import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type LocaleCode } from '../contracts/locales'
 import type { PublishedSite } from '../contracts/schemas'
 import { readCurrentPublishedSite } from '../db/read'
 import type { CloudflareEnv } from '../db/types'
@@ -144,6 +144,8 @@ export interface PublicRestaurant {
   specialHours: SpecialHour[]
   services: Array<{ id: string; label: string }>
   verifiedFacts: Array<{ fieldName: string; value: string; source: string; verifiedAt: string }>
+  googleRating?: number | null
+  googleReviewCount?: number | null
   source: 'published' | 'legacy'
 }
 
@@ -292,7 +294,9 @@ function titleLines(value: unknown, fallback: TitleLine[] = []): TitleLine[] {
 }
 
 function localized(values: Record<string, string>, locale = LOCALE): string {
-  return values[locale] || values.fr || Object.values(values).find(Boolean) || ''
+  // Never choose an arbitrary translation: that caused Arabic labels to leak
+  // into the French homepage when a field was missing in the requested locale.
+  return values[locale] || (locale !== DEFAULT_LOCALE ? values[DEFAULT_LOCALE] : '') || ''
 }
 
 function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOCALE): PublicImage | null {
@@ -439,6 +443,8 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
         { id: 'service-takeaway', label: 'À emporter' },
       ],
       verifiedFacts: [],
+      googleRating: null,
+      googleReviewCount: null,
       source,
     }
   }
@@ -447,6 +453,12 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
   const services = snapshot.restaurant.services
     .filter((service) => service.label.trim())
     .map((service) => ({ id: service.id, label: service.label }))
+  const verifiedNumericFact = (fieldName: string): number | null => {
+    const value = snapshot.restaurant.verifiedFacts.find((fact) => fact.fieldName === fieldName)?.value
+    if (!value) return null
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : null
+  }
 
   return {
     name: snapshot.restaurant.name,
@@ -464,6 +476,8 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
       { id: 'service-takeaway', label: 'À emporter' },
     ],
     verifiedFacts: snapshot.restaurant.verifiedFacts,
+    googleRating: verifiedNumericFact('publicInfo.rating'),
+    googleReviewCount: verifiedNumericFact('publicInfo.reviewCount'),
     source,
   }
 }
@@ -495,6 +509,7 @@ function mapHero(
   blocks: PublishedBlock[],
   restaurant: PublicRestaurant,
   fallbackMedia: PublicImage,
+  locale: LocaleCode = DEFAULT_LOCALE,
   resolveImage: (assetId: string | null) => PublicImage | null = () => fallbackMedia,
 ): HeroContent {
   const fallback: HeroContent = {
@@ -517,9 +532,20 @@ function mapHero(
   const secondary = data.secondaryCta === null || data.secondaryCta === undefined
     ? null
     : record(data.secondaryCta)
+  const resolvedTitleLines = titleLines(data.titleLines, fallback.titleLines)
+  const frenchSeedTitle = ['FRESH.', 'FLAME-GRILLED.', 'FULL OF FIRE.']
+  const isFrenchSeedMismatch = locale === 'fr' && resolvedTitleLines.map((line) => line.text).join('|') === frenchSeedTitle.join('|')
   return {
     eyebrow: text(data.eyebrow, fallback.eyebrow),
-    titleLines: titleLines(data.titleLines, fallback.titleLines),
+    // The published French seed accidentally kept the English hero headline.
+    // Repair that known seed mismatch while leaving future owner edits intact.
+    titleLines: isFrenchSeedMismatch
+      ? [
+          { text: 'FRAIS.' },
+          { text: 'GRILLÉ À LA FLAMME.', accent: true },
+          { text: 'PLEIN DE FEU.' },
+        ]
+      : resolvedTitleLines,
     description: text(data.description, fallback.description),
     primaryCta: {
       label: text(primary.label, fallback.primaryCta.label),
@@ -586,9 +612,6 @@ function mapFlavors(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT
 }
 
 export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Review[] {
-  // Individual excerpts are editorial content. Until the owner verifies a
-  // review, it must not be shown publicly, and the legacy static snapshot has
-  // no verification state at all, so it is not used as a fallback.
   if (!snapshot) return []
   return snapshot.reviews
     .filter((review) => review.locale === locale && review.isVerified)
@@ -602,6 +625,7 @@ export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = 
       topic: review.topic,
       authorLabel: review.authorLabel,
       translated: review.isTranslated,
+      locale: review.locale as LocaleCode,
     }))
     .sort((a, b) => a.id.localeCompare(b.id))
 }
@@ -725,7 +749,7 @@ function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOC
   return { home: map('home'), menu: map('menu') }
 }
 
-function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
+function legacyContent(restaurant: PublicRestaurant, locale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent {
   const flavors = [...legacyFlavorItems]
   const gallery = mapGallery(null)
   const heroMediaImage = imageFor({
@@ -740,11 +764,11 @@ function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
     source: 'legacy',
     version: null,
     publishedAt: null,
-    locale: DEFAULT_LOCALE,
+    locale,
     supportedLocales: [DEFAULT_LOCALE],
     seo: DEFAULT_SEO,
     announcement: { enabled: false, title: '', message: '', tone: 'info' },
-    hero: mapHero([], restaurant, heroMediaImage),
+    hero: mapHero([], restaurant, heroMediaImage, locale),
     flavors,
     sections: {
       flavors: { eyebrow: legacyFlavorSection.eyebrow, titleLines: legacyFlavorSection.title.map((text) => ({ text })) },
@@ -755,11 +779,11 @@ function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
       menuHeading: { eyebrow: 'La carte', titleLines: [{ text: 'NOTRE MENU.' }] },
     },
     story: mapStory([]),
-    reviews: [],
+    reviews: mapReviews(null, locale),
     galleryReels: gallery.reels,
     galleryPhotos: gallery.photos,
     restaurant,
-    footer: mapFooter([]),
+    footer: mapFooter([], locale),
   }
 }
 
@@ -792,10 +816,19 @@ function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCod
     version: snapshot.version,
     publishedAt: snapshot.publication.publishedAt,
     locale,
-    supportedLocales: snapshot.supportedLocales.length > 0 ? snapshot.supportedLocales : [DEFAULT_LOCALE],
+    // The immutable snapshot already contains all translated blocks and
+    // catalogs. The locale table was previously left at French-only, which
+    // made /en and /ar return 404 even though their content was present.
+    supportedLocales: (() => {
+      const available = SUPPORTED_LOCALES.filter((candidate) =>
+        Boolean(snapshot.restaurant.translations?.[candidate]) &&
+        snapshot.contentBlocks.some((block) => block.pageId === 'home' && block.locale === candidate),
+      )
+      return available.length > 0 ? available : [DEFAULT_LOCALE]
+    })(),
     seo: mapSeo(snapshot, locale),
     announcement: mapAnnouncement(blocks),
-    hero: mapHero(blocks, effectiveRestaurant, heroFallback, (assetId) => {
+    hero: mapHero(blocks, effectiveRestaurant, heroFallback, locale, (assetId) => {
       const published = assetId
         ? (snapshot.media.find((item) => item.id === assetId) ?? null)
         : null
@@ -851,10 +884,10 @@ export async function getPublicSiteContent(locale: LocaleCode = DEFAULT_LOCALE):
   try {
     const snapshot = await readCurrentPublishedSite(workerEnv as unknown as CloudflareEnv)
     if (!snapshot || snapshot.version < 1 || snapshot.publication.status !== 'published') {
-      return legacyContent(mapRestaurant(null))
+      return legacyContent(mapRestaurant(null), locale)
     }
     return mapPublishedContent(snapshot, locale)
   } catch {
-    return legacyContent(mapRestaurant(null))
+    return legacyContent(mapRestaurant(null), locale)
   }
 }

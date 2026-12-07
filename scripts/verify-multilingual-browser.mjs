@@ -240,7 +240,7 @@ async function main() {
       { surface: 'public', page: 'menu', locale: 'ar', path: '/ar/menu', expectedLang: 'ar', expectedDir: 'rtl' },
     ]
 
-    // Admin pages: 11 pages x 3 locales = 33 routes
+    // Admin pages are English-only; public pages remain multilingual.
     const adminPagesList = [
       { page: 'overview', subPath: '' },
       { page: 'menu', subPath: '/menu' },
@@ -257,16 +257,14 @@ async function main() {
 
     const adminRoutes = []
     for (const ap of adminPagesList) {
-      for (const loc of LOCALES) {
-        adminRoutes.push({
-          surface: 'admin',
-          page: ap.page,
-          locale: loc,
-          path: `${ap.subPath || '/'}?ui_locale=${loc}`,
-          expectedLang: loc,
-          expectedDir: loc === 'ar' ? 'rtl' : 'ltr',
-        })
-      }
+      adminRoutes.push({
+        surface: 'admin',
+        page: ap.page,
+        locale: 'en',
+        path: ap.subPath || '/',
+        expectedLang: 'en',
+        expectedDir: 'ltr',
+      })
     }
 
     const allRoutes = [...publicRoutes, ...adminRoutes]

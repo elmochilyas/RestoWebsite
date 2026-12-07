@@ -62,6 +62,8 @@ const dict = getPublicDictionary(locale);
       section={site.sections.reviews}
       reviews={site.reviews}
       reviewsUrl={site.restaurant.links.googleReviews}
+      googleRating={site.restaurant.googleRating ?? null}
+      googleReviewCount={site.restaurant.googleReviewCount ?? null}
       locale={locale}
     />
     <VisitSection section={site.sections.visit} restaurant={site.restaurant} locale={locale} />
