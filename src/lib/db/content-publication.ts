@@ -389,7 +389,9 @@ export async function readContentPublicationReadiness(
     const allowedStatuses =
       draft.entity_type === 'media_asset'
         ? ['staging', 'published', 'archived']
-        : ['draft', 'published', 'archived']
+        : draft.entity_type === 'business_fact'
+          ? ['unverified', 'verified', 'needs_rechecking']
+          : ['draft', 'published', 'archived']
     if (Number(row.version) !== draft.version || !allowedStatuses.includes(row.status)) {
       issues.push(`Version de modification incohérente: ${draft.entity_type}:${draft.entity_id}.`)
       continue

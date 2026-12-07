@@ -29,7 +29,7 @@ describe('public review suppression', () => {
     expect(mapReviews(snapshot([review('fr-unverified', 'fr', false)]), 'fr')).toEqual([])
   })
 
-  it('shows only verified reviews in the requested locale', () => {
+  it('shows verified reviews in the requested locale and falls back to verified originals', () => {
     const shown = mapReviews(snapshot([
       review('en-verified', 'en', true),
       review('fr-verified', 'fr', true),
@@ -38,7 +38,10 @@ describe('public review suppression', () => {
     expect(shown.map((item) => item.id)).toEqual(['fr-verified'])
     expect(shown[0]).toMatchObject({
       id: 'fr-verified',
-      translated: true,
+      translated: false,
     })
+
+    const fallback = mapReviews(snapshot([review('fr-verified', 'fr', true)]), 'en')
+    expect(fallback.map((item) => item.id)).toEqual(['fr-verified'])
   })
 })

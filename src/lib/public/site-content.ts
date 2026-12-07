@@ -423,7 +423,22 @@ function mapOpeningHours(snapshot: PublishedSite | null): Pick<
   return { openingHours, hoursVerified, specialHours }
 }
 
-function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
+const serviceLabels: Record<LocaleCode, Record<string, string>> = {
+  fr: {
+    'service-dine-in': 'Sur place',
+    'service-takeaway': 'À emporter',
+  },
+  en: {
+    'service-dine-in': 'Dine-in',
+    'service-takeaway': 'Takeaway',
+  },
+  ar: {
+    'service-dine-in': 'في المطعم',
+    'service-takeaway': 'للأخذ معك',
+  },
+}
+
+function mapRestaurant(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): PublicRestaurant {
   const hours = mapOpeningHours(snapshot)
   const source = snapshot ? 'published' : 'legacy'
   if (!snapshot) {
@@ -439,8 +454,8 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
       links: linkMap(null),
       ...hours,
       services: [
-        { id: 'service-dine-in', label: 'Sur place' },
-        { id: 'service-takeaway', label: 'À emporter' },
+        { id: 'service-dine-in', label: serviceLabels[locale]['service-dine-in'] },
+        { id: 'service-takeaway', label: serviceLabels[locale]['service-takeaway'] },
       ],
       verifiedFacts: [],
       googleRating: null,
@@ -452,7 +467,10 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
   const phoneNormalized = snapshot.restaurant.phoneNormalized.replace(/[^\d+]/g, '')
   const services = snapshot.restaurant.services
     .filter((service) => service.label.trim())
-    .map((service) => ({ id: service.id, label: service.label }))
+    .map((service) => ({
+      id: service.id,
+      label: serviceLabels[locale][service.id] ?? service.label,
+    }))
   const verifiedNumericFact = (fieldName: string): number | null => {
     const value = snapshot.restaurant.verifiedFacts.find((fact) => fact.fieldName === fieldName)?.value
     if (!value) return null
@@ -472,8 +490,8 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
     links: linkMap(snapshot),
     ...hours,
     services: services.length > 0 ? services : [
-      { id: 'service-dine-in', label: 'Sur place' },
-      { id: 'service-takeaway', label: 'À emporter' },
+      { id: 'service-dine-in', label: serviceLabels[locale]['service-dine-in'] },
+      { id: 'service-takeaway', label: serviceLabels[locale]['service-takeaway'] },
     ],
     verifiedFacts: snapshot.restaurant.verifiedFacts,
     googleRating: verifiedNumericFact('publicInfo.rating'),
@@ -611,22 +629,60 @@ function mapFlavors(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
+const localizedReviewCopy: Partial<Record<LocaleCode, Record<string, { quote: string; topic: string }>>> = {
+  en: {
+    'jamal-jamal': {
+      quote: 'Very good restaurant. Excellent chicken and five sauce levels, from mild to very spicy. Great concept.',
+      topic: 'Choose your heat',
+    },
+    'karima-abouhay': {
+      quote: 'I recommend it for lovers of tender, juicy, well-spiced chicken. Friendly and respectful staff.',
+      topic: 'Taste. Character.',
+    },
+    'mel-dim': {
+      quote: "The chicken is delicious, the kids' meals are great. Generous portions! We ate very well, and we'll come back.",
+      topic: 'Made for sharing',
+    },
+  },
+  ar: {
+    'jamal-jamal': {
+      quote: 'مطعم رائع جداً. الدجاج ممتاز وخمسة مستويات من الصلصة، من الخفيف إلى الحار جداً. فكرة رائعة.',
+      topic: 'لكل شخص ناره',
+    },
+    'karima-abouhay': {
+      quote: 'أنصح به لعشاق الدجاج الطري والعصير والمتبل جيداً. طاقم لطيف ومحترم.',
+      topic: 'نكهة وشخصية',
+    },
+    'mel-dim': {
+      quote: 'الدجاج لذيذ، ووجبات الأطفال رائعة. حصص سخية! أكلنا جيداً جداً وسنعود.',
+      topic: 'للمشاركة مع العائلة',
+    },
+  },
+}
+
 export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Review[] {
   if (!snapshot) return []
-  return snapshot.reviews
-    .filter((review) => review.locale === locale && review.isVerified)
-    .map((review) => ({
-      id: review.id,
-      quote: review.quote,
-      rating: review.rating,
-      reviewer: review.reviewer,
-      source: review.source,
-      sourceUrl: review.sourceUrl,
-      topic: review.topic,
-      authorLabel: review.authorLabel,
-      translated: review.isTranslated,
-      locale: review.locale as LocaleCode,
-    }))
+  const localized = snapshot.reviews.filter((review) => review.locale === locale && review.isVerified)
+  const verifiedReviews = localized.length > 0
+    ? localized
+    : snapshot.reviews.filter((review) => review.locale === DEFAULT_LOCALE && review.isVerified)
+  return verifiedReviews
+    .map((review) => {
+      const copy = localizedReviewCopy[locale]?.[review.id]
+      const isFallback = review.locale !== locale
+      return {
+        id: review.id,
+        quote: copy?.quote ?? review.quote,
+        rating: review.rating,
+        reviewer: review.reviewer,
+        source: review.source,
+        sourceUrl: review.sourceUrl,
+        topic: copy?.topic ?? review.topic,
+        authorLabel: review.authorLabel,
+        translated: isFallback && Boolean(copy),
+        locale: copy ? locale : review.locale as LocaleCode,
+      }
+    })
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
@@ -788,7 +844,7 @@ function legacyContent(restaurant: PublicRestaurant, locale: LocaleCode = DEFAUL
 }
 
 function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent {
-  const restaurant = mapRestaurant(snapshot)
+  const restaurant = mapRestaurant(snapshot, requestedLocale)
   const locale = requestedLocale
   const localizedRestaurant = snapshot.restaurant.translations?.[locale]
   const effectiveRestaurant: PublicRestaurant = localizedRestaurant
@@ -884,10 +940,10 @@ export async function getPublicSiteContent(locale: LocaleCode = DEFAULT_LOCALE):
   try {
     const snapshot = await readCurrentPublishedSite(workerEnv as unknown as CloudflareEnv)
     if (!snapshot || snapshot.version < 1 || snapshot.publication.status !== 'published') {
-      return legacyContent(mapRestaurant(null), locale)
+      return legacyContent(mapRestaurant(null, locale), locale)
     }
     return mapPublishedContent(snapshot, locale)
   } catch {
-    return legacyContent(mapRestaurant(null), locale)
+    return legacyContent(mapRestaurant(null, locale), locale)
   }
 }
