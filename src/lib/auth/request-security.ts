@@ -202,9 +202,20 @@ export function adminSecurityHeaders(
   return headers
 }
 
+function createCspNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
 /**
- * Baseline response hardening for public Worker output. The public site has no
- * inline executable scripts; Astro emits external module scripts and scoped CSS.
+ * Baseline response hardening for public Worker output.
+ *
+ * Astro emits a small inline bootstrap for hydrated islands (React header,
+ * carousels, gallery, and similar controls). Add a per-response nonce to those
+ * trusted build-time scripts so the public CSP stays strict without disabling
+ * hydration.
  */
 export function applyPublicSecurityHeaders(response: Response, environment: string): Response {
   const headers = new Headers(response.headers)
@@ -214,9 +225,13 @@ export function applyPublicSecurityHeaders(response: Response, environment: stri
   headers.set('cross-origin-opener-policy', 'same-origin')
   headers.set('cross-origin-resource-policy', 'same-origin')
   headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+  const isHtml = (response.headers.get('content-type') ?? '').toLowerCase().includes('text/html')
+  const nonce = isHtml ? createCspNonce() : null
   headers.set(
     'content-security-policy',
-    "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; " +
+    "default-src 'self'; script-src 'self' https://www.googletagmanager.com" +
+      (nonce ? ` 'nonce-${nonce}'` : '') +
+      "; style-src 'self' 'unsafe-inline'; " +
       "img-src 'self' data: blob: https://www.google-analytics.com; font-src 'self' data:; " +
       "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com; " +
       "frame-src https://www.google.com; " +
@@ -226,7 +241,58 @@ export function applyPublicSecurityHeaders(response: Response, environment: stri
   if (!isNonProduction(environment)) {
     headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains')
   }
-  return new Response(response.body, {
+  if (!nonce) {
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    })
+  }
+
+  headers.delete('content-length')
+  headers.delete('content-encoding')
+  // The Worker runtime delivers the HTML as a stream. Buffer it inside a
+  // transform so this helper keeps its synchronous response API for callers
+  // that only need headers (and for the existing security tests).
+  const source = response.body
+  if (!source) {
+    return new Response(null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    })
+  }
+  const chunks: Uint8Array[] = []
+  let byteLength = 0
+  const nonceStream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const reader = source.getReader()
+      try {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          if (value) {
+            chunks.push(value)
+            byteLength += value.byteLength
+          }
+        }
+        const bytes = new Uint8Array(byteLength)
+        let offset = 0
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset)
+          offset += chunk.byteLength
+        }
+        const html = new TextDecoder().decode(bytes)
+        controller.enqueue(
+          new TextEncoder().encode(html.replace(/<script(?![^>]*\bnonce=)/gi, `<script nonce="${nonce}"`)),
+        )
+        controller.close()
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+  })
+  return new Response(nonceStream, {
     status: response.status,
     statusText: response.statusText,
     headers,
