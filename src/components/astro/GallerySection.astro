@@ -50,12 +50,12 @@ const dict = getPublicDictionary(locale);
               <source src={reel.videoSrc} type="video/mp4" />
               {reel.captions?.src ? <track kind="captions" src={reel.captions.src} srclang={reel.captions.language ?? 'fr'} label={reel.captions.label ?? dict.gallery.captionLanguageLabel} default /> : null}
             </video>
-            <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Play className="size-3" aria-hidden="true" />{dict.gallery.videoLabel}</span></span>
+            <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span></span>
             <div class="gallery-inline-controls" data-gallery-inline-controls>
               <button type="button" class="gallery-inline-button" data-inline-play aria-label={dict.gallery.pauseVideoAria} title={dict.gallery.pauseVideoAria}><Pause className="size-4" data-inline-pause aria-hidden="true" /><Play className="size-4" data-inline-play-icon style={{ display: 'none' }} aria-hidden="true" /></button>
               <button type="button" class="gallery-inline-button" data-inline-mute aria-label={dict.gallery.muteVideoAria} title={dict.gallery.muteVideoAria}><VolumeX className="size-4" data-inline-muted aria-hidden="true" /><Volume2 className="size-4" data-inline-unmuted style={{ display: 'none' }} aria-hidden="true" /></button>
             </div>
-            <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><Play className="size-5 fill-current" /></span><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
+            <span class="gallery-reel-caption"><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
           </div>
         ) : (
           <a class="gallery-reel" href={reel.poster} target="_blank" rel="noopener"
