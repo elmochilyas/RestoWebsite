@@ -44,15 +44,24 @@ const dict = getPublicDictionary(locale);
         <div class="gallery-reel-navigation"><span class="gallery-reel-position" data-gallery-position aria-live="polite" aria-atomic="true">01 / {String(galleryReels.length).padStart(2, '0')}</span><button type="button" class="gallery-round-button" data-gallery-prev aria-controls="gallery-reel-track" aria-label={dict.gallery.prevMomentAria} disabled><ArrowLeft className="size-[18px] rtl:rotate-180" aria-hidden="true" /></button><button type="button" class="gallery-round-button" data-gallery-next aria-controls="gallery-reel-track" aria-label={dict.gallery.nextMomentAria}><ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden="true" /></button></div>
       </div>
       <div id="gallery-reel-track" class="gallery-reel-track" role="region" aria-label={dict.gallery.trackAria} aria-describedby="gallery-swipe-hint" tabindex="0" data-gallery-track style={`--gallery-reel-width: calc((100% - ${(galleryReels.length - 1) * 18}px) / ${galleryReels.length})`}>
-        {galleryReels.map((reel, index) => (
-          <a class="gallery-reel" href={reel.videoSrc ?? reel.poster} target="_blank" rel="noopener"
+        {galleryReels.map((reel, index) => reel.videoSrc ? (
+          <div class="gallery-reel gallery-reel-video-card" data-gallery-item data-inline-video data-gallery-id={reel.id} data-title={reel.title} data-alt={reel.alt}>
+            <video class="gallery-reel-video" autoplay muted loop playsinline controls preload="metadata" poster={reel.poster} style={`object-position: ${reel.objectPosition ?? 'center'}`} aria-label={`${dict.gallery.readVideoAria} : ${reel.title}`}>
+              <source src={reel.videoSrc} type="video/mp4" />
+              {reel.captions?.src ? <track kind="captions" src={reel.captions.src} srclang={reel.captions.language ?? 'fr'} label={reel.captions.label ?? dict.gallery.captionLanguageLabel} default /> : null}
+            </video>
+            <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Play className="size-3" aria-hidden="true" />{dict.gallery.videoLabel}</span></span>
+            <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><Play className="size-5 fill-current" /></span><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
+          </div>
+        ) : (
+          <a class="gallery-reel" href={reel.poster} target="_blank" rel="noopener"
             data-gallery-item data-gallery-id={reel.id} data-title={reel.title} data-alt={reel.alt}
-            data-image={reel.poster} data-video={reel.videoSrc} data-captions={reel.captions?.src}
+            data-image={reel.poster} data-captions={reel.captions?.src}
             data-captions-lang={reel.captions?.language} data-captions-label={reel.captions?.label}
-            aria-label={reel.videoSrc ? `${dict.gallery.readVideoAria} : ${reel.title}` : `${dict.gallery.enlargePhotoAria} : ${reel.title}`}>
+            aria-label={`${dict.gallery.enlargePhotoAria} : ${reel.title}`}>
             <img src={reel.poster} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
-            <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type">{reel.videoSrc ? <Play className="size-3" aria-hidden="true" /> : <Camera className="size-3" aria-hidden="true" />}{reel.videoSrc ? dict.gallery.videoLabel : dict.gallery.photoLabel}</span></span>
-            <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true">{reel.videoSrc ? <Play className="size-5 fill-current" /> : <ArrowUpRight className="size-5" />}</span><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
+            <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Camera className="size-3" aria-hidden="true" />{dict.gallery.photoLabel}</span></span>
+            <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><ArrowUpRight className="size-5" /></span><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
           </a>
         ))}
       </div>

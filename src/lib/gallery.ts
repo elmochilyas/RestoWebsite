@@ -1,10 +1,29 @@
-/** Native, progressively enhanced gallery: no video requests before opening. */
+/** Native, progressively enhanced gallery with inline autoplay videos. */
 export function setupGallery(section: HTMLElement) {
   if (section.dataset.galleryReady) return;
   section.dataset.galleryReady = 'true';
   const find = <T extends HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
   const track = find<HTMLElement>('[data-gallery-track]');
-  const cards = Array.from(track.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]'));
+  const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-gallery-item]'));
+  const inlineVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('[data-inline-video] video'));
+  const playInlineVideo = (video: HTMLVideoElement) => {
+    // Muted playback is permitted by browser autoplay policies. Calling play()
+    // explicitly also starts cards whose media became ready after first paint.
+    video.muted = true;
+    void video.play().catch(() => {});
+  };
+  if ('IntersectionObserver' in window) {
+    const inlineVideoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) playInlineVideo(video);
+        else video.pause();
+      });
+    }, { root: track, threshold: 0.15 });
+    inlineVideos.forEach((video) => inlineVideoObserver.observe(video));
+  } else {
+    inlineVideos.forEach(playInlineVideo);
+  }
   const controls = find<HTMLElement>('[data-gallery-controls]');
   const previous = find<HTMLButtonElement>('[data-gallery-prev]');
   const next = find<HTMLButtonElement>('[data-gallery-next]');
@@ -39,7 +58,7 @@ export function setupGallery(section: HTMLElement) {
 
   const dialog = find<HTMLDialogElement>('[data-gallery-dialog]');
   if (typeof dialog.showModal !== 'function') return;
-  const items = Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]'));
+  const items = Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]:not([data-inline-video])'));
   const image = find<HTMLImageElement>('[data-gallery-full-image]');
   const video = find<HTMLVideoElement>('[data-gallery-video]');
   const viewerVideoLabel = section.dataset.viewerVideoLabel ?? '';
