@@ -22,7 +22,10 @@ interface Props {
 
 const { locale = DEFAULT_LOCALE, site, catalog } = Astro.props;
 const dict = getPublicDictionary(locale);
-const socialDish = catalog.featuredDishes.find((dish) => dish.image && dish.imageStatus === 'verified');
+const socialDish = catalog.featuredDishes.find((dish) => {
+  const image = dish.image?.trim();
+  return Boolean(image && !image.includes('placeholder') && !image.startsWith('data:'));
+});
 ---
 
 <Layout

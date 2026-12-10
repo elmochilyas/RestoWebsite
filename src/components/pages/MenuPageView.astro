@@ -24,7 +24,10 @@ const { locale = DEFAULT_LOCALE, catalog, site } = Astro.props;
 const dict = getPublicDictionary(locale);
 const menuCategories = catalog.categories;
 const menuItems = catalog.items;
-const socialDish = catalog.featuredDishes.find((dish) => dish.image && dish.imageStatus === 'verified');
+const socialDish = catalog.featuredDishes.find((dish) => {
+  const image = dish.image?.trim();
+  return Boolean(image && !image.includes('placeholder') && !image.startsWith('data:'));
+});
 
 const itemsByCategory = menuCategories.map((cat) => ({
   ...cat,
