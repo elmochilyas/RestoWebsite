@@ -3,7 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, MapPin, Menu, Phone, X } from 'lucide-react'
 import { SiGlovo, SiInstagram } from 'react-icons/si'
 import { defaultLocale, getNavigationItems, navLinks } from '../../content/navigation'
-import { restaurant } from '../../content'
+import type { LocaleCode } from '../../lib/contracts/locales'
+import { getPublicDictionary, localizePath, stripLocalePrefix } from '../../lib/i18n'
+import type { RestaurantLinkMap } from '../../lib/public/site-content'
 import { Container } from '../ui/Container'
 import { DesktopSegmentedLocaleSelector, LocaleSelector } from '../ui/LocaleStatus'
 import PeriPeriLogo from '../ui/PeriPeriLogo'
@@ -20,9 +22,27 @@ function WhatsAppIcon({ className = 'size-4' }: { className?: string }) {
   )
 }
 
-type HeaderProps = { currentPath?: string }
+type HeaderRestaurant = {
+  phoneHref: string
+  links: Pick<RestaurantLinkMap, 'maps' | 'glovo' | 'instagram'> & { whatsapp?: string }
+}
 
-export function Header({ currentPath = '/' }: HeaderProps) {
+type HeaderProps = {
+  currentPath?: string
+  locale?: LocaleCode
+  availableLocales?: readonly LocaleCode[]
+  restaurant: HeaderRestaurant
+}
+
+export function Header({
+  currentPath = '/',
+  locale = defaultLocale,
+  availableLocales,
+  restaurant,
+}: HeaderProps) {
+  const dict = getPublicDictionary(locale)
+  const basePath = stripLocalePrefix(currentPath)
+  const homeHref = localizePath('/', locale)
   const reduceMotion = useReducedMotion()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -35,7 +55,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const mobileDialogRef = useRef<HTMLDivElement>(null)
 
-  const navItems = useMemo(() => getNavigationItems(defaultLocale), [])
+  const navItems = useMemo(() => getNavigationItems(locale), [locale])
 
   // Responsive listener
   useEffect(() => {
@@ -68,7 +88,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
 
   // Active section tracking via IntersectionObserver
   useEffect(() => {
-    if (currentPath !== '/') return
+    if (basePath !== '/') return
     const heroEl = document.getElementById('hero')
     const sectionEls = navLinks
       .filter(
@@ -92,7 +112,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
     )
     targets.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [currentPath])
+  }, [basePath])
 
   // Track Hero visibility to display bottom sticky bar
   useEffect(() => {
@@ -193,18 +213,18 @@ export function Header({ currentPath = '/' }: HeaderProps) {
   const isLinkActive = useCallback(
     (item: (typeof navItems)[number]) => {
       if (item.target.kind === 'page') {
-        return currentPath === item.target.path
+        return basePath === item.target.path
       }
-      if (currentPath !== item.target.path) return false
+      if (basePath !== item.target.path) return false
       // On homepage, in the hero section or top of the page, no section link should be active
       if (isHeroVisible || !activeSection) return false
       return activeSection === item.target.sectionId
     },
-    [activeSection, currentPath, isHeroVisible],
+    [activeSection, basePath, isHeroVisible],
   )
 
   const shouldShowStickyBar = isMobile && !isHeroVisible && !isFooterVisible && !mobileOpen
-  const isMenuPage = currentPath === '/menu'
+  const isMenuPage = basePath === '/menu'
 
   return (
     <>
@@ -223,12 +243,12 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                 : 'border-white/10 bg-coal-950/80 shadow-[0_12px_32px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.03)] backdrop-blur-xl'
             }`}
           >
-            {/* Left: Brand Identity */}
+            {/* Start: Brand Identity */}
             <div className="flex items-center gap-3">
               <a
-                href="/"
+                href={homeHref}
                 className="group relative flex items-center rounded-lg transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-cream"
-                aria-label="Peri Peri Grill — Accueil"
+                aria-label={dict.nav.homeAria}
               >
                 <PeriPeriLogo
                   height={44}
@@ -239,7 +259,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
 
             {/* Center: Desktop Navigation */}
             <nav
-              aria-label="Navigation principale"
+              aria-label={dict.nav.mainNavAria}
               className="hidden items-center gap-4 xl:gap-6 lg:flex"
             >
               {navItems.map((item) => {
@@ -259,7 +279,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                       className={`absolute inset-x-0 -bottom-1 h-[2px] rounded-full bg-gradient-to-r from-peri-red to-ember transition-all duration-200 ${
                         active
                           ? 'scale-x-100 opacity-100'
-                          : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100 origin-left'
+                          : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100 origin-start'
                       }`}
                     />
                   </a>
@@ -267,10 +287,15 @@ export function Header({ currentPath = '/' }: HeaderProps) {
               })}
             </nav>
 
-            {/* Right: Desktop Controls (Language, Location, Glovo) */}
+            {/* End: Desktop Controls (Language, Location, Glovo) */}
             <div className="hidden items-center gap-2 xl:gap-2.5 lg:flex">
               {/* 1. Language Selector — Tertiary / Utility */}
-              <DesktopSegmentedLocaleSelector className="header-locale" />
+              <DesktopSegmentedLocaleSelector
+                locale={locale}
+                currentPath={basePath}
+                availableLocales={availableLocales}
+                className="header-locale"
+              />
 
               {/* 2. Location Button — Secondary CTA */}
               <a
@@ -278,12 +303,12 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav-action nav-action-location"
-                aria-label="Nous trouver à Agadir Bay sur Google Maps (nouvel onglet)"
+                aria-label={dict.nav.findUsAria}
               >
                 <span className="nav-action-icon" aria-hidden="true">
                   <MapPin className="size-3.5" />
                 </span>
-                <span>Nous trouver</span>
+                <span>{dict.nav.findUs}</span>
               </a>
 
               {/* 3. Glovo Button — Primary CTA */}
@@ -292,12 +317,12 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav-action nav-action-order"
-                aria-label="Commander Peri Peri Grill sur Glovo (nouvel onglet)"
+                aria-label={dict.nav.orderGlovoAria}
               >
                 <span className="nav-action-icon" aria-hidden="true">
                   <SiGlovo className="size-3.5" />
                 </span>
-                <span>Commander <strong>Glovo</strong></span>
+                <span>{dict.nav.orderGlovoStrong} <strong>Glovo</strong></span>
                 <span className="nav-action-external" aria-hidden="true">
                   <ArrowUpRight className="size-3.5" />
                 </span>
@@ -310,20 +335,20 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                 href={restaurant.links.glovo}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Commander sur Glovo (nouvel onglet)"
+                aria-label={dict.nav.orderGlovoAria}
                 className="nav-action nav-action-order nav-action-mobile"
               >
                 <span className="nav-action-icon" aria-hidden="true">
                   <SiGlovo className="size-4" />
                 </span>
-                <span>Commander</span>
+                <span>{dict.nav.orderShort}</span>
               </a>
 
               <button
                 ref={menuTriggerRef}
                 type="button"
                 onClick={openMobileMenu}
-                aria-label="Ouvrir le menu de navigation"
+                aria-label={dict.nav.openMenuAria}
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-navigation-dialog"
                 className="nav-icon-button"
@@ -344,7 +369,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-navigation-title"
-            dir="ltr"
+            dir={dict.dir}
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
@@ -354,33 +379,38 @@ export function Header({ currentPath = '/' }: HeaderProps) {
             {/* Atmospheric Flame Ambient Flare */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-peri-red/20 blur-[100px]"
+              className="pointer-events-none absolute -end-20 -top-20 size-80 rounded-full bg-peri-red/20 blur-[100px]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -left-20 size-80 rounded-full bg-ember/15 blur-[100px]"
+              className="pointer-events-none absolute -bottom-20 -start-20 size-80 rounded-full bg-ember/15 blur-[100px]"
             />
 
             {/* Modal Header */}
             <div className="relative z-10 shrink-0 border-b border-white/10 pt-[env(safe-area-inset-top)]">
               <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between px-4 sm:px-6">
                 <a
-                  href="/"
+                  href={homeHref}
                   onClick={() => closeMobileMenu(false)}
                   className="shrink-0 rounded-lg focus-visible:outline-cream"
-                  aria-label="Peri Peri Grill — Retour à l'accueil"
+                  aria-label={dict.nav.homeAria}
                 >
                   <PeriPeriLogo height={42} className="h-9 w-auto" />
                 </a>
 
                 <div className="flex items-center gap-2.5">
-                  <LocaleSelector className="mobile-menu-locale" />
+                  <LocaleSelector
+                    locale={locale}
+                    currentPath={basePath}
+                    availableLocales={availableLocales}
+                    className="mobile-menu-locale"
+                  />
                   <button
                     ref={closeButtonRef}
                     type="button"
                     onClick={() => closeMobileMenu()}
                     className="nav-icon-button"
-                    aria-label="Fermer le menu"
+                    aria-label={dict.nav.closeMenuAria}
                   >
                     <X className="size-5" strokeWidth={2.2} aria-hidden="true" />
                   </button>
@@ -398,12 +428,12 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                       id="mobile-navigation-title"
                       className="text-[0.6875rem] font-extrabold uppercase tracking-[0.2em] text-smoke"
                     >
-                      Explorer le restaurant
+                      {dict.nav.navigationHeading}
                     </h2>
                   </div>
 
-                  {/* Clean Nav Items with Subtitles (No numbers) */}
-                  <nav aria-label="Navigation mobile" className="space-y-1">
+                  {/* Clean Nav Items with Subtitles */}
+                  <nav aria-label={dict.nav.mobileNavAria} className="space-y-1">
                     {navItems.map((item, index) => {
                       const active = isLinkActive(item)
                       return (
@@ -412,7 +442,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                           href={item.href}
                           onClick={() => closeMobileMenu(false)}
                           aria-current={active ? 'location' : undefined}
-                          initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                          initial={reduceMotion ? false : { opacity: 0, x: dict.dir === 'rtl' ? 12 : -12 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{
                             duration: reduceMotion ? 0 : 0.2,
@@ -441,7 +471,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                           </div>
                           <ArrowRight
                             aria-hidden="true"
-                            className={`size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1 ${
+                            className={`size-5 shrink-0 transition-transform duration-200 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
                               active ? 'text-ember' : 'text-white/30 group-hover:text-ember'
                             }`}
                           />
@@ -460,17 +490,17 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                     rel="noopener noreferrer"
                     onClick={() => closeMobileMenu(false)}
                     className="nav-action nav-action-order nav-action-card"
-                    aria-label="Commander en livraison sur Glovo (nouvel onglet)"
+                    aria-label={dict.nav.orderGlovoAria}
                   >
                     <span className="nav-action-icon" aria-hidden="true">
                       <SiGlovo className="size-6" />
                     </span>
                     <span className="nav-action-copy">
                       <span className="nav-action-caption">
-                        Livraison à domicile
+                        {dict.nav.deliveryCaption}
                       </span>
                       <span>
-                        Commander sur <strong>Glovo</strong>
+                        {dict.nav.orderGlovoStrong} <strong>Glovo</strong>
                       </span>
                     </span>
                     <span className="nav-action-external" aria-hidden="true">
@@ -488,17 +518,17 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                     rel="noopener noreferrer"
                     onClick={() => closeMobileMenu(false)}
                     className="nav-action nav-action-location nav-action-card"
-                    aria-label="Itinéraire vers le restaurant sur Google Maps (nouvel onglet)"
+                    aria-label={dict.nav.mapsDirectionsAria}
                   >
                     <span className="nav-action-icon" aria-hidden="true">
                       <MapPin className="size-5" strokeWidth={2.2} />
                     </span>
                     <span className="nav-action-copy">
                       <span className="nav-action-caption">
-                        Office Centre · Agadir Bay
+                        {dict.nav.mapsLocationCaption}
                       </span>
                       <span>
-                        Itinéraire Google Maps
+                        {dict.nav.mapsDirections}
                       </span>
                     </span>
                     <span className="nav-action-external" aria-hidden="true">
@@ -512,12 +542,12 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                   {/* Instant Contact Pill Buttons */}
                   <div className="pt-2">
                     <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.18em] text-smoke mb-2.5">
-                      Contact rapide
+                      {dict.nav.quickContactHeading}
                     </p>
                     <div className="grid grid-cols-3 gap-2">
-                      {/* WhatsApp with pre-filled message */}
+                      {/* WhatsApp */}
                       <a
-                        href="https://wa.me/212609470316?text=Bonjour%20Peri%20Peri%20Grill,%20j'aimerais%20commander"
+                        href={restaurant.links.whatsapp || 'https://wa.me/212609470316'}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 text-xs font-bold text-[#25D366] transition-all hover:bg-[#25D366] hover:text-coal-950 active:scale-95"
@@ -529,10 +559,11 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                       {/* Phone Call */}
                       <a
                         href={restaurant.phoneHref}
+                        aria-label={dict.nav.callAria}
                         className="flex h-12 items-center justify-center gap-2 rounded-xl border border-peri-red/40 bg-peri-red/10 text-xs font-bold text-peri-red transition-all hover:bg-peri-red hover:text-cream active:scale-95"
                       >
                         <Phone className="size-4" aria-hidden="true" />
-                        <span>Appeler</span>
+                        <span>{dict.nav.callUs}</span>
                       </a>
 
                       {/* Instagram */}
@@ -540,6 +571,7 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                         href={restaurant.links.instagram}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={dict.nav.instagramAria}
                         className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-gradient-to-tr from-[#833AB4] via-[#E1306C] to-[#F77737] text-xs font-bold text-white transition-all hover:brightness-110 active:scale-95"
                       >
                         <SiInstagram className="size-4" aria-hidden="true" />
@@ -564,20 +596,20 @@ export function Header({ currentPath = '/' }: HeaderProps) {
             transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE_OUT }}
             className="mobile-action-dock lg:hidden"
           >
-            <nav aria-label="Actions rapides" className="mobile-action-dock-inner">
+            <nav aria-label={dict.nav.quickActionsAria} className="mobile-action-dock-inner">
               <a
                 href={restaurant.links.glovo}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav-action nav-action-order nav-action-dock"
-                aria-label="Commander en livraison sur Glovo (nouvel onglet)"
+                aria-label={dict.nav.orderGlovoAria}
               >
                 <span className="nav-action-icon" aria-hidden="true">
                   <SiGlovo className="size-5" />
                 </span>
                 <span className="nav-action-copy">
-                  <span className="nav-action-caption">Livraison Glovo</span>
-                  <span>Commander</span>
+                  <span className="nav-action-caption">{dict.nav.glovoDeliveryCaption}</span>
+                  <span>{dict.nav.orderShort}</span>
                 </span>
               </a>
               <a
@@ -585,14 +617,14 @@ export function Header({ currentPath = '/' }: HeaderProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav-action nav-action-location nav-action-dock"
-                aria-label="Itinéraire vers le restaurant sur Google Maps (nouvel onglet)"
+                aria-label={dict.nav.mapsDirectionsAria}
               >
                 <span className="nav-action-icon" aria-hidden="true">
                   <MapPin className="size-5" />
                 </span>
                 <span className="nav-action-copy">
-                  <span className="nav-action-caption">Agadir Bay</span>
-                  <span>Itinéraire</span>
+                  <span className="nav-action-caption">{dict.nav.locationCaptionShort}</span>
+                  <span>{dict.nav.directionsShort}</span>
                 </span>
               </a>
             </nav>

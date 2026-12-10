@@ -18,6 +18,15 @@ dist-ssr
 .env.*
 !.env.example
 
+# Generated QA fixtures are never approved restaurant media
+docs/evidence/**/fixtures/
+
+# Local Cloudflare state and deploy configs
+.wrangler/
+.dev.vars
+wrangler.deploy.jsonc
+admin/wrangler.jsonc
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -28,3 +37,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Reproducible verification output (never source or fixtures)
+/.artifacts/
+/coverage/
+/test-results/
+/playwright-report/

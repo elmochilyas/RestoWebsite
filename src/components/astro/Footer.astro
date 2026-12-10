@@ -1,17 +1,32 @@
 ---
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import { SiInstagram, SiGlovo, SiGooglemaps, SiWhatsapp } from 'react-icons/si';
-import { restaurant } from '../../content';
-import { navLinks } from '../../content/navigation';
+import { getNavigationItems } from '../../content/navigation';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath } from '../../lib/i18n';
+import type { FooterContent, PublicRestaurant } from '../../lib/public/site-content';
 import Container from '../ui/Container.astro';
 import PeriPeriLogo from '../ui/PeriPeriLogo.astro';
 import FireLine from '../ui/FireLine.astro';
 
+interface Props {
+  restaurant: PublicRestaurant;
+  content: FooterContent;
+  locale?: LocaleCode;
+}
+
+const { restaurant, content, locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
+const navItems = getNavigationItems(locale);
+const homeHref = localizePath('/', locale);
+const visitHref = localizePath('/#visit', locale);
+const hoursHref = localizePath('/#opening-hours', locale);
+
 const contactActions = [
-  { brand: 'instagram', icon: SiInstagram, label: 'Instagram', action: 'Suivre le grill', href: restaurant.links.instagram },
-  ...(restaurant.links.whatsapp ? [{ brand: 'whatsapp', icon: SiWhatsapp, label: 'WhatsApp', action: 'Nous écrire', href: restaurant.links.whatsapp }] : []),
-  { brand: 'glovo', icon: SiGlovo, label: 'Glovo', action: 'Se faire livrer', href: restaurant.links.glovo },
-  { brand: 'maps', icon: SiGooglemaps, label: 'Google Maps', action: 'Nous retrouver', href: restaurant.links.maps },
+  ...(restaurant.links.instagram ? [{ brand: 'instagram', icon: SiInstagram, label: 'Instagram', action: dict.footer.actions.instagram, href: restaurant.links.instagram }] : []),
+  ...(restaurant.links.whatsapp ? [{ brand: 'whatsapp', icon: SiWhatsapp, label: 'WhatsApp', action: dict.footer.actions.whatsapp, href: restaurant.links.whatsapp }] : []),
+  ...(restaurant.links.glovo ? [{ brand: 'glovo', icon: SiGlovo, label: 'Glovo', action: dict.footer.actions.glovo, href: restaurant.links.glovo }] : []),
+  ...(restaurant.links.maps ? [{ brand: 'maps', icon: SiGooglemaps, label: 'Google Maps', action: dict.footer.actions.maps, href: restaurant.links.maps }] : []),
 ];
 ---
 
@@ -19,42 +34,42 @@ const contactActions = [
   <Container class="relative z-10">
     <div class="grid gap-9 pt-10 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9 sm:pt-14 lg:grid-cols-[1.1fr_0.7fr_1.2fr] lg:gap-12 lg:pt-16">
       <div class="min-w-0 sm:col-span-2 lg:col-span-1">
-        <a href="/" aria-label="Peri Peri Grill — accueil" class="inline-flex rounded-sm">
+        <a href={homeHref} aria-label={dict.footer.homeAria} class="inline-flex rounded-sm">
           <PeriPeriLogo width={150} height={83} class="h-[83px] w-[150px]" />
         </a>
-        <p class="mt-4 max-w-xs font-editorial text-2xl leading-snug text-cream">Du feu. Du goût. Du partage.</p>
-        <p class="mt-2 max-w-xs text-sm leading-relaxed text-smoke">Votre poulet braisé à la flamme, au cœur d’Agadir Bay.</p>
+        <p class="mt-4 max-w-xs font-editorial text-2xl leading-snug text-cream">{content.tagline}</p>
+        <p class="mt-2 max-w-xs text-sm leading-relaxed text-smoke">{content.description}</p>
         <div class="mt-5 flex flex-col items-start gap-1">
-          <a href="/#visit" class="inline-flex min-h-11 items-center gap-2.5 text-sm text-smoke transition-colors hover:text-cream">
+          <a href={visitHref} class="inline-flex min-h-11 items-center gap-2.5 text-sm text-smoke transition-colors hover:text-cream">
             <MapPin className="size-4 shrink-0 text-ember" aria-hidden="true" />
             {restaurant.address.split(',')[0]} · {restaurant.locationName}
           </a>
-          <a href={restaurant.phoneHref} aria-label={`Appeler Peri Peri Grill au ${restaurant.phoneDisplay}`} class="inline-flex min-h-11 items-center gap-2.5 text-base font-bold transition-colors hover:text-ember">
+          <a href={restaurant.phoneHref} aria-label={`${dict.footer.callAria} ${restaurant.phoneDisplay}`} class="inline-flex min-h-11 items-center gap-2.5 text-base font-bold transition-colors hover:text-ember">
             <Phone className="size-4 shrink-0 text-ember" aria-hidden="true" />
-            {restaurant.phoneDisplay}
+            <span dir="ltr">{restaurant.phoneDisplay}</span>
           </a>
         </div>
       </div>
       <nav aria-labelledby="footer-navigation-title" class="min-w-0 border-t border-line-dark pt-6 sm:border-t-0 sm:pt-0 lg:pt-2">
-        <h2 id="footer-navigation-title" class="text-xs font-bold uppercase tracking-[0.16em] text-smoke">À découvrir</h2>
+        <h2 id="footer-navigation-title" class="text-xs font-bold uppercase tracking-[0.16em] text-smoke">{dict.footer.discoverHeading}</h2>
         <ul class="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-1">
-          {navLinks.map((link) => (
+          {navItems.map((link) => (
             <li>
               <a href={link.href} class="inline-flex min-h-11 items-center py-2 text-sm font-semibold transition-colors hover:text-ember">
-                {link.label.charAt(0) + link.label.slice(1).toLocaleLowerCase('fr')}
+                {locale === 'fr' ? link.displayLabel.charAt(0) + link.displayLabel.slice(1).toLocaleLowerCase('fr') : link.displayLabel}
               </a>
             </li>
           ))}
           <li>
-            <a href="/#opening-hours" class="inline-flex min-h-11 items-center py-2 text-sm font-semibold transition-colors hover:text-ember">Nos horaires</a>
+            <a href={hoursHref} class="inline-flex min-h-11 items-center py-2 text-sm font-semibold transition-colors hover:text-ember">{dict.footer.hoursLink}</a>
           </li>
         </ul>
       </nav>
       <div class="min-w-0 border-t border-line-dark pt-6 sm:border-t-0 sm:pt-0 lg:pt-2">
-        <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-smoke">Gardons le contact</h2>
+        <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-smoke">{content.contactDescription}</h2>
         <div class="footer-contact-list">
           {contactActions.map((item) => (
-            <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.action} sur ${item.label} (nouvel onglet)`} data-brand={item.brand} class="footer-contact">
+            <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.action} — ${item.label} ${dict.common.newTabSuffix}`} data-brand={item.brand} class="footer-contact">
               <span class="footer-contact-icon">
                 <item.icon className="size-4" aria-hidden="true" />
               </span>
@@ -74,6 +89,7 @@ const contactActions = [
 
   <!-- Ligne de feu animée d'un bout à l'autre au bas du footer -->
   <FireLine />
+  {content.copyright && <p class="sr-only">{content.copyright}</p>}
 </footer>
 
 <style>

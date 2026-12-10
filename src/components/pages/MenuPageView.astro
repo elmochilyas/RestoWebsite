@@ -1,0 +1,349 @@
+---
+import { ArrowUpRight, Flame, Sparkles } from 'lucide-react';
+import { MdDeliveryDining } from 'react-icons/md';
+import { SiGlovo } from 'react-icons/si';
+import Layout from '../../layouts/Layout.astro';
+import { Header } from '../layout/Header';
+import Footer from '../astro/Footer.astro';
+import CategoryBrowser from '../astro/CategoryBrowser.astro';
+import Container from '../ui/Container.astro';
+import PortionSticker from '../ui/PortionSticker.astro';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath } from '../../lib/i18n';
+import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
+import type { PublicSiteContent } from '../../lib/public/site-content';
+import { imageSrcSet, MENU_IMAGE_SIZES } from '../../lib/public/image-attributes';
+
+interface Props {
+  locale?: LocaleCode;
+  catalog: PublicMenuCatalog;
+  site: PublicSiteContent;
+}
+
+const { locale = DEFAULT_LOCALE, catalog, site } = Astro.props;
+const dict = getPublicDictionary(locale);
+const menuCategories = catalog.categories;
+const menuItems = catalog.items;
+
+const itemsByCategory = menuCategories.map((cat) => ({
+  ...cat,
+  items: menuItems.filter((item) => item.categoryId === cat.id),
+}));
+---
+
+<Layout
+  seo={site.seo.menu}
+  restaurant={site.restaurant}
+  publishedAt={site.publishedAt}
+  locale={locale}
+  availableLocales={site.supportedLocales}
+>
+  <Header
+    client:load
+    currentPath={localizePath('/menu', locale)}
+    locale={locale}
+    availableLocales={site.supportedLocales}
+    restaurant={site.restaurant}
+  />
+
+  <main id="main-content" class="bg-coal-950 text-cream pt-20 sm:pt-24 lg:pt-28 pb-20">
+    {/* ── Category Section Header: Browse By Category ── */}
+    <div class="text-center pt-2 sm:pt-4 pb-3 sm:pb-5">
+      <h1 class="font-editorial text-2xl sm:text-3xl lg:text-4xl text-cream tracking-tight font-medium">
+        {site.sections.menuHeading.titleLines.map((line) => line.text).join(' ')}
+      </h1>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-peri-red/90 mt-1">
+        {site.sections.menuHeading.eyebrow} · {dict.menuPage.eyebrowSuffix}
+      </p>
+    </div>
+
+    {/* Sentinel for sticky category nav shrink detection */}
+    <div id="category-sentinel" class="h-px w-full pointer-events-none"></div>
+
+    {/* ── Visual Circular Category Navigation ── */}
+    <CategoryBrowser categories={menuCategories} locale={locale} />
+
+    {/* ── Menu Category Sections ── */}
+    <div class="space-y-16 sm:space-y-20 lg:space-y-24 mt-12 sm:mt-16">
+      {itemsByCategory.map((category) => (
+        <section
+          id={category.id}
+          aria-labelledby={`heading-${category.id}`}
+          class="scroll-mt-40 sm:scroll-mt-44"
+        >
+          <Container>
+            {/* Category Header */}
+            <div class="border-b border-white/10 pb-4 mb-8">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+                <h2
+                  id={`heading-${category.id}`}
+                  class="font-display text-2xl uppercase tracking-tight text-cream sm:text-3xl lg:text-4xl"
+                >
+                  {category.name}
+                </h2>
+                {category.items.some((i) => i.mealPriceMad) && (
+                  <span class="text-xs font-bold uppercase tracking-wider text-peri-red/90">
+                    {dict.menuPage.mealOptionBadge}
+                  </span>
+                )}
+              </div>
+              {category.description && (
+                <p class="mt-2 text-xs sm:text-sm text-smoke max-w-2xl leading-relaxed">
+                  {category.description}
+                </p>
+              )}
+            </div>
+
+            {/* Category Items Layout */}
+            {category.id === 'plateaux' ? (
+              <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {category.items.map((dish) => (
+                  <article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-coal-900/90 transition-all duration-300 hover:border-peri-red/50 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)]">
+                    {dish.image && (
+                      <div class="relative aspect-[16/10] w-full overflow-hidden bg-coal-950">
+                        <img
+                          src={dish.image}
+                          srcset={imageSrcSet(dish.imageSources)}
+                          sizes={dish.imageSources ? MENU_IMAGE_SIZES : undefined}
+                          width={dish.imageWidth ?? undefined}
+                          height={dish.imageHeight ?? undefined}
+                          alt={dish.imageAlt ?? dish.name}
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div
+                          aria-hidden="true"
+                          class="absolute inset-0 bg-gradient-to-t from-coal-900 via-transparent to-transparent"
+                        />
+                        {dish.badge && (
+                          <span class="absolute top-3 start-3 inline-flex items-center gap-1 rounded-full bg-peri-red px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream shadow-md">
+                            <Sparkles className="size-3 text-cream" aria-hidden="true" />
+                            {dish.badge}
+                          </span>
+                        )}
+                        {dish.portionCount ? (
+                          <div class="absolute top-3 end-3 z-10">
+                            <PortionSticker count={dish.portionCount} size={48} locale={locale} class="hover:scale-110 transition-transform duration-300 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
+                          </div>
+                        ) : dish.serves ? (
+                          <span class="absolute top-3 end-3 rounded-full border border-white/15 bg-coal-950/80 px-2.5 py-0.5 text-xs font-bold text-cream backdrop-blur-md">
+                            {dish.serves}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
+
+                    <div class="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        {!dish.image && (dish.portionCount || dish.serves) && (
+                          <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-peri-red">
+                              {category.name}
+                            </span>
+                            {dish.portionCount ? (
+                              <PortionSticker count={dish.portionCount} size={46} locale={locale} class="hover:scale-110 transition-transform duration-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" />
+                            ) : (
+                              <span class="rounded-full border border-white/15 bg-coal-950/80 px-2.5 py-0.5 text-xs font-bold text-cream">
+                                {dish.serves}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        <h3 class="font-display text-xl uppercase tracking-tight text-cream">
+                          {dish.name}
+                        </h3>
+                        {dish.description && (
+                          <p class="mt-2 text-xs sm:text-sm leading-relaxed text-cream/75">
+                            {dish.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <div class="mt-5 pt-4 border-t border-white/5 flex items-baseline justify-between">
+                        {dish.variants ? (
+                          <div class="flex flex-wrap items-center gap-3">
+                            {dish.variants.map((v) => (
+                              <span class="inline-flex items-center gap-1.5 rounded-lg bg-coal-950 px-2.5 py-1 text-xs font-bold text-cream border border-white/10">
+                                <span>{v.name}:</span>
+                                <span class="text-[#FFC244] font-display font-black" dir="ltr">{v.priceMad} {dict.common.currencyUnit}</span>
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div class="flex items-baseline gap-1.5" dir="ltr">
+                            <span class="font-display text-2xl font-black text-[#FFC244]">
+                              {dish.priceMad}
+                            </span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-cream/70">
+                              {dict.common.currencyUnit}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : category.id === 'poulet-grille' ? (
+              <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {category.items.map((dish) => (
+                  <article class="group relative overflow-hidden rounded-2xl border border-white/10 bg-coal-900/90 p-6 transition-all duration-300 hover:border-peri-red/60 hover:shadow-[0_8px_30px_rgba(231,55,31,0.2)]">
+                    <div class="flex items-center justify-between">
+                      <span class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-peri-red">
+                        <Flame className="size-3.5 text-peri-red" aria-hidden="true" />
+                        {dict.menuPage.flameGrilledBadge}
+                      </span>
+                      {dish.badge && (
+                        <span class="rounded-full bg-peri-red/20 border border-peri-red/40 px-2.5 py-0.5 text-[10px] font-bold text-peri-red">
+                          {dish.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 class="mt-3 font-display text-2xl uppercase tracking-tight text-cream">
+                      {dish.name}
+                    </h3>
+
+                    {dish.description && (
+                      <p class="mt-2 text-xs sm:text-sm leading-relaxed text-cream/75">
+                        {dish.description}
+                      </p>
+                    )}
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-baseline justify-between">
+                      <span class="text-xs font-semibold text-smoke">{dict.menuPage.fullMealLabel}</span>
+                      <div class="flex items-baseline gap-1" dir="ltr">
+                        <span class="font-display text-3xl font-black text-[#FFC244]">
+                          {dish.priceMad}
+                        </span>
+                        <span class="text-xs font-bold text-cream/70">{dict.common.currencyUnit}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : category.id === 'accompagnements-sauces' || category.id === 'boissons-milkshakes' ? (
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {category.items.map((dish) => (
+                  <article class="group relative flex items-center justify-between rounded-xl border border-white/5 bg-coal-900/60 p-4 transition-all duration-200 hover:border-white/15 hover:bg-coal-900">
+                    <div class="pe-3">
+                      <h3 class="text-sm font-bold text-cream transition-colors group-hover:text-peri-red">
+                        {dish.name}
+                      </h3>
+                      {dish.description && (
+                        <p class="text-[11px] text-smoke mt-0.5 line-clamp-1">
+                          {dish.description}
+                        </p>
+                      )}
+                    </div>
+                    <div class="shrink-0 flex items-baseline gap-1 font-display text-base font-black text-[#FFC244]" dir="ltr">
+                      <span>{dish.priceMad}</span>
+                      <span class="text-[10px] font-sans font-bold text-cream/60">{dict.common.currencyUnit}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {category.items.map((dish) => (
+                  <article class="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-coal-900/80 p-5 transition-all duration-300 hover:border-peri-red/50 hover:bg-coal-900">
+                    <div>
+                      {dish.badge && (
+                        <span class="inline-block rounded-md bg-peri-red/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-peri-red border border-peri-red/30 mb-2">
+                          {dish.badge}
+                        </span>
+                      )}
+                      <h3 class="font-display text-lg uppercase tracking-tight text-cream">
+                        {dish.name}
+                      </h3>
+                      {dish.description && (
+                        <p class="mt-2 text-xs leading-relaxed text-cream/70 line-clamp-2">
+                          {dish.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-white/5 flex items-center justify-between">
+                      {dish.mealPriceMad ? (
+                        <div class="flex items-center gap-3">
+                          <div class="flex flex-col">
+                            <span class="text-[10px] uppercase font-bold text-smoke">{dict.menuPage.soloLabel}</span>
+                            <span class="font-display text-base font-bold text-cream" dir="ltr">
+                              {dish.priceMad} <span class="text-[10px] font-sans text-smoke">{dict.common.currencyUnit}</span>
+                            </span>
+                          </div>
+                          <span class="text-white/20">|</span>
+                          <div class="flex flex-col">
+                            <span class="text-[10px] uppercase font-bold text-peri-red">{dict.menuPage.mealLabel}</span>
+                            <span class="font-display text-base font-black text-[#FFC244]" dir="ltr">
+                              {dish.mealPriceMad} <span class="text-[10px] font-sans text-smoke">{dict.common.currencyUnit}</span>
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div class="flex items-baseline gap-1" dir="ltr">
+                          <span class="font-display text-xl font-black text-[#FFC244]">
+                            {dish.priceMad}
+                          </span>
+                          <span class="text-xs font-bold text-cream/70">{dict.common.currencyUnit}</span>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </Container>
+        </section>
+      ))}
+    </div>
+
+    {/* ── Branded Glovo Delivery Banner CTA ── */}
+    <section aria-labelledby="glovo-cta-title" class="mt-20 sm:mt-24 lg:mt-28">
+      <Container>
+        <div class="relative overflow-hidden rounded-3xl border border-[#FFC244]/30 bg-gradient-to-br from-coal-900 via-coal-950 to-coal-900 p-8 sm:p-10 lg:p-14 shadow-2xl">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute end-0 top-0 size-80 rounded-full bg-[#FFC244]/10 blur-3xl"
+          />
+
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-2 rounded-full bg-[#FFC244]/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#FFC244] border border-[#FFC244]/30">
+                <MdDeliveryDining className="size-4" aria-hidden="true" />
+                <span>{dict.menuPage.deliveryBadge}</span>
+              </div>
+
+              <h2 id="glovo-cta-title" class="mt-3 font-display text-3xl uppercase tracking-tight text-cream sm:text-4xl">
+                {dict.menuPage.deliveryTitle}
+              </h2>
+
+              <p class="mt-2 text-sm sm:text-base leading-relaxed text-cream/80">
+                {dict.menuPage.deliveryBody}
+              </p>
+            </div>
+
+            <a
+              href={site.restaurant.links.glovo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={dict.menuPage.orderGlovoAria}
+              class="hero-button hero-button-glovo shrink-0"
+            >
+              <span class="hero-button-icon" aria-hidden="true">
+                <SiGlovo className="size-5" />
+              </span>
+              <span class="hero-button-label">{dict.menuPage.orderGlovoStrong} <strong>Glovo</strong></span>
+              <span class="hero-button-arrow" aria-hidden="true">
+                <ArrowUpRight className="size-4" />
+              </span>
+            </a>
+          </div>
+        </div>
+      </Container>
+    </section>
+  </main>
+
+  <Footer restaurant={site.restaurant} content={site.footer} locale={locale} />
+</Layout>

@@ -1,0 +1,25 @@
+---
+import HomePageView from '../../components/pages/HomePageView.astro';
+import { parseRouteLocaleParam } from '../../lib/i18n';
+import { getPublicSiteContent } from '../../lib/public/site-content';
+
+export const prerender = false;
+
+const locale = parseRouteLocaleParam(Astro.params.locale);
+if (!locale) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'x-robots-tag': 'noindex, nofollow' },
+  });
+}
+
+const site = await getPublicSiteContent(locale);
+if (!site.supportedLocales.includes(locale)) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'x-robots-tag': 'noindex, nofollow' },
+  });
+}
+---
+
+<HomePageView locale={locale} site={site} />

@@ -10,6 +10,7 @@
  *
  * Run with: npm run media:optimize
  */
+import fs from 'node:fs'
 import sharp from 'sharp'
 
 const jobs = [
@@ -94,6 +95,19 @@ const jobs = [
     width: 1050,
   },
 ]
+
+// The menu browser renders these at 88px or smaller and the sticker component
+// at 52px. The source PNGs are multi-megabyte design stand-ins, so keep them
+// for provenance and generate display-sized WebP files for the live site.
+for (const directory of ['public/categories', 'public/portion-stickers']) {
+  for (const file of fs.readdirSync(directory).filter((name) => name.endsWith('.png'))) {
+    jobs.push({
+      input: `${directory}/${file}`,
+      output: `${directory}/${file.replace(/\.png$/, '.webp')}`,
+      width: 256,
+    })
+  }
+}
 
 for (const job of jobs) {
   await sharp(job.input)

@@ -1,0 +1,71 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.preview.label}
+  navKey="preview"
+  description={dict.nav.preview.description}
+>
+  <div class="section-stack">
+    <div class="sr-only" data-preview-status aria-live="polite"></div>
+    <div data-preview-summary>
+      <div class="status-banner" role="status">{dict.common.loading}</div>
+    </div>
+    <div class="action-bar" data-preview-actions>
+      <span class="button secondary preview-placeholder" aria-hidden="true">{dict.common.loading}</span>
+      <span class="button secondary preview-placeholder" aria-hidden="true">{dict.common.loading}</span>
+    </div>
+
+    <section class="card" aria-labelledby="preview-catalog-title">
+      <div class="card-head">
+        <h3 id="preview-catalog-title">{dict.nav.preview.label}</h3>
+        <button class="button secondary small" type="button" data-preview-reload>{dict.common.refresh}</button>
+      </div>
+      <p class="notice">
+        {dict.nav.preview.description}
+      </p>
+      <div class="preview-grid" data-preview-catalog>
+        {Array.from({ length: 8 }, () => (
+          <article class="card nested-card preview-skeleton-card" aria-hidden="true">
+            <div class="card-head">
+              <span class="skeleton-line skeleton-title"></span>
+              <span class="skeleton-line skeleton-meta"></span>
+            </div>
+            <ul class="preview-item-list">
+              {Array.from({ length: 4 }, () => (
+                <li class="preview-skeleton-row">
+                  <span class="skeleton-line"></span>
+                  <span class="skeleton-line skeleton-meta"></span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="preview-issues-title">
+      <div class="card-head">
+        <h3 id="preview-issues-title">{dict.publicationPage.verifySectionTitle}</h3>
+        <a class="inline-link" href="/publication">{dict.layout.managePublication}</a>
+      </div>
+      <div data-preview-issues>
+        <div class="preview-issues-placeholder" aria-hidden="true">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-meta"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import '../scripts/preview'
+</script>

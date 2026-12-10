@@ -1,3 +1,5 @@
+import { localizePath } from '../lib/i18n'
+
 export const siteLocales = [
   { id: 'fr', shortLabel: 'FR', nativeName: 'Français', dir: 'ltr', routePrefix: '/', available: true },
   { id: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr', routePrefix: '/en/', available: false },
@@ -60,9 +62,9 @@ export const navLinks = [
     id: 'reviews', number: '04', label: 'AVIS', href: '/#reviews',
     labels: { fr: 'AVIS', en: 'REVIEWS', ar: 'الآراء' },
     subtitles: {
-      fr: '4,8★ · 178 avis sur Google',
-      en: '4.8★ · 178 reviews on Google',
-      ar: '4.7★ · تقييمات العملاء الموثوقة',
+      fr: 'Extraits d’avis · note à confirmer',
+      en: 'Review excerpts · rating to confirm',
+      ar: 'مقتطفات الآراء · التقييم قيد التأكيد',
     },
     target: { kind: 'section', path: '/', sectionId: 'reviews' },
   },
@@ -70,9 +72,9 @@ export const navLinks = [
     id: 'visit', number: '05', label: 'VISITE', href: '/#visit',
     labels: { fr: 'VISITE', en: 'VISIT', ar: 'زيارتنا' },
     subtitles: {
-      fr: 'Agadir Bay · 12:00 – 02:00',
-      en: 'Agadir Bay · 12:00 – 02:00',
-      ar: 'خليج أكادير · مفتوح حتى 02:00',
+      fr: 'Agadir Bay · horaires à confirmer',
+      en: 'Agadir Bay · hours to confirm',
+      ar: 'خليج أكادير · ساعات العمل قيد التأكيد',
     },
     target: { kind: 'section', path: '/', sectionId: 'visit' },
   },
@@ -81,6 +83,7 @@ export const navLinks = [
 export function getNavigationItems(locale: SiteLocale = defaultLocale) {
   return navLinks.map((link) => ({
     ...link,
+    href: localizePath(link.href, locale),
     displayLabel: link.labels[locale],
     subtitle: link.subtitles?.[locale] ?? '',
   }))

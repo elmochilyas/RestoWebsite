@@ -1,26 +1,11 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { Header } from '../components/layout/Header';
-import { Hero } from '../components/sections/Hero';
-import SignatureDishes from '../components/astro/SignatureDishes.astro';
-import FlavorShowcase from '../components/astro/FlavorShowcase.astro';
-import StorySection from '../components/astro/StorySection.astro';
-import GallerySection from '../components/astro/GallerySection.astro';
-import ReviewsSection from '../components/astro/ReviewsSection.astro';
-import VisitSection from '../components/astro/VisitSection.astro';
-import Footer from '../components/astro/Footer.astro';
+import HomePageView from '../components/pages/HomePageView.astro';
+import { DEFAULT_LOCALE } from '../lib/contracts/locales';
+import { getPublicSiteContent } from '../lib/public/site-content';
+
+export const prerender = false;
+
+const site = await getPublicSiteContent(DEFAULT_LOCALE);
 ---
 
-<Layout>
-  <Header client:load />
-  <main id="main-content">
-    <Hero client:load />
-    <SignatureDishes />
-    <FlavorShowcase />
-    <StorySection />
-    <GallerySection />
-    <ReviewsSection />
-    <VisitSection />
-  </main>
-  <Footer />
-</Layout>
+<HomePageView locale={DEFAULT_LOCALE} site={site} />

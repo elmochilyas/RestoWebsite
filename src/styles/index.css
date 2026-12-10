@@ -66,6 +66,29 @@
     text-rendering: optimizeLegibility;
   }
 
+  html[dir='rtl'] {
+    --font-display: 'IBM Plex Sans Arabic', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-editorial: 'IBM Plex Sans Arabic', 'Newsreader Variable', Georgia, serif;
+  }
+
+  html[dir='rtl'] body {
+    line-height: 1.75;
+  }
+
+  /* Arabic script must never receive Latin uppercase or wide letter-spacing */
+  html[dir='rtl'] .font-display,
+  html[dir='rtl'] .uppercase,
+  html[dir='rtl'] [class*='tracking-'] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  html[dir='rtl'] [dir='ltr'] {
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+
   ::selection {
     background-color: var(--color-peri-red);
     color: var(--color-cream);

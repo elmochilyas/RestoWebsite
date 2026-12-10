@@ -9,7 +9,6 @@ export function setupGallery(section: HTMLElement) {
   const previous = find<HTMLButtonElement>('[data-gallery-prev]');
   const next = find<HTMLButtonElement>('[data-gallery-next]');
   const position = find<HTMLElement>('[data-gallery-position]');
-  const markers = section.querySelectorAll<HTMLElement>('[data-gallery-progress]');
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let active = 0;
 
@@ -21,7 +20,6 @@ export function setupGallery(section: HTMLElement) {
     previous.disabled = track.scrollLeft < 2;
     next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     position.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
-    markers.forEach((marker, index) => marker.classList.toggle('is-current', index === active));
   };
   const step = (direction: number) => {
     const card = cards[Math.max(0, Math.min(cards.length - 1, active + direction))];
@@ -44,6 +42,10 @@ export function setupGallery(section: HTMLElement) {
   const items = Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]'));
   const image = find<HTMLImageElement>('[data-gallery-full-image]');
   const video = find<HTMLVideoElement>('[data-gallery-video]');
+  const viewerVideoLabel = section.dataset.viewerVideoLabel ?? '';
+  const viewerPhotoLabel = section.dataset.viewerPhotoLabel ?? '';
+  const viewerVideoAria = section.dataset.viewerVideoAria ?? video.getAttribute('aria-label') ?? '';
+  const captionLanguageLabel = section.dataset.captionLanguageLabel ?? '';
   const title = find<HTMLElement>('[data-gallery-viewer-title]');
   const count = find<HTMLElement>('[data-gallery-viewer-count]');
   const error = find<HTMLElement>('[data-gallery-error]');
@@ -71,20 +73,20 @@ export function setupGallery(section: HTMLElement) {
     const item = items[current];
     clearMedia();
     title.textContent = item.dataset.title ?? '';
-    count.textContent = `${item.dataset.video ? 'Vidéo' : 'Photo'} · ${current + 1} / ${items.length}`;
+    count.textContent = `${item.dataset.video ? viewerVideoLabel : viewerPhotoLabel} · ${current + 1} / ${items.length}`;
     viewerPrevious.disabled = current === 0;
     viewerNext.disabled = current === items.length - 1;
     original.href = item.href;
     if (item.dataset.video) {
       video.poster = item.dataset.image ?? '';
-      video.setAttribute('aria-label', item.dataset.title ?? 'Vidéo de la galerie');
+      video.setAttribute('aria-label', item.dataset.title ?? viewerVideoAria);
       video.src = item.dataset.video;
       if (item.dataset.captions) {
         const caption = document.createElement('track');
         caption.kind = 'captions';
         caption.src = item.dataset.captions;
         caption.srclang = item.dataset.captionsLang ?? 'fr';
-        caption.label = item.dataset.captionsLabel ?? 'Français';
+        caption.label = item.dataset.captionsLabel ?? captionLanguageLabel;
         caption.default = true;
         video.append(caption);
       }

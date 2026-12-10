@@ -1,0 +1,66 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.seo.label}
+  navKey="seo"
+  description={dict.nav.seo.description}
+>
+  <div class="section-stack">
+    <section class="card" aria-labelledby="seo-overview-title">
+      <div class="card-head">
+        <h3 id="seo-overview-title">{dict.seoPage.overviewTitle}</h3>
+        <button class="button secondary small" type="button" data-seo-reload>{dict.common.refresh}</button>
+      </div>
+
+      <div class="seo-overview" data-seo-overview>
+        {['/', '/menu', '/en', '/en/menu', '/ar', '/ar/menu'].map((routePath) => (
+          <article class="seo-route-card" aria-hidden="true">
+            <div class="seo-route-head">
+              <div>
+                <h3 class="seo-route-name">{routePath}</h3>
+                <span class="seo-route-path" dir="ltr">{routePath}</span>
+              </div>
+              <span class="state-chip">{dict.common.loading}</span>
+            </div>
+            <div class="seo-fields">
+              {[dict.seoPage.titleLabel, dict.seoPage.descriptionLabel, dict.seoPage.socialImageLabel, dict.seoPage.canonicalLabel].map((label) => (
+                <div class="seo-field">
+                  <span class="seo-field-label">{label}</span>
+                  <span class="seo-field-value">{dict.common.loading}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="action-bar" style="margin-top:16px">
+        <a class="button primary" href="/content#content-seo-title">{dict.seoPage.openEditor}</a>
+        <a class="button secondary" href="/publication">{dict.seoPage.publishVersion}</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="seo-safety-title">
+      <div class="card-head">
+        <h3 id="seo-safety-title">{dict.seoPage.safetyTitle}</h3>
+      </div>
+
+      <ul class="issue-list">
+        <li>{dict.seoPage.safetyRule1}</li>
+        <li>{dict.seoPage.safetyRule2}</li>
+        <li>{dict.seoPage.safetyRule3}</li>
+        <li>{dict.seoPage.safetyRule4}</li>
+      </ul>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import '../scripts/seo'
+</script>

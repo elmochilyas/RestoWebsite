@@ -1,0 +1,51 @@
+{
+  // Copy to wrangler.deploy.jsonc and replace every ${PLACEHOLDER} before a
+  // deployment. Never commit the copied file or real resource identifiers.
+  "name": "periperigrill-public",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "${PUBLIC_HOSTNAME}/*",
+      "zone_name": "${CLOUDFLARE_ZONE_NAME}"
+    }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PUBLICATION_STATE",
+      "id": "${PUBLICATION_STATE_KV_ID}"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CONTENT_SNAPSHOTS",
+      "bucket_name": "${CONTENT_SNAPSHOTS_BUCKET}"
+    },
+    {
+      "binding": "MEDIA_PUBLIC",
+      "bucket_name": "${MEDIA_PUBLIC_BUCKET}"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "${ADMIN_DATABASE_NAME}",
+      "database_id": "${ADMIN_DATABASE_ID}"
+    }
+  ],
+  // The public Worker re-reads the authoritative R2/KV pointer on each render.
+  // Optional protected revalidation endpoint: store the matching shared secret
+  // with `wrangler secret put ADMIN_REVALIDATION_TOKEN`; never place it in vars.
+  "vars": {
+    "APP_ENV": "production",
+    "PUBLIC_SITE_URL": "${PUBLIC_SITE_URL}",
+    "DEFAULT_LOCALE": "fr"
+  }
+}

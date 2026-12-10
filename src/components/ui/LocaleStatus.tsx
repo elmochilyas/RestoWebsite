@@ -1,4 +1,5 @@
 import { defaultLocale, siteLocales, type SiteLocale } from '../../content/navigation'
+import { getPublicDictionary, localizePath } from '../../lib/i18n'
 
 type FlagProps = { className?: string }
 
@@ -45,33 +46,72 @@ const flags = {
   ar: MoroccanFlag,
 } satisfies Record<SiteLocale, typeof FrenchFlag>
 
-type LocaleSelectorProps = { locale?: SiteLocale; className?: string }
+type LocaleSelectorProps = {
+  locale?: SiteLocale
+  currentPath?: string
+  availableLocales?: readonly SiteLocale[]
+  className?: string
+}
 
 /**
  * Mobile segmented language selector with visual flag badges and clear indicators.
  */
-export function LocaleSelector({ locale = defaultLocale, className = '' }: LocaleSelectorProps) {
+export function LocaleSelector({
+  locale = defaultLocale,
+  currentPath = '/',
+  availableLocales,
+  className = '',
+}: LocaleSelectorProps) {
+  const dict = getPublicDictionary(locale)
+  const allowed = availableLocales ?? [defaultLocale]
+
   return (
     <div
       role="group"
-      aria-label="Sélection de la langue"
+      aria-label={dict.common.languageSelection}
       className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-coal-900/80 p-1 backdrop-blur-md ${className}`}
     >
       {siteLocales.map((item) => {
         const active = item.id === locale
+        const available = allowed.includes(item.id)
         const Flag = flags[item.id]
+        const targetHref = localizePath(currentPath, item.id)
+
+        if (available && !active) {
+          return (
+            <a
+              key={item.id}
+              href={targetHref}
+              hrefLang={item.id}
+              lang={item.id}
+              dir={item.dir}
+              title={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              aria-label={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-xs font-bold text-cream/85 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-cream active:scale-95"
+            >
+              <Flag className="h-3 w-4 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(246,234,215,0.2)]" />
+              <span className="text-[0.6875rem] font-bold tracking-wider">
+                {item.shortLabel}
+              </span>
+            </a>
+          )
+        }
 
         return (
           <button
             key={item.id}
             type="button"
-            disabled={!item.available}
+            disabled={!available}
             aria-pressed={active}
-            title={active ? `${item.nativeName} (Actif)` : `${item.nativeName} (Bientôt disponible)`}
+            title={
+              active
+                ? `${item.nativeName} (${dict.common.activeLanguage})`
+                : `${item.nativeName} (${dict.common.unavailableLanguage})`
+            }
             aria-label={
               active
-                ? `${item.nativeName} — langue actuelle`
-                : `${item.nativeName} — traduction indisponible`
+                ? `${item.nativeName} — ${dict.common.currentLanguage}`
+                : `${item.nativeName} — ${dict.common.unavailableLanguage}`
             }
             lang={item.id}
             dir={item.dir}
@@ -94,31 +134,62 @@ export function LocaleSelector({ locale = defaultLocale, className = '' }: Local
 
 /**
  * Desktop compact horizontal segmented language selector.
- * Displays 🇫🇷 FR, 🇬🇧 EN, 🇲🇦 AR side-by-side with lightweight flags.
- * Tertiary/utility visual hierarchy with subtle selected state on active language.
+ * Displays FR, EN, AR side-by-side with lightweight flags.
  */
-export function DesktopSegmentedLocaleSelector({ locale = defaultLocale, className = '' }: LocaleSelectorProps) {
+export function DesktopSegmentedLocaleSelector({
+  locale = defaultLocale,
+  currentPath = '/',
+  availableLocales,
+  className = '',
+}: LocaleSelectorProps) {
+  const dict = getPublicDictionary(locale)
+  const allowed = availableLocales ?? [defaultLocale]
+
   return (
     <div
       role="group"
-      aria-label="Sélection de la langue"
+      aria-label={dict.common.languageSelection}
       className={`inline-flex h-10 items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.03] p-1 backdrop-blur-sm ${className}`}
     >
       {siteLocales.map((item) => {
         const active = item.id === locale
+        const available = allowed.includes(item.id)
         const Flag = flags[item.id]
+        const targetHref = localizePath(currentPath, item.id)
+
+        if (available && !active) {
+          return (
+            <a
+              key={item.id}
+              href={targetHref}
+              hrefLang={item.id}
+              lang={item.id}
+              dir={item.dir}
+              title={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              aria-label={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-[0.6875rem] font-bold uppercase tracking-wider text-cream/80 transition-all duration-200 hover:border-white/15 hover:bg-white/10 hover:text-cream focus-visible:outline-cream active:scale-95"
+            >
+              <Flag className="h-2.5 w-3.5 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(255,255,255,0.15)]" />
+              <span>{item.shortLabel}</span>
+            </a>
+          )
+        }
 
         return (
           <button
             key={item.id}
             type="button"
-            disabled={!item.available}
+            disabled={!available}
             aria-pressed={active}
-            title={active ? `${item.nativeName} (Langue active)` : `${item.nativeName} (Traduction bientôt disponible)`}
+            title={
+              active
+                ? `${item.nativeName} (${dict.common.activeLanguage})`
+                : `${item.nativeName} (${dict.common.unavailableLanguage})`
+            }
             aria-label={
               active
-                ? `${item.nativeName} — langue actuelle`
-                : `${item.nativeName} — traduction bientôt disponible`
+                ? `${item.nativeName} — ${dict.common.currentLanguage}`
+                : `${item.nativeName} — ${dict.common.unavailableLanguage}`
             }
             lang={item.id}
             dir={item.dir}

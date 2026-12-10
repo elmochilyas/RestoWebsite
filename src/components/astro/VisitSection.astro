@@ -1,21 +1,29 @@
 ---
 import { ArrowUpRight, Clock3, Flame, MapPin, Moon, Navigation, Phone } from 'lucide-react';
 import { SiWhatsapp } from 'react-icons/si';
-import { restaurant } from '../../content';
-import type { DayName } from '../../types/content';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary } from '../../lib/i18n';
+import type { PublicRestaurant, SectionHeading } from '../../lib/public/site-content';
 import Container from '../ui/Container.astro';
 import '../../styles/visit.css';
 
-const dayLabels: Record<DayName, string> = {
-  monday: 'Lundi', tuesday: 'Mardi', wednesday: 'Mercredi', thursday: 'Jeudi',
-  friday: 'Vendredi', saturday: 'Samedi', sunday: 'Dimanche',
-};
-const hours = restaurant.publicInfo.hours;
+interface Props {
+  section: SectionHeading;
+  restaurant: PublicRestaurant;
+  locale?: LocaleCode;
+}
+
+const { section, restaurant, locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
+
+const dayLabels = dict.days;
+const hoursVerified = restaurant.hoursVerified;
+const hours = restaurant.openingHours;
 const anyClosesNextDay = hours.some((day) => day.closesNextDay);
 const commonLateClose = hours.length > 0 && hours.every(
-  (day) => day.closesNextDay && day.close === hours[0].close,
-) ? hours[0].close : null;
-const earliestOpen = [...hours].map((day) => day.open).sort()[0];
+  (day) => day.closesNextDay && day.close === hours[0]?.close,
+) ? hours[0]?.close : null;
+const earliestOpen = [...hours].map((day) => day.open).sort()[0] ?? '';
 const laterDays = hours.filter((day) => day.open > earliestOpen);
 const mapQuery = `${restaurant.name} - ${restaurant.locationName}, ${restaurant.address}`;
 const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
@@ -25,41 +33,74 @@ const [addressLine, ...addressRest] = restaurant.address.split(',').map((line) =
 <section id="visit" aria-labelledby="visit-title" class="visit-section">
   <Container>
     <header class="visit-heading">
-      <div><p class="visit-eyebrow"><MapPin className="size-4" aria-hidden="true" />On se retrouve ici</p><h2 id="visit-title" class="visit-title font-display">LE GOÛT A<span>SON ADRESSE.</span></h2></div>
-      <p class="visit-intro">Une pause déjeuner, une grande tablée ou une envie de grillades après le coucher du soleil. Rendez-vous à {restaurant.locationName}.</p>
+      <div>
+        <p class="visit-eyebrow"><MapPin className="size-4" aria-hidden="true" />{section.eyebrow}</p>
+        <h2 id="visit-title" class="visit-title font-display">
+          {section.titleLines.map((line, index) => (
+            <span class:list={[{ 'visit-title-accent': line.accent || index > 0 }]}>{line.text}</span>
+          ))}
+        </h2>
+      </div>
+      <p class="visit-intro">{dict.visit.introPrefix} {restaurant.locationName}{dict.visit.introSuffix}</p>
+      {restaurant.services.length > 0 && (
+        <p class="visit-intro">{restaurant.services.map((service) => service.label).join(' · ')}</p>
+      )}
     </header>
 
     <div class="visit-layout">
       <div class="visit-map-card">
-        <div class="visit-map-heading"><div><p class="visit-map-kicker"><MapPin className="size-3" aria-hidden="true" />{restaurant.locationName} · {restaurant.city}</p><h3>{restaurant.name}</h3></div><a class="visit-map-icon" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label="Agrandir la carte dans Google Maps (nouvel onglet)"><ArrowUpRight className="size-5" aria-hidden="true" /></a></div>
-        <div class="visit-map-frame"><iframe src={mapEmbedUrl} title={`Localisation de ${restaurant.name} à ${restaurant.locationName}, ${restaurant.city}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <div class="visit-map-heading"><div><p class="visit-map-kicker"><MapPin className="size-3" aria-hidden="true" />{restaurant.locationName} · {restaurant.city}</p><h3>{restaurant.name}</h3></div><a class="visit-map-icon" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.mapExpandAria}><ArrowUpRight className="size-5" aria-hidden="true" /></a></div>
+        <div class="visit-map-frame"><iframe src={mapEmbedUrl} title={`${dict.visit.mapTitlePrefix} ${restaurant.name} — ${restaurant.locationName}, ${restaurant.city}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
         <div class="visit-map-footer">
           <address class="visit-address"><MapPin className="size-4" aria-hidden="true" /><span><strong>{addressLine}</strong>{addressRest.join(', ')}</span></address>
-          <a class="visit-directions" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label="Obtenir l’itinéraire vers Peri Peri Grill sur Google Maps (nouvel onglet)"><Navigation aria-hidden="true" /><span>Obtenir l’itinéraire</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          <a class="visit-directions" href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.directionsAria}><Navigation aria-hidden="true" /><span>{dict.visit.directions}</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
         </div>
       </div>
 
-      <nav class="visit-contacts" aria-label="Contacter le restaurant">
-        <a class="visit-contact" href={restaurant.phoneHref} aria-label={`Appeler Peri Peri Grill au ${restaurant.phoneDisplay}`}><span class="visit-contact-icon"><Phone className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>Appeler</strong><span>{restaurant.phoneDisplay}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
-        <a class="visit-contact visit-contact-whatsapp" href={restaurant.links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Écrire à Peri Peri Grill sur WhatsApp (nouvel onglet)"><span class="visit-contact-icon"><SiWhatsapp className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>WhatsApp</strong><span>Une question ? Écrivez-nous.</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
+      <nav class="visit-contacts" aria-label={dict.visit.contactsAria}>
+        <a class="visit-contact" href={restaurant.phoneHref} aria-label={`${dict.visit.callAria} ${restaurant.phoneDisplay}`}><span class="visit-contact-icon"><Phone className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.call}</strong><span dir="ltr">{restaurant.phoneDisplay}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
+        <a class="visit-contact visit-contact-whatsapp" href={restaurant.links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.whatsappAria}><span class="visit-contact-icon"><SiWhatsapp className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.whatsapp}</strong><span>{dict.visit.whatsappSubtitle}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
       </nav>
 
       <section id="opening-hours" class="visit-hours-card" aria-labelledby="hours-title">
-        <header class="visit-hours-heading"><div><p class="visit-hours-kicker"><Clock3 className="size-3.5" aria-hidden="true" />Horaires d’ouverture</p><h3 id="hours-title">{hours.length === 7 ? <>Le grill,<br /><span class="visit-hours-days">7 jours / 7.</span></> : 'À chacun son moment.'}</h3></div>{commonLateClose && <div class="visit-night-seal" aria-label={`Jusqu’à ${commonLateClose} du matin`}><Moon className="size-4" aria-hidden="true" /><span>Jusqu’à</span><strong>{commonLateClose}</strong></div>}</header>
-        <table class="visit-hours-table" aria-describedby="hours-note">
-          <caption class="sr-only">Horaires hebdomadaires de Peri Peri Grill à Agadir</caption>
-          <thead><tr><th scope="col">Jour</th><th scope="col">Ouverture</th><th scope="col">Fermeture</th></tr></thead>
-          <tbody>{hours.map((day) => (
-            <tr data-opening-day={day.day} class:list={['visit-hours-row', { 'visit-hours-row-later': day.open > earliestOpen }]}>
-              <th scope="row"><span>{dayLabels[day.day]}<span class="visit-today-label" data-today-label hidden>Aujourd’hui</span></span></th>
-              <td><time>{day.open}</time></td><td><time>{day.close}</time>{day.closesNextDay && <span class="visit-next-day" aria-label="le lendemain">*</span>}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-        <div class="visit-hours-notes">
-          {laterDays.map((day) => <p class="visit-friday-note"><Flame className="size-3.5" aria-hidden="true" /><span>Le {dayLabels[day.day].toLowerCase()}, le grill s’allume à <strong>{day.open}</strong>.</span></p>)}
-          <p id="hours-note" class="visit-hours-note">Heure locale d’Agadir.{anyClosesNextDay && ' * Fermeture le lendemain matin.'}</p>
-        </div>
+        <header class="visit-hours-heading">
+          <div>
+            <p class="visit-hours-kicker"><Clock3 className="size-3.5" aria-hidden="true" />{dict.visit.hoursKicker}</p>
+            <h3 id="hours-title">
+              {hoursVerified
+                ? <>{hours.length === 7 ? <>{dict.visit.hours7DaysBefore}<br /><span class="visit-hours-days">{dict.visit.hours7DaysAccent}</span></> : dict.visit.hoursEachMoment}</>
+                : <>{dict.visit.hoursUnconfirmedBefore}<br /><span class="visit-hours-days">{dict.visit.hoursUnconfirmedAccent}</span></>}
+            </h3>
+          </div>
+          {hoursVerified && commonLateClose && <div class="visit-night-seal" aria-label={`${dict.visit.nightSealAriaPrefix} ${commonLateClose}`}><Moon className="size-4" aria-hidden="true" /><span>{dict.visit.untilLabel}</span><strong dir="ltr">{commonLateClose}</strong></div>}
+        </header>
+
+        {hoursVerified ? (
+          <>
+            <table class="visit-hours-table" aria-describedby="hours-note">
+              <caption class="sr-only">{dict.visit.tableCaption}</caption>
+              <thead><tr><th scope="col">{dict.visit.dayCol}</th><th scope="col">{dict.visit.openCol}</th><th scope="col">{dict.visit.closeCol}</th></tr></thead>
+              <tbody>{hours.map((day) => (
+                <tr data-opening-day={day.day} class:list={['visit-hours-row', { 'visit-hours-row-later': day.open > earliestOpen }]}>
+                  <th scope="row"><span>{dayLabels[day.day]}<span class="visit-today-label" data-today-label hidden>{dict.visit.today}</span></span></th>
+                  <td><time dir="ltr">{day.open}</time></td><td><time dir="ltr">{day.close}</time>{day.closesNextDay && <span class="visit-next-day" aria-label={dict.visit.nextDayAria}>*</span>}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+            <div class="visit-hours-notes">
+              {laterDays.map((day) => <p class="visit-friday-note"><Flame className="size-3.5" aria-hidden="true" /><span>{dict.visit.laterDayPrefix} {locale === 'fr' ? dayLabels[day.day].toLowerCase() : dayLabels[day.day]}, {dict.visit.laterDayMid} <strong dir="ltr">{day.open}</strong>.</span></p>)}
+              {restaurant.specialHours.map((special) => (
+                <p class="visit-friday-note"><Flame className="size-3.5" aria-hidden="true" /><span><span dir="ltr">{special.date}</span> : {special.isClosed ? dict.visit.closed : <><span dir="ltr">{special.opens}–{special.closes}</span>{special.closesNextDay ? ` ${dict.visit.nextDaySuffix}` : ''}</>}{special.reason ? ` — ${special.reason}` : ''}.</span></p>
+              ))}
+              <p id="hours-note" class="visit-hours-note">{dict.visit.hoursNote}{anyClosesNextDay ? dict.visit.hoursNoteNextDay : ''}</p>
+            </div>
+          </>
+        ) : (
+          <div class="visit-hours-notes">
+            <p id="hours-note" class="visit-hours-note">{dict.visit.hoursUnconfirmedNote}</p>
+            <a class="visit-directions" href={restaurant.phoneHref} aria-label={`${dict.visit.callAria} ${restaurant.phoneDisplay}`}><Phone aria-hidden="true" /><span>{dict.visit.callToAsk}</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          </div>
+        )}
       </section>
     </div>
   </Container>

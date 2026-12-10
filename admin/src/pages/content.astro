@@ -1,0 +1,114 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.content.label}
+  navKey="content"
+  description={dict.nav.content.description}
+>
+  <div class="admin-status-slot" data-content-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-workspace-title">
+    <div class="card-head">
+      <h3 id="content-workspace-title">{dict.contentPage.workspaceTitle}</h3>
+      <div class="admin-ui-locale" role="group" aria-label={dict.common.editedContentLanguage}>
+        <button type="button" class="admin-locale-btn is-active" data-content-locale="fr" aria-pressed="true">FR</button>
+        <button type="button" class="admin-locale-btn" data-content-locale="en" aria-pressed="false">EN</button>
+        <button type="button" class="admin-locale-btn" data-content-locale="ar" aria-pressed="false">AR</button>
+      </div>
+    </div>
+    <p class="notice">
+      {dict.contentPage.workspaceBody}
+    </p>
+    <div class="form-actions">
+      <button class="button secondary" type="button" data-content-reload>{dict.common.refresh}</button>
+      <a class="inline-link" href="/preview">{dict.contentPage.openPreview}</a>
+      <a class="inline-link" href="/publication">{dict.contentPage.openPublication}</a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-translations-title">
+    <div class="card-head">
+      <h3 id="content-translations-title">{dict.contentPage.translationManagerTitle}</h3>
+      <div class="action-bar">
+        <button class="button secondary small" type="button" data-translation-select-unreviewed>{dict.contentPage.selectAllUnreviewed}</button>
+        <button class="button primary small" type="button" data-translation-approve-selected disabled>{dict.contentPage.approveSelected}</button>
+      </div>
+    </div>
+    <p class="notice">{dict.contentPage.translationManagerBody}</p>
+    <div class="translation-summary-grid" data-translation-summary></div>
+    <div class="translation-checklist" data-translation-checklist></div>
+  </section>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-facts-title">
+    <div class="card-head">
+      <h3 id="content-facts-title">{dict.contentPage.pendingFactsTitle}</h3>
+      <span data-content-pending-count></span>
+    </div>
+    <div data-content-pending-facts tabindex="0" role="region" aria-label={dict.contentPage.pendingFactsTitle}>
+      <div class="skeleton" data-skeleton style="min-height:120px"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-blocks-title">
+    <div class="card-head">
+      <h3 id="content-blocks-title">{dict.contentPage.blocksTitle}</h3>
+      <span data-content-blocks-count></span>
+    </div>
+    <div class="content-block-list" data-content-blocks>
+      <div class="skeleton" data-skeleton style="min-height:260px"></div>
+    </div>
+  </section>
+
+  <div class="panel-grid" style="margin-top:16px">
+    <section class="card" aria-labelledby="content-flavors-title">
+      <div class="card-head">
+        <h3 id="content-flavors-title">{dict.contentPage.flavorsTitle}</h3>
+        <span data-content-flavors-count></span>
+      </div>
+      <div class="content-editor-list" data-content-flavors>
+        <div class="skeleton" data-skeleton style="min-height:200px"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="content-reviews-title">
+      <div class="card-head">
+        <h3 id="content-reviews-title">{dict.contentPage.reviewsTitle}</h3>
+        <span data-content-reviews-count></span>
+      </div>
+      <div class="content-editor-list" data-content-reviews>
+        <div class="skeleton" data-skeleton style="min-height:200px"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-gallery-title">
+    <div class="card-head">
+      <h3 id="content-gallery-title">{dict.contentPage.galleryTitle}</h3>
+      <span data-content-gallery-count></span>
+    </div>
+    <div class="content-editor-list" data-content-gallery>
+      <div class="skeleton" data-skeleton style="min-height:200px"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="content-seo-title">
+    <div class="card-head">
+      <h3 id="content-seo-title">{dict.contentPage.seoTitle}</h3>
+      <span data-content-seo-count></span>
+    </div>
+    <div class="content-editor-list" data-content-seo>
+      <div class="skeleton" data-skeleton style="min-height:200px"></div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import '../scripts/media-picker'
+  import '../scripts/content'
+</script>

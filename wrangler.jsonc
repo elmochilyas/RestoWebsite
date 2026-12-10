@@ -1,0 +1,46 @@
+{
+  // Safe local/build configuration. Contains no Cloudflare resource IDs.
+  // Deployment-specific bindings are kept in wrangler.deploy.example.jsonc.
+  "name": "periperigrill-public",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // Local-only resource identifiers for SSR reads of the published snapshot.
+  // Do not deploy with this file; use wrangler.deploy.example.jsonc instead.
+  "kv_namespaces": [
+    {
+      "binding": "PUBLICATION_STATE",
+      "id": "local-publication-state"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CONTENT_SNAPSHOTS",
+      "bucket_name": "local-content-snapshots"
+    },
+    {
+      "binding": "MEDIA_PUBLIC",
+      "bucket_name": "local-media-public"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "peri_peri_admin_local",
+      "database_id": "local-phase1-admin",
+      "preview_database_id": "local-phase1-admin",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "local",
+    "PUBLIC_SITE_URL": "http://localhost:4321",
+    "DEFAULT_LOCALE": "fr"
+  }
+}

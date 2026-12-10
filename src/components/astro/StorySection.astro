@@ -1,8 +1,18 @@
 ---
 import { ArrowRight, BookOpen, Flame, Leaf, MapPin, Sparkles } from 'lucide-react';
-import { storyContent } from '../../content';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath } from '../../lib/i18n';
+import type { StoryContent } from '../../lib/public/site-content';
 import { atmosphereFlames, galleryMedia } from '../../content/media';
 import Container from '../ui/Container.astro';
+
+interface Props {
+  content: StoryContent;
+  locale?: LocaleCode;
+}
+
+const { content, locale = DEFAULT_LOCALE } = Astro.props;
+const dict = getPublicDictionary(locale);
 const chapterIcons = [Leaf, Flame, Sparkles];
 ---
 
@@ -10,34 +20,34 @@ const chapterIcons = [Leaf, Flame, Sparkles];
   <Container>
     <header class="story-header">
       <div>
-        <p class="story-eyebrow"><span aria-hidden="true"></span>{storyContent.eyebrow}</p>
+        <p class="story-eyebrow"><span aria-hidden="true"></span>{content.eyebrow}</p>
         <h2 id="story-title" class="story-title font-display">
-          {storyContent.titleLines.map((line) => (
+          {content.titleLines.map((line) => (
             <span class:list={['block', { 'story-title-accent': line.accent }]}>{line.text}</span>
           ))}
         </h2>
       </div>
-      <p class="story-intro">Des racines africaines à votre table, à Agadir Bay. Une histoire de feu, de saveurs et de moments à partager.</p>
+      <p class="story-intro">{content.intro}</p>
     </header>
     <div class="story-layout">
       <div class="story-visual">
         <figure class="story-photo">
-          <img src={atmosphereFlames.src} alt="Flammes vives au-dessus du grill" loading="lazy" decoding="async" width="800" height="960" />
+          <img src={content.image?.src ?? atmosphereFlames.src} srcset={content.image?.sources ? content.image.sources.map((source) => `${source.src} ${source.width}w`).join(', ') : undefined} sizes={content.image?.sources ? '(min-width: 1024px) 40vw, 100vw' : undefined} width={content.image?.width ?? 800} height={content.image?.height ?? 960} alt={content.image?.alt ?? dict.story.imageFallbackAlt} loading="lazy" decoding="async" />
           <div class="story-seal" aria-hidden="true">
-            <span>LA SIGNATURE</span><Flame className="size-7" /><strong>PÉRI-PÉRI</strong>
+            <span>{dict.story.sealTop}</span><Flame className="size-7" /><strong>{dict.story.sealBottom}</strong>
           </div>
-          <figcaption><span class="story-photo-kicker">NOTRE ÉLÉMENT.</span><span class="story-photo-quote">Le goût naît<br />dans le feu.</span></figcaption>
+          <figcaption><span class="story-photo-kicker">{dict.story.photoKicker}</span><span class="story-photo-quote">{dict.story.photoQuoteLine1}<br />{dict.story.photoQuoteLine2}</span></figcaption>
         </figure>
         <figure class="story-detail">
-          <img src={galleryMedia.charredChickenCloseup.src} alt="Poulet grillé aux marques de braise caramélisées" loading="lazy" decoding="async" width="320" height="320" />
-          <figcaption>Du grill à l’assiette.</figcaption>
+          <img src={galleryMedia.charredChickenCloseup.src} alt={dict.story.detailAlt} loading="lazy" decoding="async" width="320" height="320" />
+          <figcaption>{dict.story.detailCaption}</figcaption>
         </figure>
-        <p class="story-location"><MapPin className="size-3.5" aria-hidden="true" /> L’esprit péri-péri. Le cœur d’Agadir Bay.</p>
+        <p class="story-location"><MapPin className="size-3.5" aria-hidden="true" /> {dict.story.locationCaption}</p>
       </div>
       <div class="story-narrative">
         <ol class="story-chapters">
-          {storyContent.beats.map((beat, index) => {
-            const Icon = chapterIcons[index];
+          {content.beats.map((beat, index) => {
+            const Icon = chapterIcons[index] ?? Flame;
             return (
               <li class="story-chapter">
                 <div class="story-chapter-marker" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><Icon className="size-5" /></div>
@@ -47,14 +57,14 @@ const chapterIcons = [Leaf, Flame, Sparkles];
           })}
         </ol>
         <div class="story-invitation">
-          <p>{storyContent.statement}</p>
-          <a href="/menu" class="hero-button hero-button-menu hero-button-sm hero-button-inline">
+          <p>{content.statement}</p>
+          <a href={localizePath('/menu', locale)} class="hero-button hero-button-menu hero-button-sm hero-button-inline">
             <span class="hero-button-icon" aria-hidden="true">
               <BookOpen className="size-3.5" />
             </span>
-            <span class="hero-button-label">À vous de goûter</span>
+            <span class="hero-button-label">{dict.story.ctaLabel}</span>
             <span class="hero-button-arrow" aria-hidden="true">
-              <ArrowRight className="size-3.5" />
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
             </span>
           </a>
         </div>

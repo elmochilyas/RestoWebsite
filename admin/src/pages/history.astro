@@ -1,0 +1,41 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+---
+
+<AdminLayout
+  title={dict.nav.history.label}
+  navKey="history"
+  description={dict.nav.history.description}
+>
+  <div class="admin-status-slot" data-history-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+
+  <div class="form-actions" style="margin-top:14px">
+    <button class="button secondary" type="button" data-history-reload>{dict.historyPage.refreshHistory}</button>
+  </div>
+
+  <div class="grid panel-grid" style="margin-top:16px">
+    <section class="card" aria-labelledby="audit-title">
+      <div class="card-head">
+        <h3 id="audit-title">{dict.historyPage.auditTitle}</h3>
+        <span>{dict.historyPage.auditSubtitle}</span>
+      </div>
+      <div class="history-list-region" data-audit-history tabindex="0" role="region" aria-label={dict.historyPage.auditTitle}><p class="muted">{dict.common.loading}</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="timeline-title">
+      <div class="card-head">
+        <h3 id="timeline-title">{dict.historyPage.timelineTitle}</h3>
+        <span>{dict.historyPage.timelineSubtitle}</span>
+      </div>
+      <div class="history-list-region" data-publication-timeline tabindex="0" role="region" aria-label={dict.historyPage.timelineTitle}><p class="muted">{dict.common.loading}</p></div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import '../scripts/history'
+</script>

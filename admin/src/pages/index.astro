@@ -1,0 +1,110 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { UtensilsCrossed, LayoutGrid, CircleCheck, CirclePause, Star, ClipboardCheck, Flame, ArrowUpRight, Eye, Images, MapPin, Sparkles } from 'lucide-react'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+
+const metrics = [
+  { key: 'dishes', label: dict.overviewPage.metricDishes, icon: UtensilsCrossed },
+  { key: 'categories', label: dict.overviewPage.metricCategories, icon: LayoutGrid },
+  { key: 'published', label: dict.overviewPage.metricPublished, icon: CircleCheck },
+  { key: 'unavailable', label: dict.overviewPage.metricUnavailable, icon: CirclePause },
+  { key: 'featured', label: dict.overviewPage.metricFeatured, icon: Star },
+  { key: 'facts', label: dict.overviewPage.metricFacts, icon: ClipboardCheck },
+]
+---
+
+<AdminLayout
+  title={dict.nav.overview.label}
+  navKey="overview"
+  description={dict.nav.overview.description}
+>
+  <section class="welcome-card" aria-labelledby="welcome-title">
+    <div class="welcome-copy">
+      <p class="welcome-label"><Sparkles size={14} aria-hidden="true" /> {dict.overviewPage.welcomeLabel}</p>
+      <h2 id="welcome-title">{dict.overviewPage.welcomeTitleLine1}<br />{dict.overviewPage.welcomeTitleLine2}</h2>
+      <p>{dict.overviewPage.welcomeDesc}</p>
+      <div class="welcome-actions">
+        <a class="button primary" href="#start-here"><UtensilsCrossed size={15} aria-hidden="true" /> {dict.overviewPage.chooseTask} <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </div>
+    </div>
+    <div class="welcome-art" aria-hidden="true"><Flame /></div>
+  </section>
+  <div class="overview-section-label" id="start-here"><h2>{dict.overviewPage.whatDoYouWantToDo}</h2><span>{dict.overviewPage.chooseActionToStart}</span></div>
+  <section class="task-grid" aria-label={dict.overviewPage.whatDoYouWantToDo}>
+    <a class="task-card" href="/menu"><UtensilsCrossed aria-hidden="true" /><strong>{dict.overviewPage.taskMenuTitle}</strong><span>{dict.overviewPage.taskMenuDesc}</span><span class="task-card-link">{dict.overviewPage.taskMenuCta} <ArrowUpRight size={15} /></span></a>
+    <a class="task-card" href="/restaurant"><MapPin aria-hidden="true" /><strong>{dict.overviewPage.taskInfoTitle}</strong><span>{dict.overviewPage.taskInfoDesc}</span><span class="task-card-link">{dict.overviewPage.taskInfoCta} <ArrowUpRight size={15} /></span></a>
+    <a class="task-card" href="/media"><Images aria-hidden="true" /><strong>{dict.overviewPage.taskPhotosTitle}</strong><span>{dict.overviewPage.taskPhotosDesc}</span><span class="task-card-link">{dict.overviewPage.taskPhotosCta} <ArrowUpRight size={15} /></span></a>
+    <a class="task-card" href="/preview"><Eye aria-hidden="true" /><strong>{dict.overviewPage.taskPreviewTitle}</strong><span>{dict.overviewPage.taskPreviewDesc}</span><span class="task-card-link">{dict.overviewPage.taskPreviewCta} <ArrowUpRight size={15} /></span></a>
+  </section>
+  <details class="dashboard-details"><summary>{dict.overviewPage.detailsSummary}</summary>
+  <div class="overview-section-label"><h2>{dict.overviewPage.glanceTitle}</h2><span>{dict.overviewPage.glanceSubtitle}</span></div>
+  <div data-overview-status aria-live="polite"></div>
+
+  <section class="grid metric-grid" aria-label={dict.overviewPage.glanceTitle}>
+    {metrics.map((metric) => (
+      <article class="card metric-card skeleton" data-metric={metric.key} data-skeleton>
+        <span class="metric-icon" aria-hidden="true"><metric.icon /></span>
+        <p class="metric-label">{metric.label}</p>
+        <strong class="metric-value" data-metric-value>—</strong>
+        <p class="metric-note" data-metric-note>{dict.common.loading}</p>
+      </article>
+    ))}
+  </section>
+
+  <div class="grid panel-grid" style="margin-top:16px">
+    <section class="card" aria-labelledby="publication-title">
+      <div class="card-head">
+        <h3 id="publication-title">{dict.overviewPage.publicationTitle}</h3>
+        <span><a class="inline-link" href="/publication">{dict.layout.managePublication}</a></span>
+      </div>
+      <div data-publication>
+        <div class="skeleton" data-skeleton style="min-height:84px"></div>
+      </div>
+      <p class="notice">
+        {dict.overviewPage.publicationNotice}
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="activity-title">
+      <div class="card-head">
+        <h3 id="activity-title">{dict.overviewPage.activityTitle}</h3>
+        <span>{dict.overviewPage.recentCount}</span>
+      </div>
+      <div data-activity>
+        <div class="skeleton" data-skeleton style="min-height:150px"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid panel-grid" style="margin-top:16px">
+    <section class="card" aria-labelledby="facts-title">
+      <div class="card-head">
+        <h3 id="facts-title">{dict.overviewPage.factsTitle}</h3>
+        <span>{dict.overviewPage.factsSubtitle}</span>
+      </div>
+      <div data-facts>
+        <div class="skeleton" data-skeleton style="min-height:150px"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="next-title">
+      <div class="card-head">
+        <h3 id="next-title">{dict.overviewPage.shortcutsTitle}</h3>
+        <span>{dict.overviewPage.shortcutsTitle}</span>
+      </div>
+      <div class="quick-actions">
+        <a class="quick-action" href="/menu"><UtensilsCrossed aria-hidden="true" /><span><strong>{dict.overviewPage.shortcutMenuTitle}</strong><small>{dict.overviewPage.shortcutMenuDesc}</small></span><ArrowUpRight aria-hidden="true" /></a>
+        <a class="quick-action" href="/media"><Images aria-hidden="true" /><span><strong>{dict.overviewPage.shortcutMediaTitle}</strong><small>{dict.overviewPage.shortcutMediaDesc}</small></span><ArrowUpRight aria-hidden="true" /></a>
+        <a class="quick-action" href="/preview"><Eye aria-hidden="true" /><span><strong>{dict.overviewPage.shortcutPreviewTitle}</strong><small>{dict.overviewPage.shortcutPreviewDesc}</small></span><ArrowUpRight aria-hidden="true" /></a>
+      </div>
+    </section>
+  </div>
+  </details>
+</AdminLayout>
+
+<script>
+  import '../scripts/overview'
+</script>

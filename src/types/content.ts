@@ -25,6 +25,8 @@ export type MenuCategoryId =
   | 'accompagnements-sauces'
   | 'menus-enfants'
   | 'boissons-milkshakes'
+  // New categories created in the admin use stable string IDs.
+  | (string & {})
 
 export type MenuCategory = {
   id: MenuCategoryId
@@ -54,6 +56,9 @@ export type MenuItem = {
   image?: string
   imageAlt?: string
   imageStatus?: 'temporary-generated' | 'placeholder' | 'verified'
+  imageSources?: Array<{ src: string; width: number; height: number | null; mimeType: string }>
+  imageWidth?: number | null
+  imageHeight?: number | null
   homepageFeatured?: boolean
   featuredOrder?: number
   displayOrder?: number

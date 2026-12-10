@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Visuel neutre à vérifier</title>
+  <desc id="desc">Espace réservé à une photo validée par le restaurant.</desc>
+  <rect width="1200" height="900" fill="#1a120e"/>
+  <rect x="60" y="60" width="1080" height="780" rx="28" fill="none" stroke="#f6ead7" stroke-opacity="0.24" stroke-width="4"/>
+  <path d="M180 620l210-210 150 150 120-120 240 240" fill="none" stroke="#f2b536" stroke-opacity="0.55" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="360" cy="300" r="54" fill="#e7371f" fill-opacity="0.7"/>
+  <text x="600" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="5" fill="#f6ead7">PHOTO À VÉRIFIER</text>
+</svg>

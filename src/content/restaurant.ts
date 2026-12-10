@@ -1,15 +1,7 @@
-import type { OpeningDay } from '../types/content'
-
-const hours: OpeningDay[] = [
-  { day: 'monday', open: '12:00', close: '02:00', closesNextDay: true },
-  { day: 'tuesday', open: '12:00', close: '02:00', closesNextDay: true },
-  { day: 'wednesday', open: '12:00', close: '02:00', closesNextDay: true },
-  { day: 'thursday', open: '12:00', close: '02:00', closesNextDay: true },
-  { day: 'friday', open: '14:30', close: '02:00', closesNextDay: true },
-  { day: 'saturday', open: '12:00', close: '02:00', closesNextDay: true },
-  { day: 'sunday', open: '12:00', close: '02:00', closesNextDay: true },
-]
-
+/**
+ * Client-safe restaurant identity. Unverified facts live in draft-facts.ts and
+ * are imported only by build-time or server-only code.
+ */
 export const restaurant = {
   name: 'Peri Peri Grill',
   locationName: 'Agadir Bay',
@@ -26,12 +18,5 @@ export const restaurant = {
     website: 'https://periperigrill.ma/',
     glovo: 'https://glovoapp.com/fr/ma/agadir/stores/peri-peri-grill-agadir-bay-agd',
     whatsapp: 'https://wa.me/212609470316',
-  },
-  publicInfo: {
-    lastChecked: '2026-11-18',
-    rating: 4.8,
-    reviewCount: 178,
-    priceRange: { min: 50, max: 100, currency: 'MAD' },
-    hours,
   },
 } as const

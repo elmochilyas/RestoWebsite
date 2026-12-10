@@ -1,0 +1,54 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro'
+import { getAdminDictionary, resolveAdminUiLocale } from '../lib/i18n'
+
+const uiLocale = resolveAdminUiLocale(Astro.request)
+const dict = getAdminDictionary(uiLocale)
+
+const isAr = dict.locale === 'ar'
+const isEn = dict.locale === 'en'
+---
+
+<AdminLayout title={dict.nav.menu.label} navKey="menu" description={dict.nav.menu.description}>
+  <div class="menu-task-choice" role="navigation" aria-label={isAr ? 'اختر مهمة' : isEn ? 'Choose a task' : 'Choisir une tâche'}>
+    <button class="menu-task is-active" type="button" data-menu-mode="browse"><strong>{isAr ? '١. تعديل طبق' : isEn ? '1. Edit a dish' : '1. Modifier un plat'}</strong><span>{isAr ? 'البحث وتعديل السعر أو الوصف' : isEn ? 'Search, update price or description' : 'Rechercher, changer le prix ou la description'}</span></button>
+    <button class="menu-task" type="button" data-menu-mode="create"><strong>{isAr ? '٢. إضافة طبق' : isEn ? '2. Add a dish' : '2. Ajouter un plat'}</strong><span>{isAr ? 'إنشاء طبق جديد داخل فئة' : isEn ? 'Create a new dish in a category' : 'Créer un nouveau plat dans une catégorie'}</span></button>
+    <button class="menu-task" type="button" data-menu-mode="categories"><strong>{isAr ? '٣. إدارة الفئات' : isEn ? '3. Manage categories' : '3. Gérer les catégories'}</strong><span>{isAr ? 'إنشاء فئة أو إعادة تسميتها أو ترتيبها' : isEn ? 'Create, rename or reorder categories' : 'Créer, renommer ou déplacer une catégorie'}</span></button>
+  </div>
+  <div class="admin-status-slot" data-menu-status aria-live="polite"><div class="status-banner" role="status">{dict.common.loading}</div></div>
+  <div data-menu-publication class="menu-publication-slot"><div class="publication-strip"><span class="publication-detail">{dict.common.loading}</span></div></div>
+
+  <div data-menu-browse>
+    <section class="card menu-find" aria-labelledby="menu-find-title">
+      <div class="card-head"><h3 id="menu-find-title">{isAr ? 'أي طبق تريد تعديله؟' : isEn ? 'Which dish would you like to edit?' : 'Quel plat voulez-vous modifier ?'}</h3><button class="button secondary small" type="button" data-menu-reload>{dict.common.refresh}</button></div>
+      <label class="field"><span class="field-label">{isAr ? 'البحث عن طبق' : isEn ? 'Search for a dish' : 'Rechercher un plat'}</span><input class="input" type="search" data-menu-search placeholder={isAr ? 'اكتب اسم الطبق…' : isEn ? 'Type dish name…' : 'Tapez le nom du plat…'} autocomplete="off" /></label>
+      <details class="menu-more-filters"><summary>{isAr ? 'عرض الفلاتر' : isEn ? 'Show filters' : 'Afficher les filtres'}</summary>
+        <div class="filter-grid">
+          <label class="field"><span class="field-label">{isAr ? 'الفئة' : isEn ? 'Category' : 'Catégorie'}</span><select class="input" data-menu-filter-category><option value="all">{isAr ? 'كافة الفئات' : isEn ? 'All categories' : 'Toutes les catégories'}</option></select></label>
+          <label class="field"><span class="field-label">{isAr ? 'التوفر' : isEn ? 'Availability' : 'Disponibilité'}</span><select class="input" data-menu-filter-availability><option value="all">{isAr ? 'كافة الأطباق' : isEn ? 'All dishes' : 'Tous les plats'}</option><option value="available">{isAr ? 'متوفر' : isEn ? 'Available' : 'Disponibles'}</option><option value="unavailable">{isAr ? 'غير متوفر' : isEn ? 'Unavailable' : 'Indisponibles'}</option></select></label>
+          <label class="field"><span class="field-label">{isAr ? 'الحالة' : isEn ? 'Status' : 'Statut'}</span><select class="input" data-menu-filter-status><option value="all">{isAr ? 'الكل' : isEn ? 'All' : 'Tous'}</option><option value="published">{isAr ? 'منشور' : isEn ? 'Live' : 'En ligne'}</option><option value="draft">{isAr ? 'مسودة' : isEn ? 'Draft' : 'Brouillons'}</option><option value="archived">{isAr ? 'مؤرشف' : isEn ? 'Archived' : 'Archivés'}</option></select></label>
+        </div>
+      </details>
+    </section>
+    <section class="card menu-results" aria-labelledby="dish-list-title">
+      <div class="card-head"><h3 id="dish-list-title">{isAr ? 'اختر طبقاً من القائمة' : isEn ? 'Choose a dish from the list' : 'Choisissez un plat dans la liste'}</h3></div>
+      <div class="list-stack" data-dish-list><div class="skeleton" data-skeleton></div></div>
+      <div class="pagination" data-menu-pagination></div>
+    </section>
+  </div>
+
+  <section class="card editor-card" data-menu-edit-panel hidden aria-labelledby="editor-title">
+    <h2 id="editor-title" class="menu-panel-title">{isAr ? 'تعديل الطبق' : isEn ? 'Edit dish' : 'Modifier le plat'}</h2>
+    <div data-menu-editor><div class="menu-editor-placeholder"><strong>{isAr ? 'اختر طبقاً' : isEn ? 'Choose a dish' : 'Choisissez un plat'}</strong><span>{isAr ? 'ستظهر بياناته هنا للتعديل.' : isEn ? 'Its information will appear here.' : 'Ses informations s’afficheront ici.'}</span></div></div>
+  </section>
+
+  <section class="card menu-categories-panel" data-menu-categories hidden aria-labelledby="category-list-title">
+    <div class="card-head"><h2 id="category-list-title" class="menu-panel-title">{isAr ? 'فئات قائمة الطعام' : isEn ? 'Menu categories' : 'Catégories du menu'}</h2><button class="button primary" type="button" data-category-create>{isAr ? '+ إضافة فئة' : isEn ? '+ Add category' : '+ Ajouter une catégorie'}</button></div>
+    <p class="muted">{isAr ? 'اختر "تعديل" لتغيير اسم الفئة، واستخدم الأسهم لتغيير ترتيبها.' : isEn ? 'Choose "Edit" to rename a category. Use arrows to change its order.' : 'Choisissez « Modifier » pour renommer une catégorie. Utilisez les flèches pour changer son ordre.'}</p>
+    <div class="list-stack" data-category-list tabindex="0" role="region" aria-label={isAr ? 'الفئات' : isEn ? 'Categories' : 'Catégories'}><div class="skeleton" data-skeleton></div></div>
+  </section>
+</AdminLayout>
+<script>
+  import '../scripts/media-picker'
+  import '../scripts/menu'
+</script>

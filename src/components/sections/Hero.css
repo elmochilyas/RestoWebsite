@@ -8,6 +8,24 @@
 
 .hero-photo { object-position: 70% center; }
 
+/* The server-rendered hero stays visible without JavaScript or hydration.
+   Motion is a CSS enhancement, never a prerequisite for showing content. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-background { animation: hero-background-enter 1.2s ease-out; }
+  .hero-title-reveal { animation: hero-content-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hero-description, .hero-actions { animation: hero-content-enter 0.7s ease-out; }
+}
+
+@keyframes hero-background-enter {
+  from { transform: scale(1.05); }
+  to { transform: scale(1); }
+}
+
+@keyframes hero-content-enter {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}
+
 .hero-scrim {
   background: linear-gradient(90deg, #120d0af5 0%, #120d0ad9 35%, #120d0ab3 70%, #120d0a59 100%);
 }

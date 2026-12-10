@@ -1,19 +1,59 @@
 ---
+import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath, stripLocalePrefix } from '../../lib/i18n';
+import { publicUrl, resolvePublicOrigin } from '../../lib/public/site-url';
+
 interface Props {
   title?: string;
   description?: string;
+  socialTitle?: string;
+  socialDescription?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
+  canonicalPath?: string;
+  robots?: string;
+  locale?: LocaleCode;
+  availableLocales?: readonly LocaleCode[];
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://periperigrill.ma');
-
 const {
-  title = 'Peri Peri Grill — Agadir Bay | Flame-Grilled Chicken',
-  description = 'Peri Peri Grill in Agadir Bay — fresh flame-grilled chicken, peri-peri flavour, signature platters, wings, wraps and your choice of heat. Open late until 02:00.',
-  image = '/og-image.jpg',
+  title = 'Peri Peri Grill — Agadir Bay | Poulet grillé à la flamme',
+  description = 'Peri Peri Grill à Agadir Bay : poulet grillé à la flamme, saveurs péri-péri et carte du restaurant.',
+  socialTitle,
+  socialDescription,
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  canonicalPath,
+  robots = 'index, follow',
+  locale = DEFAULT_LOCALE,
+  availableLocales = [DEFAULT_LOCALE],
 } = Astro.props;
 
-const socialImageURL = new URL(image, Astro.site || 'https://periperigrill.ma');
+const dict = getPublicDictionary(locale);
+const configuredOrigin = resolvePublicOrigin(Astro.site);
+const basePath = stripLocalePrefix(canonicalPath ?? Astro.url.pathname) === '/menu' ? '/menu' : '/';
+const safeCanonicalPath = localizePath(basePath, locale);
+const canonicalHref = configuredOrigin
+  ? publicUrl(configuredOrigin.origin, safeCanonicalPath)
+  : undefined;
+const alternateLinks = configuredOrigin
+  ? availableLocales.map((altLocale) => ({
+      hreflang: altLocale,
+      href: publicUrl(configuredOrigin.origin, localizePath(basePath, altLocale)),
+    }))
+  : [];
+const xDefaultHref = configuredOrigin
+  ? publicUrl(configuredOrigin.origin, localizePath(basePath, DEFAULT_LOCALE))
+  : undefined;
+const alternateOgLocales = availableLocales
+  .filter((item) => item !== locale)
+  .map((item) => getPublicDictionary(item).ogLocale);
+const socialImageHref = configuredOrigin && image ? new URL(image, configuredOrigin.origin).toString() : undefined;
+const safeRobots = /^(index|noindex), (follow|nofollow)$/.test(robots) ? robots : 'index, follow';
 ---
 
 <!-- Global Metadata -->
@@ -23,31 +63,40 @@ const socialImageURL = new URL(image, Astro.site || 'https://periperigrill.ma');
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#120d0a" />
 
-<!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+<!-- Canonical & Hreflang: emitted only from verified deployment configuration and published locales. -->
+{canonicalHref && <link rel="canonical" href={canonicalHref} />}
+{alternateLinks.map((alt) => (
+  <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+))}
+{xDefaultHref && alternateLinks.length > 0 && (
+  <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
+)}
+<meta name="robots" content={safeRobots} />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
-<meta
-  name="keywords"
-  content="Peri Peri Grill, Agadir Bay, restaurant Agadir, poulet braisé Agadir, grilled chicken Agadir, Halal food Agadir, Office Centre Agadir, Glovo Peri Peri Agadir"
-/>
 
 <!-- Open Graph / Facebook / WhatsApp -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={socialImageURL} />
+{canonicalHref && <meta property="og:url" content={canonicalHref} />}
+<meta property="og:title" content={socialTitle || title} />
+<meta property="og:description" content={socialDescription || description} />
 <meta property="og:site_name" content="Peri Peri Grill Agadir Bay" />
-<meta property="og:locale" content="fr_FR" />
-<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:locale" content={dict.ogLocale} />
+{alternateOgLocales.map((ogAlt) => (
+  <meta property="og:locale:alternate" content={ogAlt} />
+))}
+{socialImageHref && <meta property="og:image" content={socialImageHref} />}
+{socialImageHref && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+{socialImageHref && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+{socialImageHref && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
 
 <!-- Twitter / X -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={socialImageURL} />
+{canonicalHref && <meta property="twitter:url" content={canonicalHref} />}
+<meta property="twitter:title" content={socialTitle || title} />
+<meta property="twitter:description" content={socialDescription || description} />
+{socialImageHref && <meta property="twitter:image" content={socialImageHref} />}
+{socialImageHref && imageAlt && <meta property="twitter:image:alt" content={imageAlt} />}
