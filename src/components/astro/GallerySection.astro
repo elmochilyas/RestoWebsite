@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Flame, MapPin, Play, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Flame, MapPin, Pause, Play, Plus, Volume2, VolumeX, X } from 'lucide-react';
 import { SiInstagram } from 'react-icons/si';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
@@ -45,12 +45,16 @@ const dict = getPublicDictionary(locale);
       </div>
       <div id="gallery-reel-track" class="gallery-reel-track" role="region" aria-label={dict.gallery.trackAria} aria-describedby="gallery-swipe-hint" tabindex="0" data-gallery-track style={`--gallery-reel-width: calc((100% - ${(galleryReels.length - 1) * 18}px) / ${galleryReels.length})`}>
         {galleryReels.map((reel, index) => reel.videoSrc ? (
-          <div class="gallery-reel gallery-reel-video-card" data-gallery-item data-inline-video data-gallery-id={reel.id} data-title={reel.title} data-alt={reel.alt}>
-            <video class="gallery-reel-video" autoplay muted loop playsinline controls preload="metadata" poster={reel.poster} style={`object-position: ${reel.objectPosition ?? 'center'}`} aria-label={`${dict.gallery.readVideoAria} : ${reel.title}`}>
+          <div class="gallery-reel gallery-reel-video-card" data-gallery-item data-inline-video data-gallery-id={reel.id} data-title={reel.title} data-alt={reel.alt} data-video-play-label={dict.gallery.playVideoAria} data-video-pause-label={dict.gallery.pauseVideoAria} data-video-mute-label={dict.gallery.muteVideoAria} data-video-unmute-label={dict.gallery.unmuteVideoAria}>
+            <video class="gallery-reel-video" autoplay muted loop playsinline preload="metadata" poster={reel.poster} style={`object-position: ${reel.objectPosition ?? 'center'}`} aria-label={`${dict.gallery.readVideoAria} : ${reel.title}`}>
               <source src={reel.videoSrc} type="video/mp4" />
               {reel.captions?.src ? <track kind="captions" src={reel.captions.src} srclang={reel.captions.language ?? 'fr'} label={reel.captions.label ?? dict.gallery.captionLanguageLabel} default /> : null}
             </video>
             <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Play className="size-3" aria-hidden="true" />{dict.gallery.videoLabel}</span></span>
+            <div class="gallery-inline-controls" data-gallery-inline-controls>
+              <button type="button" class="gallery-inline-button" data-inline-play aria-label={dict.gallery.pauseVideoAria} title={dict.gallery.pauseVideoAria}><Pause className="size-4" data-inline-pause aria-hidden="true" /><Play className="size-4" data-inline-play-icon style={{ display: 'none' }} aria-hidden="true" /></button>
+              <button type="button" class="gallery-inline-button" data-inline-mute aria-label={dict.gallery.muteVideoAria} title={dict.gallery.muteVideoAria}><VolumeX className="size-4" data-inline-muted aria-hidden="true" /><Volume2 className="size-4" data-inline-unmuted style={{ display: 'none' }} aria-hidden="true" /></button>
+            </div>
             <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><Play className="size-5 fill-current" /></span><strong>{reel.title}</strong><span>{reel.subtitle}</span></span>
           </div>
         ) : (
@@ -84,7 +88,7 @@ const dict = getPublicDictionary(locale);
 
   <dialog class="gallery-lightbox" aria-labelledby="gallery-viewer-title" data-gallery-dialog>
     <div class="gallery-viewer-top"><span>{dict.gallery.stripsHeading}</span><button type="button" class="gallery-round-button" data-gallery-close aria-label={dict.gallery.closeLightboxAria} autofocus><X className="size-5" aria-hidden="true" /></button></div>
-    <div class="gallery-viewer-media"><img data-gallery-full-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden alt="" /><video data-gallery-video controls playsinline preload="none" hidden aria-label={dict.gallery.videoAria}></video><p class="gallery-viewer-error" data-gallery-error hidden>{dict.gallery.loadError}<a data-gallery-original target="_blank" rel="noopener">{dict.gallery.openOriginal}</a></p></div>
+    <div class="gallery-viewer-media"><img data-gallery-full-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden alt="" /><video data-gallery-video playsinline preload="none" hidden aria-label={dict.gallery.videoAria}></video><p class="gallery-viewer-error" data-gallery-error hidden>{dict.gallery.loadError}<a data-gallery-original target="_blank" rel="noopener">{dict.gallery.openOriginal}</a></p></div>
     <div class="gallery-viewer-bottom"><div><h3 class="gallery-viewer-title" id="gallery-viewer-title" data-gallery-viewer-title></h3><span class="gallery-viewer-count" data-gallery-viewer-count aria-live="polite" aria-atomic="true"></span></div><div class="gallery-viewer-nav"><button type="button" class="gallery-round-button" data-gallery-viewer-prev aria-label={dict.gallery.prevMediaAria}><ArrowLeft className="size-[18px] rtl:rotate-180" aria-hidden="true" /></button><button type="button" class="gallery-round-button" data-gallery-viewer-next aria-label={dict.gallery.nextMediaAria}><ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden="true" /></button></div></div>
   </dialog>
 </section>

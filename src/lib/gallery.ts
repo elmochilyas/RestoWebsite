@@ -9,9 +9,47 @@ export function setupGallery(section: HTMLElement) {
   const playInlineVideo = (video: HTMLVideoElement) => {
     // Muted playback is permitted by browser autoplay policies. Calling play()
     // explicitly also starts cards whose media became ready after first paint.
-    video.muted = true;
     void video.play().catch(() => {});
   };
+  inlineVideos.forEach((video) => {
+    const card = video.closest<HTMLElement>('[data-inline-video]');
+    const playButton = card?.querySelector<HTMLButtonElement>('[data-inline-play]');
+    const muteButton = card?.querySelector<HTMLButtonElement>('[data-inline-mute]');
+    const pauseIcon = playButton?.querySelector<SVGElement>('[data-inline-pause]');
+    const playIcon = playButton?.querySelector<SVGElement>('[data-inline-play-icon]');
+    const mutedIcon = muteButton?.querySelector<SVGElement>('[data-inline-muted]');
+    const unmutedIcon = muteButton?.querySelector<SVGElement>('[data-inline-unmuted]');
+    if (!card || !playButton || !muteButton || !pauseIcon || !playIcon || !mutedIcon || !unmutedIcon) return;
+    video.muted = true;
+    const syncInlineControls = () => {
+      const paused = video.paused;
+      pauseIcon.style.display = paused ? 'none' : '';
+      playIcon.style.display = paused ? '' : 'none';
+      mutedIcon.style.display = video.muted ? '' : 'none';
+      unmutedIcon.style.display = video.muted ? 'none' : '';
+      playButton.setAttribute('aria-label', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
+      playButton.setAttribute('title', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
+      muteButton.setAttribute('aria-label', video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
+      muteButton.setAttribute('title', video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
+    };
+    playButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (video.paused) playInlineVideo(video);
+      else video.pause();
+      syncInlineControls();
+    });
+    muteButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      video.muted = !video.muted;
+      syncInlineControls();
+    });
+    video.addEventListener('play', syncInlineControls);
+    video.addEventListener('pause', syncInlineControls);
+    video.addEventListener('volumechange', syncInlineControls);
+    syncInlineControls();
+  });
   if ('IntersectionObserver' in window) {
     const inlineVideoObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

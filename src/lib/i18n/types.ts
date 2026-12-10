@@ -94,6 +94,10 @@ export interface PublicUiDictionary {
     videoLabel: string
     photoLabel: string
     readVideoAria: string
+    playVideoAria: string
+    pauseVideoAria: string
+    muteVideoAria: string
+    unmuteVideoAria: string
     enlargePhotoAria: string
     placeHeading: string
     placeLocation: string
