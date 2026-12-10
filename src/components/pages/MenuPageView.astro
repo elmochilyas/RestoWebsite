@@ -24,6 +24,7 @@ const { locale = DEFAULT_LOCALE, catalog, site } = Astro.props;
 const dict = getPublicDictionary(locale);
 const menuCategories = catalog.categories;
 const menuItems = catalog.items;
+const socialDish = catalog.featuredDishes.find((dish) => dish.image && dish.imageStatus === 'verified');
 
 const itemsByCategory = menuCategories.map((cat) => ({
   ...cat,
@@ -33,6 +34,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
 
 <Layout
   seo={site.seo.menu}
+  socialImage={socialDish?.image ? { src: socialDish.image, alt: socialDish.imageAlt ?? socialDish.name, status: 'verified', width: socialDish.imageWidth, height: socialDish.imageHeight } : null}
   restaurant={site.restaurant}
   publishedAt={site.publishedAt}
   locale={locale}

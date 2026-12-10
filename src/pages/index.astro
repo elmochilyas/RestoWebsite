@@ -1,11 +1,15 @@
 ---
 import HomePageView from '../components/pages/HomePageView.astro';
 import { DEFAULT_LOCALE } from '../lib/contracts/locales';
+import { getPublicMenuCatalog } from '../lib/public/menu-catalog';
 import { getPublicSiteContent } from '../lib/public/site-content';
 
 export const prerender = false;
 
-const site = await getPublicSiteContent(DEFAULT_LOCALE);
+const [site, catalog] = await Promise.all([
+  getPublicSiteContent(DEFAULT_LOCALE),
+  getPublicMenuCatalog(DEFAULT_LOCALE),
+]);
 ---
 
-<HomePageView locale={DEFAULT_LOCALE} site={site} />
+<HomePageView locale={DEFAULT_LOCALE} site={site} catalog={catalog} />

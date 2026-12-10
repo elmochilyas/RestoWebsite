@@ -3,17 +3,19 @@ import { Flame } from 'lucide-react';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
+import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
 import Container from '../ui/Container.astro';
 import Button from '../ui/Button.astro';
 import PortionSticker from '../ui/PortionSticker.astro';
 
 interface Props {
   locale?: LocaleCode;
+  catalog?: PublicMenuCatalog;
 }
 
-const { locale = DEFAULT_LOCALE } = Astro.props;
+const { locale = DEFAULT_LOCALE, catalog: providedCatalog } = Astro.props;
 const dict = getPublicDictionary(locale);
-const { featuredDishes } = await getPublicMenuCatalog(locale);
+const { featuredDishes } = providedCatalog ?? await getPublicMenuCatalog(locale);
 const [platter, ...dishes] = featuredDishes;
 ---
 

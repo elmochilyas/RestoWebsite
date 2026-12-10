@@ -12,18 +12,22 @@ import Footer from '../astro/Footer.astro';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import type { PublicSiteContent } from '../../lib/public/site-content';
+import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
 
 interface Props {
   locale?: LocaleCode;
   site: PublicSiteContent;
+  catalog: PublicMenuCatalog;
 }
 
-const { locale = DEFAULT_LOCALE, site } = Astro.props;
+const { locale = DEFAULT_LOCALE, site, catalog } = Astro.props;
 const dict = getPublicDictionary(locale);
+const socialDish = catalog.featuredDishes.find((dish) => dish.image && dish.imageStatus === 'verified');
 ---
 
 <Layout
   seo={site.seo.home}
+  socialImage={socialDish?.image ? { src: socialDish.image, alt: socialDish.imageAlt ?? socialDish.name, status: 'verified', width: socialDish.imageWidth, height: socialDish.imageHeight } : null}
   restaurant={site.restaurant}
   publishedAt={site.publishedAt}
   locale={locale}
@@ -47,7 +51,7 @@ const dict = getPublicDictionary(locale);
       </aside>
     )}
     <Hero content={site.hero} locale={locale} />
-    <SignatureDishes locale={locale} />
+    <SignatureDishes locale={locale} catalog={catalog} />
     <FlavorShowcase section={site.sections.flavors} flavors={site.flavors} locale={locale} />
     <StorySection content={site.story} locale={locale} />
     <GallerySection

@@ -1,6 +1,7 @@
 ---
 import HomePageView from '../../components/pages/HomePageView.astro';
 import { parseRouteLocaleParam } from '../../lib/i18n';
+import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
 import { getPublicSiteContent } from '../../lib/public/site-content';
 
 export const prerender = false;
@@ -13,7 +14,10 @@ if (!locale) {
   });
 }
 
-const site = await getPublicSiteContent(locale);
+const [site, catalog] = await Promise.all([
+  getPublicSiteContent(locale),
+  getPublicMenuCatalog(locale),
+]);
 if (!site.supportedLocales.includes(locale)) {
   return new Response('Not Found', {
     status: 404,
@@ -22,4 +26,4 @@ if (!site.supportedLocales.includes(locale)) {
 }
 ---
 
-<HomePageView locale={locale} site={site} />
+<HomePageView locale={locale} site={site} catalog={catalog} />

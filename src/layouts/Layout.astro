@@ -11,12 +11,12 @@ import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
 import SkipLink from '../components/ui/SkipLink.astro';
 import { DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
 import { getLocaleDirection } from '../lib/i18n';
-import type { PublicRestaurant, SeoContent } from '../lib/public/site-content';
+import type { PublicImage, PublicRestaurant, SeoContent } from '../lib/public/site-content';
 
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
+  socialImage?: PublicImage | null;
   seo?: SeoContent;
   restaurant?: PublicRestaurant;
   publishedAt?: string | null;
@@ -27,7 +27,7 @@ interface Props {
 const {
   title,
   description,
-  image,
+  socialImage: fallbackSocialImage,
   seo,
   restaurant,
   publishedAt,
@@ -36,14 +36,15 @@ const {
 } = Astro.props;
 const dir = getLocaleDirection(locale);
 const socialCandidate = seo?.socialImage;
-const eligibleSocialImage =
-  socialCandidate &&
-  socialCandidate.status !== 'generated-placeholder' &&
-  (socialCandidate.provenance === 'restaurant-photo-owner-confirmed' ||
-    socialCandidate.provenance === 'restaurant-photo-unverified')
-    ? socialCandidate
-    : null;
-const socialImage = image ?? eligibleSocialImage?.src;
+const eligibleSocialImage = [socialCandidate, fallbackSocialImage].find(
+  (candidate) =>
+    candidate &&
+    (candidate.status === 'verified' ||
+      (candidate.status === 'unverified' &&
+        (candidate.provenance === 'restaurant-photo-owner-confirmed' ||
+          candidate.provenance === 'restaurant-photo-unverified'))),
+);
+const socialImage = eligibleSocialImage?.src;
 const arabicFontCss =
   locale === 'ar'
     ? `@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('${arabic400}') format('woff2');}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('${arabic600}') format('woff2');}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('${arabic700}') format('woff2');}`

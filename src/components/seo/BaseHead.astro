@@ -94,9 +94,9 @@ const safeRobots = /^(index|noindex), (follow|nofollow)$/.test(robots) ? robots 
 {socialImageHref && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
 
 <!-- Twitter / X -->
-<meta property="twitter:card" content="summary_large_image" />
-{canonicalHref && <meta property="twitter:url" content={canonicalHref} />}
-<meta property="twitter:title" content={socialTitle || title} />
-<meta property="twitter:description" content={socialDescription || description} />
-{socialImageHref && <meta property="twitter:image" content={socialImageHref} />}
-{socialImageHref && imageAlt && <meta property="twitter:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content="summary_large_image" />
+{canonicalHref && <meta name="twitter:url" content={canonicalHref} />}
+<meta name="twitter:title" content={socialTitle || title} />
+<meta name="twitter:description" content={socialDescription || description} />
+{socialImageHref && <meta name="twitter:image" content={socialImageHref} />}
+{socialImageHref && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}

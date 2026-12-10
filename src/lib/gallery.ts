@@ -6,9 +6,19 @@ export function setupGallery(section: HTMLElement) {
   const track = find<HTMLElement>('[data-gallery-track]');
   const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-gallery-item]'));
   const inlineVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('[data-inline-video] video'));
+  const loadInlineVideo = (video: HTMLVideoElement) => {
+    if (video.dataset.loaded === 'true') return;
+    const source = video.querySelector<HTMLElement>('source[data-src]');
+    const sourceUrl = source?.dataset.src;
+    if (!source || !sourceUrl) return;
+    source.setAttribute('src', sourceUrl);
+    video.dataset.loaded = 'true';
+    video.load();
+  };
   const playInlineVideo = (video: HTMLVideoElement) => {
     // Muted playback is permitted by browser autoplay policies. Calling play()
     // explicitly also starts cards whose media became ready after first paint.
+    loadInlineVideo(video);
     void video.play().catch(() => {});
   };
   inlineVideos.forEach((video) => {
@@ -96,7 +106,7 @@ export function setupGallery(section: HTMLElement) {
 
   const dialog = find<HTMLDialogElement>('[data-gallery-dialog]');
   if (typeof dialog.showModal !== 'function') return;
-  const items = Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]:not([data-inline-video])'));
+  const items = Array.from(section.querySelectorAll<HTMLElement>('[data-gallery-item]'));
   const image = find<HTMLImageElement>('[data-gallery-full-image]');
   const video = find<HTMLVideoElement>('[data-gallery-video]');
   const viewerVideoLabel = section.dataset.viewerVideoLabel ?? '';
@@ -110,7 +120,7 @@ export function setupGallery(section: HTMLElement) {
   const viewerPrevious = find<HTMLButtonElement>('[data-gallery-viewer-prev]');
   const viewerNext = find<HTMLButtonElement>('[data-gallery-viewer-next]');
   let current = 0;
-  let trigger: HTMLAnchorElement | undefined;
+  let trigger: HTMLElement | undefined;
   let previousOverflow = '';
 
   const clearMedia = () => {
@@ -133,7 +143,7 @@ export function setupGallery(section: HTMLElement) {
     count.textContent = `${item.dataset.video ? viewerVideoLabel : viewerPhotoLabel} · ${current + 1} / ${items.length}`;
     viewerPrevious.disabled = current === 0;
     viewerNext.disabled = current === items.length - 1;
-    original.href = item.href;
+    original.href = item.dataset.video ?? item.dataset.image ?? (item instanceof HTMLAnchorElement ? item.href : '#');
     if (item.dataset.video) {
       video.poster = item.dataset.image ?? '';
       video.setAttribute('aria-label', item.dataset.title ?? viewerVideoAria);
@@ -152,7 +162,7 @@ export function setupGallery(section: HTMLElement) {
       void video.play().catch(() => {});
     } else {
       image.alt = item.dataset.alt ?? '';
-      image.src = item.dataset.image ?? item.href;
+      image.src = item.dataset.image ?? (item instanceof HTMLAnchorElement ? item.href : '');
       image.hidden = false;
     }
   };
@@ -166,6 +176,17 @@ export function setupGallery(section: HTMLElement) {
       document.documentElement.style.overflow = 'hidden';
       show(index);
     });
+    if (item.dataset.inlineVideo) {
+      item.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        trigger = item;
+        previousOverflow = document.documentElement.style.overflow;
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        show(index);
+      });
+    }
   });
   const onError = () => {
     if (!dialog.open) return;
