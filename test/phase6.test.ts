@@ -37,7 +37,7 @@ describe('Phase 6 public security headers', () => {
     expect(production.headers.get('cross-origin-resource-policy')).toBe('same-origin')
     expect(production.headers.get('permissions-policy')).toContain('geolocation=()')
     expect(production.headers.get('strict-transport-security')).toBe(
-      'max-age=31536000; includeSubDomains',
+      'max-age=31536000; includeSubDomains; preload',
     )
 
     const local = applyPublicSecurityHeaders(base, 'local')

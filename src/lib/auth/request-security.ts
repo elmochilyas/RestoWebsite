@@ -197,7 +197,7 @@ export function adminSecurityHeaders(
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   })
   if (!isNonProduction(environment)) {
-    headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains')
+    headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains; preload')
   }
   return headers
 }
@@ -222,8 +222,12 @@ export function applyPublicSecurityHeaders(response: Response, environment: stri
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; " +
       'upgrade-insecure-requests',
   )
+  if ((headers.get('content-type') ?? '').toLowerCase().startsWith('text/html')) {
+    headers.set('cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300')
+    headers.set('cloudflare-cdn-cache-control', 'public, s-maxage=60, stale-while-revalidate=300')
+  }
   if (!isNonProduction(environment)) {
-    headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains')
+    headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains; preload')
   }
   return new Response(response.body, {
     status: response.status,

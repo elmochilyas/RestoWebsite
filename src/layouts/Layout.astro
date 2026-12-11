@@ -1,10 +1,4 @@
 ---
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/newsreader';
-import '@fontsource/archivo-black';
-import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
-import arabic600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url';
-import arabic700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url';
 import '../styles/index.css';
 import BaseHead from '../components/seo/BaseHead.astro';
 import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
@@ -45,22 +39,11 @@ const eligibleSocialImage = [socialCandidate, fallbackSocialImage].find(
           candidate.provenance === 'restaurant-photo-unverified'))),
 );
 const socialImage = eligibleSocialImage?.src;
-const arabicFontCss =
-  locale === 'ar'
-    ? `@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('${arabic400}') format('woff2');}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('${arabic600}') format('woff2');}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('${arabic700}') format('woff2');}`
-    : '';
 ---
 
 <!doctype html>
 <html lang={locale} dir={dir} class="scroll-smooth">
   <head>
-    {locale === 'ar' && (
-      <>
-        <link rel="preload" href={arabic400} as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href={arabic700} as="font" type="font/woff2" crossorigin />
-        <style is:inline set:html={arabicFontCss} />
-      </>
-    )}
     <BaseHead
       title={seo?.title ?? title}
       description={seo?.description ?? description}

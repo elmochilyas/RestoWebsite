@@ -32,6 +32,24 @@ function protectedJson(message: string, status: number): Response {
   })
 }
 
+function canonicalRedirect(request: Request): Response | null {
+  const url = new URL(request.url)
+  const hostname = url.hostname.toLowerCase()
+  const redirectToHttps = url.protocol === 'http:' && hostname === 'periperi.ma'
+  const redirectToApex = hostname === 'www.periperi.ma'
+  if (!redirectToHttps && !redirectToApex) return null
+
+  if (redirectToApex) url.hostname = 'periperi.ma'
+  url.protocol = 'https:'
+  return new Response(null, {
+    status: 301,
+    headers: {
+      location: url.toString(),
+      'cache-control': 'public, max-age=3600',
+    },
+  })
+}
+
 /**
  * Public Worker wrapper. Astro pages render from the authoritative snapshot;
  * this single protected hook lets the admin Worker invalidate cached HTML
@@ -39,6 +57,9 @@ function protectedJson(message: string, status: number): Response {
  */
 export default {
   async fetch(request: Request, env: CloudflareEnv, context: ExecutionContextLike): Promise<Response> {
+    const redirect = canonicalRedirect(request)
+    if (redirect) return redirect
+
     const url = new URL(request.url)
     const mediaKey = publicMediaKeyFromPath(url.pathname)
     if (mediaKey) {
