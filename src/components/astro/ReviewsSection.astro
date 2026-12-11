@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Flame, Quote, Star } from 'lucide-
 import { SiGoogle } from 'react-icons/si';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
+import { GOOGLE_REVIEW_SUMMARY } from '../../lib/public/reputation';
 import type { Review, SectionHeading } from '../../lib/public/site-content';
 import Container from '../ui/Container.astro';
 import '../../styles/reviews.css';
@@ -17,9 +18,6 @@ interface Props {
 const { section, reviews, reviewsUrl, locale = DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 
-// Aggregate rating and review count remain unpublished until the owner confirms
-// them against a current, visible source. Individual quoted excerpts are kept
-// as editorial content and still link to their original Google review.
 const googleReviews = reviews.filter((review) => review.source === 'Google');
 ---
 
@@ -39,8 +37,8 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
       <a class="reviews-score" href={reviewsUrl} target="_blank" rel="noopener noreferrer"
         aria-label={dict.reviews.readOnGoogleAria}>
         <div class="reviews-score-top"><span class="reviews-google-mark"><SiGoogle className="size-4" aria-hidden="true" /></span><span>{dict.reviews.googleReviews}</span><ArrowUpRight className="size-4" aria-hidden="true" /></div>
-        <div class="reviews-score-main"><strong class="font-display">{googleReviews.length}</strong><span>{dict.reviews.excerptsCount}</span><div class="reviews-score-stars"><span>{dict.reviews.readOnGoogle}</span></div></div>
-        <span class="reviews-score-caption">{dict.reviews.unconfirmedNote}</span>
+        <div class="reviews-score-main"><strong class="font-display">{GOOGLE_REVIEW_SUMMARY.ratingValue.toLocaleString(locale === 'fr' ? 'fr-FR' : locale)}</strong><span>{dict.reviews.starsLabel}</span><div class="reviews-score-stars"><span>{dict.reviews.readOnGoogle}</span></div></div>
+        <span class="reviews-score-caption">{dict.reviews.ratingSummary}</span>
       </a>
     </header>
 

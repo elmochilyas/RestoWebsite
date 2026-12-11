@@ -248,7 +248,9 @@ function inspectRoute(route, html) {
     const serialized = JSON.stringify(schema)
     // The active local D1 contains QA-verified hours, so openingHoursSpecification
     // is expected there. Seed state has hoursVerified=false and is covered by tests.
-    for (const forbidden of ['aggregateRating', 'reviewCount', 'priceRange', 'geo']) {
+    if (restaurant?.aggregateRating?.ratingValue !== 4.7) failures.push('JSON-LD aggregate rating value missing')
+    if (restaurant?.aggregateRating?.reviewCount !== 192) failures.push('JSON-LD aggregate review count missing')
+    for (const forbidden of ['priceRange', 'geo']) {
       if (serialized.includes(forbidden)) failures.push(`JSON-LD includes unverified ${forbidden}`)
     }
   }

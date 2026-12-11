@@ -119,9 +119,10 @@ export interface PublicUiDictionary {
     intro: string
     googleReviews: string
     excerptsCount: string
+    starsLabel: string
     readOnGoogle: string
     readOnGoogleAria: string
-    unconfirmedNote: string
+    ratingSummary: string
     trackAria: string
     starsAria: string
     excerptLabel: string

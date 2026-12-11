@@ -215,7 +215,11 @@ describe('Multilingual Restaurant JSON-LD', () => {
     expect(webpage?.url).toBe('https://periperigrill.example/ar/menu')
     expect(webpage?.inLanguage).toBe('ar')
     expect(restaurant?.['@id']).toBe('https://periperigrill.example/#restaurant')
-    expect(restaurant?.aggregateRating).toBeUndefined()
+    expect(restaurant?.aggregateRating).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 4.7,
+      reviewCount: 192,
+    })
     expect(restaurant?.priceRange).toBeUndefined()
     expect(restaurant?.openingHoursSpecification).toBeUndefined()
     expect(menu?.url).toBe('https://periperigrill.example/ar/menu')

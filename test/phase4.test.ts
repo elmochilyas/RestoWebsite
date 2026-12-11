@@ -205,10 +205,9 @@ describe('Phase 4 structured-data privacy', () => {
     })
     expect(serialized).toContain('"@type":"FastFoodRestaurant"')
     expect(serialized).toContain('Peri Peri Grill - Agadir Bay')
+    expect(serialized).toContain('"ratingValue":4.7')
+    expect(serialized).toContain('"reviewCount":192')
     for (const forbidden of [
-      'aggregateRating',
-      'ratingValue',
-      'reviewCount',
       'priceRange',
       'openingHours',
       'geo',

@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../i18n'
+import { GOOGLE_REVIEW_SUMMARY } from './reputation'
 import type { PublicRestaurant, SeoContent } from './site-content'
 
 export interface RestaurantSchemaOptions {
@@ -35,8 +36,9 @@ function originOf(siteUrl: string | null): string | null {
 
 /**
  * Builds one consistent entity graph from the published snapshot only.
- * Ratings, review counts, generated imagery, unverified coordinates/hours,
- * price ranges and ordering claims are never promoted into structured data.
+ * Generated imagery, unverified coordinates/hours, price ranges and ordering
+ * claims are never promoted into structured data. The aggregate rating is
+ * included only from the verified Google Business Profile snapshot.
  */
 export function buildRestaurantStructuredData(
   restaurant: PublicRestaurant | undefined,
@@ -84,6 +86,11 @@ export function buildRestaurantStructuredData(
       streetAddress: restaurant.address,
       addressLocality: restaurant.city,
       addressCountry: 'MA',
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: GOOGLE_REVIEW_SUMMARY.ratingValue,
+      reviewCount: GOOGLE_REVIEW_SUMMARY.reviewCount,
     },
     hasMenu: { '@id': `${menuUrl}#menu` },
   }

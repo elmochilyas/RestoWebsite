@@ -182,18 +182,16 @@ describe('Phase 6 structured data provenance', () => {
     expect(serialized).toContain('"@type":"BreadcrumbList"')
     expect(serialized).toContain('"latitude":30.4')
     expect(serialized).toContain('"opens":"12:00"')
+    expect(serialized).toContain('"ratingValue":4.7')
+    expect(serialized).toContain('"reviewCount":192')
     expect((first as { '@graph': Array<{ '@id': string }> })['@graph'][0]?.['@id']).toBe(
       (second as { '@graph': Array<{ '@id': string }> })['@graph'][0]?.['@id'],
     )
     for (const forbidden of [
-      'aggregateRating',
-      'ratingValue',
-      'reviewCount',
       'priceRange',
       'delivery',
       'glovo',
       'generated-placeholder',
-      'review',
     ]) {
       expect(serialized.toLowerCase()).not.toContain(forbidden)
     }
