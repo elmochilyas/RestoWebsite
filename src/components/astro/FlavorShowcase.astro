@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { FlavorItem, SectionHeading } from '../../lib/public/site-content';
+import { imageSrcSet } from '../../lib/public/image-attributes';
 import Container from '../ui/Container.astro';
 
 interface Props {
@@ -72,6 +73,8 @@ const dict = getPublicDictionary(locale);
           <div class="relative z-10 flex h-[210px] xl:h-[225px] w-full items-center justify-center pt-2">
             <img
               src={flavor.image}
+              srcset={imageSrcSet(flavor.imageSources)}
+              sizes={flavor.imageSources ? '(min-width: 1024px) 240px, 200px' : undefined}
               alt={flavor.imageAlt}
               width="240"
               height="240"
@@ -139,6 +142,8 @@ const dict = getPublicDictionary(locale);
             <div class="relative z-10 flex h-[195px] sm:h-[210px] w-full items-center justify-center pt-2">
               <img
                 src={flavor.image}
+                srcset={imageSrcSet(flavor.imageSources)}
+                sizes={flavor.imageSources ? '(min-width: 1024px) 240px, 200px' : undefined}
                 alt={flavor.imageAlt}
                 width="200"
                 height="200"

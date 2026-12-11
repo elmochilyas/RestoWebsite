@@ -1,77 +1,99 @@
-/** Native, progressively enhanced gallery with inline autoplay videos. */
+/** Native, progressively enhanced gallery with tap-to-load video playback. */
 export function setupGallery(section: HTMLElement) {
   if (section.dataset.galleryReady) return;
   section.dataset.galleryReady = 'true';
   const find = <T extends HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
   const track = find<HTMLElement>('[data-gallery-track]');
   const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-gallery-item]'));
-  const inlineVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('[data-inline-video] video'));
-  const loadInlineVideo = (video: HTMLVideoElement) => {
-    if (video.dataset.loaded === 'true') return;
-    const source = video.querySelector<HTMLElement>('source[data-src]');
-    const sourceUrl = source?.dataset.src;
-    if (!source || !sourceUrl) return;
-    source.setAttribute('src', sourceUrl);
-    video.dataset.loaded = 'true';
-    video.load();
+  const inlineCards = Array.from(section.querySelectorAll<HTMLElement>('[data-inline-video]'));
+  const inlineVideos = new WeakMap<HTMLElement, HTMLVideoElement>();
+  const createInlineVideo = (card: HTMLElement) => {
+    const existing = inlineVideos.get(card);
+    if (existing) return existing;
+    const sourceUrl = card.dataset.video;
+    if (!sourceUrl) return null;
+    const video = document.createElement('video');
+    video.className = 'gallery-reel-video';
+    video.autoplay = false;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.poster = card.dataset.image ?? '';
+    video.setAttribute('aria-label', `${card.dataset.videoPlayLabel ?? ''} : ${card.dataset.title ?? ''}`);
+    const source = document.createElement('source');
+    source.src = sourceUrl;
+    source.type = 'video/mp4';
+    video.append(source);
+    if (card.dataset.captions) {
+      const caption = document.createElement('track');
+      caption.kind = 'captions';
+      caption.src = card.dataset.captions;
+      caption.srclang = card.dataset.captionsLang ?? 'fr';
+      caption.label = card.dataset.captionsLabel ?? '';
+      caption.default = true;
+      video.append(caption);
+    }
+    const poster = card.querySelector<HTMLImageElement>('.gallery-reel-video-poster');
+    poster?.replaceWith(video);
+    inlineVideos.set(card, video);
+    return video;
   };
-  const playInlineVideo = (video: HTMLVideoElement) => {
-    // Muted playback is permitted by browser autoplay policies. Calling play()
-    // explicitly also starts cards whose media became ready after first paint.
-    loadInlineVideo(video);
-    void video.play().catch(() => {});
-  };
-  inlineVideos.forEach((video) => {
-    const card = video.closest<HTMLElement>('[data-inline-video]');
+  const syncInlineControls = (card: HTMLElement, video: HTMLVideoElement | null) => {
     const playButton = card?.querySelector<HTMLButtonElement>('[data-inline-play]');
     const muteButton = card?.querySelector<HTMLButtonElement>('[data-inline-mute]');
     const pauseIcon = playButton?.querySelector<SVGElement>('[data-inline-pause]');
     const playIcon = playButton?.querySelector<SVGElement>('[data-inline-play-icon]');
     const mutedIcon = muteButton?.querySelector<SVGElement>('[data-inline-muted]');
     const unmutedIcon = muteButton?.querySelector<SVGElement>('[data-inline-unmuted]');
-    if (!card || !playButton || !muteButton || !pauseIcon || !playIcon || !mutedIcon || !unmutedIcon) return;
-    video.muted = true;
-    const syncInlineControls = () => {
-      const paused = video.paused;
-      pauseIcon.style.display = paused ? 'none' : '';
-      playIcon.style.display = paused ? '' : 'none';
-      mutedIcon.style.display = video.muted ? '' : 'none';
-      unmutedIcon.style.display = video.muted ? 'none' : '';
-      playButton.setAttribute('aria-label', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
-      playButton.setAttribute('title', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
-      muteButton.setAttribute('aria-label', video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
-      muteButton.setAttribute('title', video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
+    if (!playButton || !muteButton || !pauseIcon || !playIcon || !mutedIcon || !unmutedIcon) return;
+    const paused = !video || video.paused;
+    pauseIcon.style.display = paused ? 'none' : '';
+    playIcon.style.display = paused ? '' : 'none';
+    mutedIcon.style.display = !video || video.muted ? '' : 'none';
+    unmutedIcon.style.display = video && !video.muted ? '' : 'none';
+    playButton.setAttribute('aria-label', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
+    playButton.setAttribute('title', paused ? card.dataset.videoPlayLabel ?? '' : card.dataset.videoPauseLabel ?? '');
+    muteButton.setAttribute('aria-label', !video || video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
+    muteButton.setAttribute('title', !video || video.muted ? card.dataset.videoUnmuteLabel ?? '' : card.dataset.videoMuteLabel ?? '');
+  };
+  inlineCards.forEach((card) => {
+    const playButton = card.querySelector<HTMLButtonElement>('[data-inline-play]');
+    const muteButton = card.querySelector<HTMLButtonElement>('[data-inline-mute]');
+    if (!playButton || !muteButton) return;
+    const bind = (video: HTMLVideoElement) => {
+      video.addEventListener('play', () => syncInlineControls(card, video));
+      video.addEventListener('pause', () => syncInlineControls(card, video));
+      video.addEventListener('volumechange', () => syncInlineControls(card, video));
+      syncInlineControls(card, video);
     };
     playButton.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (video.paused) playInlineVideo(video);
+      const video = createInlineVideo(card);
+      if (!video) return;
+      if (!video.dataset.bound) {
+        video.dataset.bound = 'true';
+        bind(video);
+      }
+      if (video.paused) void video.play().catch(() => {});
       else video.pause();
-      syncInlineControls();
+      syncInlineControls(card, video);
     });
     muteButton.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
+      const video = createInlineVideo(card);
+      if (!video) return;
+      if (!video.dataset.bound) {
+        video.dataset.bound = 'true';
+        bind(video);
+      }
       video.muted = !video.muted;
-      syncInlineControls();
+      syncInlineControls(card, video);
     });
-    video.addEventListener('play', syncInlineControls);
-    video.addEventListener('pause', syncInlineControls);
-    video.addEventListener('volumechange', syncInlineControls);
-    syncInlineControls();
+    syncInlineControls(card, null);
   });
-  if ('IntersectionObserver' in window) {
-    const inlineVideoObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) playInlineVideo(video);
-        else video.pause();
-      });
-    }, { root: track, threshold: 0.15 });
-    inlineVideos.forEach((video) => inlineVideoObserver.observe(video));
-  } else {
-    inlineVideos.forEach(playInlineVideo);
-  }
   const controls = find<HTMLElement>('[data-gallery-controls]');
   const previous = find<HTMLButtonElement>('[data-gallery-prev]');
   const next = find<HTMLButtonElement>('[data-gallery-next]');
@@ -108,10 +130,10 @@ export function setupGallery(section: HTMLElement) {
   if (typeof dialog.showModal !== 'function') return;
   const items = Array.from(section.querySelectorAll<HTMLElement>('[data-gallery-item]'));
   const image = find<HTMLImageElement>('[data-gallery-full-image]');
-  const video = find<HTMLVideoElement>('[data-gallery-video]');
+  const videoContainer = find<HTMLElement>('[data-gallery-video-container]');
   const viewerVideoLabel = section.dataset.viewerVideoLabel ?? '';
   const viewerPhotoLabel = section.dataset.viewerPhotoLabel ?? '';
-  const viewerVideoAria = section.dataset.viewerVideoAria ?? video.getAttribute('aria-label') ?? '';
+  const viewerVideoAria = section.dataset.viewerVideoAria ?? '';
   const captionLanguageLabel = section.dataset.captionLanguageLabel ?? '';
   const title = find<HTMLElement>('[data-gallery-viewer-title]');
   const count = find<HTMLElement>('[data-gallery-viewer-count]');
@@ -122,15 +144,12 @@ export function setupGallery(section: HTMLElement) {
   let current = 0;
   let trigger: HTMLElement | undefined;
   let previousOverflow = '';
+  let viewerVideo: HTMLVideoElement | null = null;
 
   const clearMedia = () => {
-    video.hidden = true;
-    video.pause();
-    if (video.hasAttribute('src')) {
-      video.removeAttribute('src');
-      video.querySelectorAll('track').forEach((caption) => caption.remove());
-      video.load();
-    }
+    viewerVideo?.pause();
+    viewerVideo?.remove();
+    viewerVideo = null;
     image.hidden = true;
     image.removeAttribute('src');
     error.hidden = true;
@@ -145,6 +164,11 @@ export function setupGallery(section: HTMLElement) {
     viewerNext.disabled = current === items.length - 1;
     original.href = item.dataset.video ?? item.dataset.image ?? (item instanceof HTMLAnchorElement ? item.href : '#');
     if (item.dataset.video) {
+      const video = document.createElement('video');
+      video.className = 'gallery-viewer-video';
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
       video.poster = item.dataset.image ?? '';
       video.setAttribute('aria-label', item.dataset.title ?? viewerVideoAria);
       video.src = item.dataset.video;
@@ -157,7 +181,8 @@ export function setupGallery(section: HTMLElement) {
         caption.default = true;
         video.append(caption);
       }
-      video.hidden = false;
+      viewerVideo = video;
+      videoContainer.append(video);
       // User-initiated only; native controls remain available if play is blocked.
       void video.play().catch(() => {});
     } else {
@@ -191,12 +216,11 @@ export function setupGallery(section: HTMLElement) {
   const onError = () => {
     if (!dialog.open) return;
     image.hidden = true;
-    video.hidden = true;
+    if (viewerVideo) viewerVideo.hidden = true;
     error.hidden = false;
     error.setAttribute('role', 'status');
   };
   image.addEventListener('error', onError);
-  video.addEventListener('error', onError);
   viewerPrevious.addEventListener('click', () => show(current - 1));
   viewerNext.addEventListener('click', () => show(current + 1));
   find<HTMLButtonElement>('[data-gallery-close]').addEventListener('click', () => dialog.close());
@@ -207,7 +231,7 @@ export function setupGallery(section: HTMLElement) {
   });
   dialog.addEventListener('keydown', (event) => {
     // Preserve native video seek/volume keyboard shortcuts.
-    if (event.target === video || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.target === viewerVideo || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     show(current + (event.key === 'ArrowRight' ? 1 : -1));
   });
@@ -217,6 +241,6 @@ export function setupGallery(section: HTMLElement) {
     trigger?.focus({ preventScroll: true });
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) video.pause();
+    if (document.hidden) viewerVideo?.pause();
   });
 }

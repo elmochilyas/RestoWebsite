@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
 import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
+import { imageSrcSet, MENU_IMAGE_SIZES } from '../../lib/public/image-attributes';
 import Container from '../ui/Container.astro';
 import Button from '../ui/Button.astro';
 import PortionSticker from '../ui/PortionSticker.astro';
@@ -36,7 +37,7 @@ const [platter, ...dishes] = featuredDishes;
     {platter && (
       <article class="relative isolate grid overflow-hidden rounded-3xl border border-white/10 bg-coal-900 md:grid-cols-[2fr_3fr]">
         <div class="relative min-h-56 md:col-start-2 md:row-start-1 md:min-h-80">
-          {platter.image && <img src={platter.image} alt={platter.imageAlt ?? platter.name} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />}
+          {platter.image && <img src={platter.image} srcset={imageSrcSet(platter.imageSources)} sizes={platter.imageSources ? MENU_IMAGE_SIZES : undefined} width={platter.imageWidth ?? undefined} height={platter.imageHeight ?? undefined} alt={platter.imageAlt?.trim() || platter.name} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />}
           <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-coal-900 via-transparent via-25% md:bg-linear-to-r rtl:md:bg-linear-to-l"></div>
           {platter.portionCount && <div aria-hidden="true" class="absolute top-4 end-4"><PortionSticker count={platter.portionCount} size={60} locale={locale} /></div>}
         </div>
@@ -53,7 +54,7 @@ const [platter, ...dishes] = featuredDishes;
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
       {dishes.map((dish) => (
         <article class="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-coal-900 sm:grid sm:grid-cols-[2fr_3fr] lg:flex">
-          {dish.image && <img src={dish.image} alt={dish.imageAlt ?? dish.name} loading="lazy" decoding="async" class="aspect-[2/1] w-full object-cover sm:h-full lg:h-auto" />}
+          {dish.image && <img src={dish.image} srcset={imageSrcSet(dish.imageSources)} sizes={dish.imageSources ? MENU_IMAGE_SIZES : undefined} width={dish.imageWidth ?? undefined} height={dish.imageHeight ?? undefined} alt={dish.imageAlt?.trim() || dish.name} loading="lazy" decoding="async" class="aspect-[2/1] w-full object-cover sm:h-full lg:h-auto" />}
           <div class="flex grow flex-col p-6">
             <p class="text-sm font-bold text-mustard">{dish.category}{dish.serves && ` · ${dish.serves}`}</p>
             <h3 class="mt-1 font-display text-2xl leading-tight tracking-tight uppercase xl:text-3xl">{dish.name}</h3>

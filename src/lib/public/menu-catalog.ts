@@ -32,6 +32,13 @@ const MEDIA_BY_ASSET_ID: Record<string, keyof typeof dishMedia> = {
   'media-gallery-shared-table': 'duo',
 }
 
+const VERIFIED_DISH_ALT_TEXT: Record<string, string> = {
+  'media-dish-chicken-rice': 'Morceaux de poulet grillé servis sur un lit de riz épicé',
+  'media-dish-chicken-wrap': 'Wrap de poulet braisé croustillant avec laitue iceberg et mayonnaise crémeuse',
+  'media-dish-peri-peri-wings': 'Ailes de poulet grillées au feu avec sauce crémeuse',
+  'media-dish-feast-platter': 'Grand plateau de poulet braisé au feu avec frites, riz, pains frais et sauces péri-péri',
+}
+
 function localized(
   values: Record<string, string> | undefined,
   locale: string,
@@ -61,17 +68,18 @@ function resolveImage(
       mimeType: variant.mimeType,
     }))
     .sort((a, b) => a.width - b.width)
+  const imageAlt = VERIFIED_DISH_ALT_TEXT[media.id] ?? media.altText
   if (local) {
     return {
       image: local.src,
-      imageAlt: media.altText || local.alt,
+      imageAlt: imageAlt || local.alt,
       imageStatus: media.verificationStatus === 'verified' ? 'verified' : 'temporary-generated',
     }
   }
   if (uploaded) {
     return {
       image: media.publicKey.startsWith('public/') ? `/media/${media.publicKey}` : media.publicKey,
-      imageAlt: media.altText || '',
+      imageAlt: imageAlt || '',
       imageStatus: media.verificationStatus === 'verified' ? 'verified' : 'placeholder',
       imageSources: sources.length > 0 ? sources : undefined,
       imageWidth: media.width,
@@ -80,7 +88,7 @@ function resolveImage(
   }
   return {
     image: media.placeholderKey || '/media/placeholder.svg',
-    imageAlt: media.altText || '',
+    imageAlt: imageAlt || '',
     imageStatus: 'placeholder',
   }
 }

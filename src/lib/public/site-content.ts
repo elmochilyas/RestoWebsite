@@ -580,6 +580,7 @@ function mapFlavors(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT
         theme: { ...(legacy?.theme ?? {}), ...theme } as FlavorItem['theme'],
         image: image?.src || legacy?.image || '/flavors/very-spicy.png',
         imageAlt: translatedAlt || image?.alt || legacy?.imageAlt || '',
+        imageSources: image?.sources,
       }
     })
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -634,6 +635,7 @@ function mapGallery(
       reels.push({
         id: item.id.replace(/^reel-/, ''),
         poster: image.poster || (item.asset.kind === 'image' ? image.src : '/media/placeholder.svg'),
+        posterSources: image.sources,
         alt: translatedAlt || image.alt || legacyReel?.alt || '',
         title: title || legacyReel?.title || '',
         subtitle: subtitle || legacyReel?.subtitle || '',

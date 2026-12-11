@@ -100,6 +100,7 @@ export type GalleryItem = {
 export type GalleryReel = {
   id: string
   poster: string
+  posterSources?: Array<{ src: string; width: number; height: number | null; mimeType: string }>
   alt: string
   title: string
   subtitle: string
@@ -134,4 +135,5 @@ export interface FlavorItem {
   }
   image: string
   imageAlt: string
+  imageSources?: Array<{ src: string; width: number; height: number | null; mimeType: string }>
 }
