@@ -41,11 +41,13 @@ function canonicalRedirect(request: Request): Response | null {
 
   if (redirectToApex) url.hostname = 'periperi.ma'
   url.protocol = 'https:'
+  const cacheControl = 'no-store'
   return new Response(null, {
     status: 301,
     headers: {
       location: url.toString(),
-      'cache-control': 'public, max-age=3600',
+      'cache-control': cacheControl,
+      'cloudflare-cdn-cache-control': cacheControl,
     },
   })
 }

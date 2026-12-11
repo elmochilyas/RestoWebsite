@@ -1,0 +1,202 @@
+---
+import { defaultLocale, getNavigationItems } from '../../content/navigation';
+import type { LocaleCode } from '../../lib/contracts/locales';
+import { getPublicDictionary, localizePath, stripLocalePrefix } from '../../lib/i18n';
+import type { PublicRestaurant } from '../../lib/public/site-content';
+import PeriPeriLogo from '../ui/PeriPeriLogo.astro';
+import './Header.css';
+
+interface Props {
+  currentPath?: string;
+  locale?: LocaleCode;
+  availableLocales?: readonly LocaleCode[];
+  restaurant: PublicRestaurant;
+}
+
+const {
+  currentPath = '/',
+  locale = defaultLocale,
+  restaurant,
+} = Astro.props;
+const dict = getPublicDictionary(locale);
+const basePath = stripLocalePrefix(currentPath);
+const homeHref = localizePath('/', locale);
+const navItems = getNavigationItems(locale);
+const isLinkActive = (item: (typeof navItems)[number]) => {
+  if (item.target.kind === 'page') return basePath === item.target.path;
+  return false;
+};
+---
+
+<header
+  data-site-header
+  class="pointer-events-none fixed inset-x-0 top-0 z-50 pt-2.5 sm:pt-3"
+>
+  <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+    <div
+      data-header-shell
+      class="pointer-events-auto relative flex items-center justify-between rounded-2xl border border-white/10 bg-coal-950/80 px-3.5 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.03)] backdrop-blur-xl transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 sm:rounded-full sm:px-5 sm:py-2.5"
+    >
+      <a href={homeHref} class="group relative flex items-center rounded-lg transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-cream" aria-label={dict.nav.homeAria}>
+        <PeriPeriLogo height={44} class="h-9 w-auto sm:h-10 lg:h-[44px]" />
+      </a>
+
+      <nav aria-label={dict.nav.mainNavAria} class="hidden items-center gap-4 lg:flex xl:gap-6">
+        {navItems.map((item) => {
+          const active = isLinkActive(item);
+          return (
+            <a href={item.href} data-section-id={item.target.kind === 'section' ? item.target.sectionId : undefined} aria-current={active ? 'location' : undefined} class:list={['group relative py-1 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200', active ? 'text-cream' : 'text-cream/65 hover:text-cream']}>
+              <span>{item.displayLabel}</span>
+              <span aria-hidden="true" class:list={['absolute inset-x-0 -bottom-1 h-[2px] origin-start rounded-full bg-gradient-to-r from-peri-red to-ember transition-all duration-200', active ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100']} />
+            </a>
+          );
+        })}
+      </nav>
+
+      <div class="hidden items-center gap-2 lg:flex xl:gap-2.5">
+        <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-location" aria-label={dict.nav.findUsAria}>
+          <span class="nav-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></span>
+          <span>{dict.nav.findUs}</span>
+        </a>
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order" aria-label={dict.nav.orderGlovoAria}>
+          <span class="nav-action-icon text-[0.7rem] font-black" aria-hidden="true">G</span>
+          <span>{dict.nav.orderGlovoStrong} <strong>Glovo</strong></span>
+          <span class="nav-action-external" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 5h5v5M19 5l-9 9" /><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg></span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2 lg:hidden">
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" aria-label={dict.nav.orderGlovoAria} class="nav-action nav-action-order nav-action-mobile">
+          <span class="nav-action-icon text-[0.7rem] font-black" aria-hidden="true">G</span>
+          <span>{dict.nav.orderShort}</span>
+        </a>
+        <button data-menu-trigger type="button" aria-label={dict.nav.openMenuAria} aria-expanded="false" aria-controls="mobile-navigation-dialog" class="nav-icon-button">
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-navigation-dialog" data-mobile-dialog hidden role="dialog" aria-modal="true" aria-labelledby="mobile-navigation-title" class="mobile-nav-dialog fixed inset-0 z-[100] flex h-screen flex-col overflow-hidden bg-coal-950/98 text-cream backdrop-blur-3xl lg:hidden">
+  <div aria-hidden="true" class="pointer-events-none absolute -end-20 -top-20 size-80 rounded-full bg-peri-red/20 blur-[100px]"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -start-20 size-80 rounded-full bg-ember/15 blur-[100px]"></div>
+  <div class="relative z-10 shrink-0 border-b border-white/10 pt-[env(safe-area-inset-top)]">
+    <div class="mx-auto flex h-16 w-full max-w-content items-center justify-between px-4 sm:px-6">
+      <a href={homeHref} data-menu-close class="shrink-0 rounded-lg focus-visible:outline-cream" aria-label={dict.nav.homeAria}><PeriPeriLogo height={42} class="h-9 w-auto" /></a>
+      <button data-menu-close type="button" class="nav-icon-button" aria-label={dict.nav.closeMenuAria}>
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
+    <div class="mx-auto flex min-h-full max-w-content flex-col justify-between space-y-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3"><h2 id="mobile-navigation-title" class="text-[0.6875rem] font-extrabold uppercase tracking-[0.2em] text-smoke">{dict.nav.navigationHeading}</h2></div>
+        <nav aria-label={dict.nav.mobileNavAria} class="space-y-1">
+          {navItems.map((item) => {
+            const active = isLinkActive(item);
+            return (
+              <a data-menu-link href={item.href} data-section-id={item.target.kind === 'section' ? item.target.sectionId : undefined} aria-current={active ? 'location' : undefined} class:list={['group flex items-center justify-between rounded-2xl p-3.5 transition-all', active ? 'border border-peri-red/40 bg-gradient-to-r from-peri-red/20 to-ember/10 shadow-[0_0_20px_rgba(231,55,31,0.25)]' : 'hover:bg-white/[0.04]']}>
+                <span class="min-w-0"><span class:list={['block font-display text-xl uppercase tracking-tight transition-colors sm:text-2xl', active ? 'text-ember' : 'text-cream group-hover:text-ember']}>{item.displayLabel}</span>{item.subtitle && <span class="mt-0.5 block truncate text-xs text-smoke">{item.subtitle}</span>}</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 shrink-0 text-white/30 transition-transform group-hover:translate-x-1"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div class="space-y-3.5 border-t border-white/10 pt-5">
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" data-menu-close class="nav-action nav-action-order nav-action-card" aria-label={dict.nav.orderGlovoAria}>
+          <span class="nav-action-icon text-xl font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.deliveryCaption}</span><span>{dict.nav.orderGlovoStrong} <strong>Glovo</strong></span></span><span class="nav-action-external" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 5h5v5M19 5l-9 9" /><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg></span>
+        </a>
+        <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" data-menu-close class="nav-action nav-action-location nav-action-card" aria-label={dict.nav.mapsDirectionsAria}>
+          <span class="nav-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.mapsLocationCaption}</span><span>{dict.nav.mapsDirections}</span></span><span class="nav-action-external" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 5h5v5M19 5l-9 9" /><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg></span>
+        </a>
+        <div class="pt-2"><p class="mb-2.5 text-[0.625rem] font-extrabold uppercase tracking-[0.18em] text-smoke">{dict.nav.quickContactHeading}</p><div class="grid grid-cols-3 gap-2">
+          <a href={restaurant.links.whatsapp} target="_blank" rel="noopener noreferrer" class="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 text-xs font-bold text-[#25D366] transition-all hover:bg-[#25D366] hover:text-coal-950"><span aria-hidden="true" class="text-sm font-black">W</span><span>WhatsApp</span></a>
+          <a href={restaurant.phoneHref} aria-label={dict.nav.callAria} class="flex h-12 items-center justify-center gap-2 rounded-xl border border-peri-red/40 bg-peri-red/10 text-xs font-bold text-peri-red transition-all hover:bg-peri-red hover:text-cream"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.15 12.8 19.8 19.8 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.23a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z" /></svg><span>{dict.nav.callUs}</span></a>
+          <a href={restaurant.links.instagram} target="_blank" rel="noopener noreferrer" aria-label={dict.nav.instagramAria} class="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-gradient-to-tr from-[#833AB4] via-[#E1306C] to-[#F77737] text-xs font-bold text-white transition-all hover:brightness-110"><span aria-hidden="true" class="text-lg leading-none">◎</span><span>Instagram</span></a>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-mobile-dock hidden class="mobile-action-dock lg:hidden">
+  <nav aria-label={dict.nav.quickActionsAria} class="mobile-action-dock-inner">
+    <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order nav-action-dock" aria-label={dict.nav.orderGlovoAria}><span class="nav-action-icon text-lg font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.glovoDeliveryCaption}</span><span>{dict.nav.orderShort}</span></span></a>
+    <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-location nav-action-dock" aria-label={dict.nav.mapsDirectionsAria}><span class="nav-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.locationCaptionShort}</span><span>{dict.nav.directionsShort}</span></span></a>
+  </nav>
+</div>
+
+<script>
+  const header = document.querySelector('[data-site-header]');
+  const shell = document.querySelector('[data-header-shell]');
+  const trigger = document.querySelector('[data-menu-trigger]');
+  const dialog = document.querySelector('[data-mobile-dialog]');
+  const closeButtons = [...document.querySelectorAll('[data-menu-close]')];
+  const dock = document.querySelector('[data-mobile-dock]');
+  const hero = document.getElementById('hero');
+  const footer = document.getElementById('site-footer');
+  let lastFocus: HTMLElement | null = null;
+  let heroVisible = Boolean(hero);
+  let footerVisible = false;
+
+  const syncScroll = () => shell?.classList.toggle('is-scrolled', window.scrollY > 20);
+  const syncDock = () => {
+    const mobile = window.matchMedia('(max-width: 1023px)').matches;
+    dock?.toggleAttribute('hidden', !(mobile && !heroVisible && !footerVisible && dialog?.hasAttribute('hidden')));
+  };
+  const closeMenu = (restoreFocus = true) => {
+    if (!dialog || dialog.hasAttribute('hidden')) return;
+    dialog.setAttribute('hidden', '');
+    trigger?.setAttribute('aria-expanded', 'false');
+    header?.removeAttribute('aria-hidden');
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    syncDock();
+    if (restoreFocus && lastFocus instanceof HTMLElement) lastFocus.focus();
+  };
+  const openMenu = () => {
+    if (!dialog) return;
+    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.removeAttribute('hidden');
+    trigger?.setAttribute('aria-expanded', 'true');
+    header?.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    syncDock();
+    dialog.querySelector<HTMLElement>('button, a')?.focus();
+  };
+
+  trigger?.addEventListener('click', openMenu);
+  closeButtons.forEach((button) => button.addEventListener('click', () => closeMenu(button.tagName === 'A' ? false : true)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('[data-menu-link]')) closeMenu(false);
+  });
+  window.addEventListener('scroll', syncScroll, { passive: true });
+  window.addEventListener('resize', syncDock, { passive: true });
+  syncScroll();
+
+  if (hero) new IntersectionObserver(([entry]) => { heroVisible = Boolean(entry?.isIntersecting); syncDock(); }, { threshold: 0.15 }).observe(hero);
+  if (footer) new IntersectionObserver(([entry]) => { footerVisible = Boolean(entry?.isIntersecting); syncDock(); }, { rootMargin: '0px 0px 80px 0px' }).observe(footer);
+
+  if (location.pathname === '/' || location.pathname === '/en' || location.pathname === '/ar') {
+    const sectionLinks = [...document.querySelectorAll('[data-section-id]')];
+    const sections = sectionLinks.map((link) => document.getElementById(link.getAttribute('data-section-id') || '')).filter((section): section is HTMLElement => section instanceof HTMLElement);
+    if (sections.length) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (!visible) return;
+        sectionLinks.forEach((link) => link.toggleAttribute('aria-current', link.getAttribute('data-section-id') === visible.target.id));
+      }, { rootMargin: '-20% 0px -60% 0px' });
+      sections.forEach((section) => sectionObserver.observe(section));
+    }
+  }
+</script>

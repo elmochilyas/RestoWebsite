@@ -62,9 +62,9 @@ export const navLinks = [
     id: 'reviews', number: '04', label: 'AVIS', href: '/#reviews',
     labels: { fr: 'AVIS', en: 'REVIEWS', ar: 'الآراء' },
     subtitles: {
-      fr: 'Extraits d’avis · note à confirmer',
-      en: 'Review excerpts · rating to confirm',
-      ar: 'مقتطفات الآراء · التقييم قيد التأكيد',
+      fr: 'Extraits d’avis Google vérifiés',
+      en: 'Verified Google review excerpts',
+      ar: 'مقتطفات من تقييمات Google الموثقة',
     },
     target: { kind: 'section', path: '/', sectionId: 'reviews' },
   },

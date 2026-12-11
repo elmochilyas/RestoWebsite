@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
+import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../i18n'
 import { GOOGLE_REVIEW_SUMMARY } from './reputation'
 import type { PublicRestaurant, SeoContent } from './site-content'
@@ -59,14 +60,14 @@ export function buildRestaurantStructuredData(
       '@type': 'WebSite',
       '@id': `${origin}/#website`,
       url: origin,
-      name: `${restaurant.name} - ${restaurant.locationName}`,
+      name: RESTAURANT_BRAND_NAME,
       inLanguage: locale,
     },
     {
       '@type': 'WebPage',
       '@id': `${pageUrl}#webpage`,
       url: pageUrl,
-      name: seo?.title ?? `${restaurant.name} - ${restaurant.locationName}`,
+      name: seo?.title ?? RESTAURANT_BRAND_NAME,
       description: seo?.description ?? '',
       isPartOf: { '@id': `${origin}/#website` },
       about: { '@id': `${origin}/#restaurant` },
@@ -78,7 +79,7 @@ export function buildRestaurantStructuredData(
   const restaurantNode: Record<string, unknown> = {
     '@type': 'FastFoodRestaurant',
     '@id': `${origin}/#restaurant`,
-    name: `${restaurant.name} - ${restaurant.locationName}`,
+    name: RESTAURANT_BRAND_NAME,
     url: origin,
     telephone: restaurant.phoneDisplay,
     address: {

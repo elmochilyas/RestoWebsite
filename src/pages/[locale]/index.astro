@@ -1,5 +1,6 @@
 ---
 import HomePageView from '../../components/pages/HomePageView.astro';
+import NotFoundPage from '../../components/pages/NotFoundPage.astro';
 import { parseRouteLocaleParam } from '../../lib/i18n';
 import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
 import { getPublicSiteContent } from '../../lib/public/site-content';
@@ -7,23 +8,18 @@ import { getPublicSiteContent } from '../../lib/public/site-content';
 export const prerender = false;
 
 const locale = parseRouteLocaleParam(Astro.params.locale);
-if (!locale) {
-  return new Response('Not Found', {
-    status: 404,
-    headers: { 'x-robots-tag': 'noindex, nofollow' },
-  });
-}
-
-const [site, catalog] = await Promise.all([
-  getPublicSiteContent(locale),
-  getPublicMenuCatalog(locale),
-]);
-if (!site.supportedLocales.includes(locale)) {
-  return new Response('Not Found', {
-    status: 404,
-    headers: { 'x-robots-tag': 'noindex, nofollow' },
-  });
+let site = null;
+let catalog = null;
+if (locale) {
+  const result = await Promise.all([
+    getPublicSiteContent(locale),
+    getPublicMenuCatalog(locale),
+  ]);
+  if (result[0].supportedLocales.includes(locale)) {
+    site = result[0];
+    catalog = result[1];
+  }
 }
 ---
 
-<HomePageView locale={locale} site={site} catalog={catalog} />
+{site && catalog && locale ? <HomePageView locale={locale} site={site} catalog={catalog} /> : <NotFoundPage />}

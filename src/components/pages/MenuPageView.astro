@@ -3,7 +3,7 @@ import { ArrowUpRight, Flame, Sparkles } from 'lucide-react';
 import { MdDeliveryDining } from 'react-icons/md';
 import { SiGlovo } from 'react-icons/si';
 import Layout from '../../layouts/Layout.astro';
-import { Header } from '../layout/Header';
+import Header from '../layout/Header.astro';
 import Footer from '../astro/Footer.astro';
 import CategoryBrowser from '../astro/CategoryBrowser.astro';
 import Container from '../ui/Container.astro';
@@ -44,7 +44,6 @@ const itemsByCategory = menuCategories.map((cat) => ({
   availableLocales={site.supportedLocales}
 >
   <Header
-    client:load
     currentPath={localizePath('/menu', locale)}
     locale={locale}
     availableLocales={site.supportedLocales}

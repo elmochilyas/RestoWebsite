@@ -19,8 +19,8 @@ interface Props {
 }
 
 const {
-  title = 'Peri Peri Grill — Agadir Bay | Poulet grillé à la flamme',
-  description = 'Peri Peri Grill à Agadir Bay : poulet grillé à la flamme, saveurs péri-péri et carte du restaurant.',
+  title = 'Peri Peri Grill - Agadir Bay | Poulet grillé à la flamme',
+  description = 'Peri Peri Grill - Agadir Bay : poulet grillé à la flamme, saveurs péri-péri et carte du restaurant.',
   socialTitle,
   socialDescription,
   image,
@@ -83,7 +83,7 @@ const safeRobots = /^(index|noindex), (follow|nofollow)$/.test(robots) ? robots 
 {canonicalHref && <meta property="og:url" content={canonicalHref} />}
 <meta property="og:title" content={socialTitle || title} />
 <meta property="og:description" content={socialDescription || description} />
-<meta property="og:site_name" content="Peri Peri Grill Agadir Bay" />
+<meta property="og:site_name" content="Peri Peri Grill - Agadir Bay" />
 <meta property="og:locale" content={dict.ogLocale} />
 {alternateOgLocales.map((ogAlt) => (
   <meta property="og:locale:alternate" content={ogAlt} />

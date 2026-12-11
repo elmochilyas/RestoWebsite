@@ -10,6 +10,7 @@ import type { CloudflareEnv } from '../db/types'
 import type { MenuCategory, MenuItem, MenuVariant } from '../../types/content'
 import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import type { PublishedSite } from '../contracts/schemas'
+import { verifiedDishAlt } from './media-alt'
 
 type PublishedCategory = PublishedSite['menu']['categories'][number]
 type PublishedItem = PublishedCategory['items'][number]
@@ -68,7 +69,7 @@ function resolveImage(
       mimeType: variant.mimeType,
     }))
     .sort((a, b) => a.width - b.width)
-  const imageAlt = VERIFIED_DISH_ALT_TEXT[media.id] ?? media.altText
+  const imageAlt = VERIFIED_DISH_ALT_TEXT[media.id] ?? verifiedDishAlt(media.altText) ?? media.altText
   if (local) {
     return {
       image: local.src,

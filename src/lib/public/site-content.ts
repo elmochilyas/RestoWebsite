@@ -14,6 +14,8 @@ import {
   galleryMedia,
   heroMedia,
 } from '../../content/media'
+import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
+import { verifiedDishAlt } from './media-alt'
 import type {
   FlavorId,
   FlavorItem,
@@ -241,10 +243,10 @@ const LOCAL_MEDIA: Record<string, { src: string; alt: string }> = {
 
 const DEFAULT_SEO: Record<'home' | 'menu', SeoContent> = {
   home: {
-    title: 'Peri Peri Grill — Agadir Bay | Poulet grillé à la flamme',
+    title: 'Peri Peri Grill - Agadir Bay | Poulet grillé à la flamme',
     description:
-      'Peri Peri Grill à Agadir Bay : poulet grillé à la flamme, saveurs péri-péri, plateaux, ailes et wraps. Découvrez la carte et les informations de contact.',
-    socialTitle: 'Peri Peri Grill — Agadir Bay',
+      'Peri Peri Grill - Agadir Bay : poulet grillé à la flamme, saveurs péri-péri, plateaux, ailes et wraps. Découvrez la carte et les informations de contact.',
+    socialTitle: 'Peri Peri Grill - Agadir Bay',
     socialDescription:
       'Poulet grillé à la flamme et saveurs péri-péri à Agadir Bay. Découvrez la carte du restaurant.',
     canonicalPath: '/',
@@ -252,12 +254,12 @@ const DEFAULT_SEO: Record<'home' | 'menu', SeoContent> = {
     isVerified: false,
   },
   menu: {
-    title: 'Notre Carte — Peri Peri Grill | Poulet Braisé & Burgers à Agadir Bay',
+    title: 'Notre Carte — Peri Peri Grill - Agadir Bay | Poulet Braisé & Burgers',
     description:
-      'Découvrez la carte complète de Peri Peri Grill à Agadir Bay : plateaux festifs, poulet braisé à la flamme, burgers gourmets, wraps, tacos, bowls et milkshakes artisanaux.',
-    socialTitle: 'La carte — Peri Peri Grill Agadir Bay',
+      'Découvrez la carte complète de Peri Peri Grill - Agadir Bay : plateaux festifs, poulet braisé à la flamme, burgers gourmets, wraps, tacos, bowls et milkshakes artisanaux.',
+    socialTitle: 'La carte — Peri Peri Grill - Agadir Bay',
     socialDescription:
-      'Plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill à Agadir Bay.',
+      'Plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill - Agadir Bay.',
     canonicalPath: '/menu',
     robots: 'index, follow',
     isVerified: false,
@@ -312,9 +314,10 @@ function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOC
     (variant) => variant.kind === 'video' && variant.publicKey,
   )
   const localizedAlt = media.altTexts?.[locale]?.trim()
+  const verifiedAlt = verifiedDishAlt(localizedAlt || media.altText)
   return {
     src,
-    alt: localizedAlt || media.altText || local?.alt || '',
+    alt: verifiedAlt || localizedAlt || media.altText || local?.alt || '',
     status: media.verificationStatus,
     sources: sources.length > 0 ? sources : undefined,
     provenance: media.provenance,
@@ -424,7 +427,7 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
   const source = snapshot ? 'published' : 'legacy'
   if (!snapshot) {
     return {
-      name: legacyRestaurant.name,
+      name: RESTAURANT_BRAND_NAME,
       locationName: legacyRestaurant.locationName,
       city: 'Agadir',
       tagline: legacyRestaurant.tagline,
@@ -449,7 +452,7 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
     .map((service) => ({ id: service.id, label: service.label }))
 
   return {
-    name: snapshot.restaurant.name,
+    name: RESTAURANT_BRAND_NAME,
     locationName: snapshot.restaurant.locationName,
     city: snapshot.restaurant.city,
     tagline: snapshot.restaurant.tagline,
@@ -498,7 +501,7 @@ function mapHero(
   resolveImage: (assetId: string | null) => PublicImage | null = () => fallbackMedia,
 ): HeroContent {
   const fallback: HeroContent = {
-    eyebrow: `Peri Peri Grill · ${restaurant.locationName}`,
+    eyebrow: restaurant.name,
     titleLines: [
       { text: 'FRESH.' },
       { text: 'FLAME-GRILLED.', accent: true },
@@ -518,7 +521,7 @@ function mapHero(
     ? null
     : record(data.secondaryCta)
   return {
-    eyebrow: text(data.eyebrow, fallback.eyebrow),
+    eyebrow: restaurant.name,
     titleLines: titleLines(data.titleLines, fallback.titleLines),
     description: text(data.description, fallback.description),
     primaryCta: {
@@ -713,11 +716,14 @@ function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOC
   const map = (page: 'home' | 'menu'): SeoContent => {
     const row = snapshot.seo.find((item) => item.pageId === page && item.locale === locale)
     if (!row) return DEFAULT_SEO[page]
+    const normalizeBrand = (value: string) => value
+      .replace(/Africcana(?:\s+Peri-?Peri)?\s+Grill/gi, RESTAURANT_BRAND_NAME)
+      .replace(/Peri\s+Peri\s+Grill(?:\s*[-—·]\s*Agadir\s+Bay)?/gi, RESTAURANT_BRAND_NAME)
     return {
-      title: row.metaTitle,
-      description: row.metaDescription,
-      socialTitle: row.socialTitle || row.metaTitle,
-      socialDescription: row.socialDescription || row.metaDescription,
+      title: normalizeBrand(row.metaTitle),
+      description: normalizeBrand(row.metaDescription),
+      socialTitle: normalizeBrand(row.socialTitle || row.metaTitle),
+      socialDescription: normalizeBrand(row.socialDescription || row.metaDescription),
       canonicalPath: row.canonicalPath,
       robots: row.robots,
       isVerified: row.isVerified,
@@ -772,7 +778,7 @@ function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCod
   const effectiveRestaurant: PublicRestaurant = localizedRestaurant
     ? {
         ...restaurant,
-        name: localizedRestaurant.name || restaurant.name,
+        name: restaurant.name,
         locationName: localizedRestaurant.locationName || restaurant.locationName,
         city: localizedRestaurant.city || restaurant.city,
         tagline: localizedRestaurant.tagline || restaurant.tagline,

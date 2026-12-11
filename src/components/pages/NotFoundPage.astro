@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PeriPeriLogo from '../ui/PeriPeriLogo.astro';
+
+Astro.response.status = 404;
+---
+
+<Layout
+  title="Peri Peri Grill - Agadir Bay | Page introuvable"
+  description="La page demandée n’existe pas."
+  locale="fr"
+  availableLocales={['fr']}
+>
+  <main class="not-found-page">
+    <div class="not-found-card">
+      <PeriPeriLogo width={220} height={122} class="not-found-logo" />
+      <p class="not-found-code">404</p>
+      <h1>Cette page n’est pas au menu.</h1>
+      <p>La page demandée n’existe pas ou a été déplacée.</p>
+      <a href="/">Retour à l’accueil</a>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .not-found-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: radial-gradient(circle at 50% 20%, #7f1d1d 0, #120d0a 48%); }
+  .not-found-card { width: min(100%, 520px); padding: clamp(32px, 7vw, 72px) 24px; border: 1px solid #f6ead72e; border-radius: 28px; background: #1a120ee8; box-shadow: 0 24px 80px #0008; text-align: center; }
+  .not-found-logo { width: min(220px, 70vw); height: auto; margin: 0 auto 24px; }
+  .not-found-code { color: #ffab78; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
+  h1 { margin-top: 12px; font-family: var(--font-display); font-size: clamp(28px, 7vw, 52px); line-height: .98; text-transform: uppercase; }
+  .not-found-card > p:not(.not-found-code) { margin: 16px auto 0; max-width: 32ch; color: #cbb9a8; font-size: 14px; line-height: 1.65; }
+  .not-found-card a { display: inline-flex; min-height: 48px; align-items: center; margin-top: 28px; padding: 0 22px; border-radius: 999px; background: #ffc244; color: #241712; font-size: 13px; font-weight: 800; }
+</style>

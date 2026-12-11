@@ -2,8 +2,10 @@
  * Client-safe restaurant identity. Unverified facts live in draft-facts.ts and
  * are imported only by build-time or server-only code.
  */
+export const RESTAURANT_BRAND_NAME = 'Peri Peri Grill - Agadir Bay'
+
 export const restaurant = {
-  name: 'Peri Peri Grill',
+  name: RESTAURANT_BRAND_NAME,
   locationName: 'Agadir Bay',
   city: 'Agadir',
   address: 'Office Centre, Agadir 80000, Morocco',
