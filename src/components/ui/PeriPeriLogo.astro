@@ -9,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = 'Peri Peri Grill - Agadir Bay',
+  title = 'Peri Peri Grill',
   width = 96,
   height = 96,
   class: classNameProp,
@@ -67,7 +67,19 @@ const shadowId = 'peri-peri-shadow-astro';
     fill-rule="evenodd"
     clip-rule="evenodd"
     filter={`url(#${shadowId})`}
+    opacity="0"
   />
+
+  <text
+    x="104"
+    y="389"
+    fill="#ffd531"
+    font-family="Arial Black, Arial, sans-serif"
+    font-size="61"
+    font-weight="900"
+    letter-spacing="-2"
+    filter={`url(#${shadowId})`}
+  >PERI PERI</text>
 
   <!-- Dark text inside the green GRILL plate -->
   <path

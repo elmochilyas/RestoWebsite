@@ -83,7 +83,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
     },
     gallery: {
       intro: 'Un tour côté grill, une table entre amis, un peu d’Agadir Bay. Entrez dans l’ambiance.',
-      instagramAria: 'Suivre @africanaperiperigrill sur Instagram (nouvel onglet)',
+      instagramAria: 'Suivre @periperigrill sur Instagram (nouvel onglet)',
       stripsHeading: 'Les instants péri-péri',
       stripsNote: 'Un peu plus près du feu.',
       swipeHint: 'Faites glisser',
@@ -297,7 +297,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
     },
     gallery: {
       intro: 'A look by the grill, a table with friends, a taste of Agadir Bay. Step into the atmosphere.',
-      instagramAria: 'Follow @africanaperiperigrill on Instagram (new tab)',
+      instagramAria: 'Follow @periperigrill on Instagram (new tab)',
       stripsHeading: 'Peri-Peri Moments',
       stripsNote: 'A little closer to the fire.',
       swipeHint: 'Swipe',
@@ -511,7 +511,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
     },
     gallery: {
       intro: 'جولة بجانب الشواية، مائدة مع الأصدقاء، وأجواء خليج أكادير. عِش التجربة معنا.',
-      instagramAria: 'تابع @africanaperiperigrill على إنستغرام (علامة تبويب جديدة)',
+      instagramAria: 'تابع @periperigrill على إنستغرام (علامة تبويب جديدة)',
       stripsHeading: 'لحظات بيري بيري',
       stripsNote: 'أقرب إلى اللهب.',
       swipeHint: 'مرّر للمشاهدة',

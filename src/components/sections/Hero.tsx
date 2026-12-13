@@ -68,8 +68,10 @@ export function Hero({ content, locale = DEFAULT_LOCALE }: HeroProps) {
       <div className="relative z-10 w-full">
         <Container>
           <div className="hero-content">
-            <p className="hero-eyebrow">{content.eyebrow}</p>
             <h1 className="hero-headline font-display uppercase text-cream">
+              <span className="hero-headline-line">
+                <span className="hero-title-reveal hero-brand-line block text-cream">{content.eyebrow}</span>
+              </span>
               {content.titleLines.map((line, index) => (
                 <span key={`${line.text}-${index}`} className="hero-headline-line">
                   <span
