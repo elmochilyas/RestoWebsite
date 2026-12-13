@@ -36,7 +36,7 @@ const MEDIA_BY_ASSET_ID: Record<string, keyof typeof dishMedia> = {
 const VERIFIED_DISH_ALT_TEXT: Record<string, string> = {
   'media-dish-chicken-rice': 'Morceaux de poulet grillé servis sur un lit de riz épicé',
   'media-dish-chicken-wrap': 'Wrap de poulet braisé croustillant avec laitue iceberg et mayonnaise crémeuse',
-  'media-dish-peri-peri-wings': 'Ailes de poulet grillées au feu avec sauce crémeuse',
+  'media-dish-peri-peri-wings': 'Ailes de poulet grillées à la flamme, nappées de sauce péri-péri',
   'media-dish-feast-platter': 'Grand plateau de poulet braisé au feu avec frites, riz, pains frais et sauces péri-péri',
 }
 

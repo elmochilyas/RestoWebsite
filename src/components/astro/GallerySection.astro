@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { PublicGalleryPhoto, SectionHeading } from '../../lib/public/site-content';
 import type { GalleryReel } from '../../types/content';
-import { GALLERY_IMAGE_SIZES, imageSrcSet } from '../../lib/public/image-attributes';
+import { imageSrcSet } from '../../lib/public/image-attributes';
 import Container from '../ui/Container.astro';
 import '../../styles/gallery.css';
 
@@ -21,6 +21,10 @@ interface Props {
 const { section, reels: galleryReels, photos: galleryPhotos, instagramUrl, mapsUrl, locale = DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : locale;
+const galleryReelImageSizes = '(min-width: 1024px) 25vw, (min-width: 640px) 46vw, 82vw';
+const galleryPhotoImageSizes = (index: number) => index === 0
+  ? '(min-width: 1024px) 45vw, 100vw'
+  : '(min-width: 1024px) 30vw, (min-width: 640px) 50vw, calc((100vw - 12px) / 2)';
 ---
 
 <section id="gallery" class="gallery-section" aria-labelledby="gallery-title" data-gallery data-viewer-video-label={dict.gallery.videoLabel} data-viewer-photo-label={dict.gallery.photoLabel} data-viewer-video-aria={dict.gallery.videoAria} data-caption-language-label={dict.gallery.captionLanguageLabel}>
@@ -47,7 +51,7 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
       <div id="gallery-reel-track" class="gallery-reel-track" role="region" aria-label={dict.gallery.trackAria} aria-describedby="gallery-swipe-hint" tabindex="0" data-gallery-track style={`--gallery-reel-width: calc((100% - ${(galleryReels.length - 1) * 18}px) / ${galleryReels.length})`}>
         {galleryReels.map((reel, index) => reel.videoSrc ? (
           <div class="gallery-reel gallery-reel-video-card" data-gallery-item data-inline-video data-gallery-id={reel.id} data-title={reel.title} data-alt={reel.alt} data-image={reel.poster} data-video={reel.videoSrc} data-captions={reel.captions?.src} data-captions-lang={reel.captions?.language} data-captions-label={reel.captions?.label} data-video-play-label={dict.gallery.playVideoAria} data-video-pause-label={dict.gallery.pauseVideoAria} data-video-mute-label={dict.gallery.muteVideoAria} data-video-unmute-label={dict.gallery.unmuteVideoAria} role="button" tabindex="0" aria-label={`${dict.gallery.readVideoAria} : ${reel.title}`}>
-            <img class="gallery-reel-video-poster" src={reel.poster} srcset={imageSrcSet(reel.posterSources)} sizes={reel.posterSources ? '(min-width: 1024px) 25vw, 87vw' : undefined} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
+            <img class="gallery-reel-video-poster" src={reel.poster} srcset={imageSrcSet(reel.posterSources)} sizes={reel.posterSources ? galleryReelImageSizes : undefined} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
             <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span></span>
             <div class="gallery-inline-controls" data-gallery-inline-controls>
               <button type="button" class="gallery-inline-button" data-inline-play aria-label={dict.gallery.playVideoAria} title={dict.gallery.playVideoAria}><Pause className="size-4" data-inline-pause style={{ display: 'none' }} aria-hidden="true" /><Play className="size-4" data-inline-play-icon aria-hidden="true" /></button>
@@ -61,7 +65,7 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
             data-image={reel.poster} data-captions={reel.captions?.src}
             data-captions-lang={reel.captions?.language} data-captions-label={reel.captions?.label}
             aria-label={`${dict.gallery.enlargePhotoAria} : ${reel.title}`}>
-            <img src={reel.poster} srcset={imageSrcSet(reel.posterSources)} sizes={reel.posterSources ? '(min-width: 1024px) 25vw, 87vw' : undefined} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
+            <img src={reel.poster} srcset={imageSrcSet(reel.posterSources)} sizes={reel.posterSources ? galleryReelImageSizes : undefined} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
             <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Camera className="size-3" aria-hidden="true" />{dict.gallery.photoLabel}</span></span>
             <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><ArrowUpRight className="size-5" /></span><strong>{reel.title}</strong><span lang={captionLanguage(reel.subtitle)}>{reel.subtitle}</span></span>
           </a>
@@ -73,9 +77,9 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
     <div class="gallery-place">
       <div class="gallery-place-heading"><h3>{dict.gallery.placeHeading}</h3><span><MapPin className="size-3.5" aria-hidden="true" />{dict.gallery.placeLocation}</span></div>
       <div class="gallery-place-grid">
-        {galleryPhotos.map((photo) => (
+        {galleryPhotos.map((photo, index) => (
           <a class="gallery-photo" href={photo.image} target="_blank" rel="noopener" data-gallery-item data-gallery-id={photo.id} data-title={photo.caption} data-image={photo.image} data-alt={photo.alt} aria-label={`${dict.gallery.enlargePhotoAria} : ${photo.caption}`}>
-            <img src={photo.image} srcset={imageSrcSet(photo.sources)} sizes={photo.sources ? GALLERY_IMAGE_SIZES : undefined} width={photo.width ?? 800} height={photo.height ?? 800} alt={photo.alt} loading="lazy" decoding="async" style={`object-position: ${photo.objectPosition}`} />
+            <img src={photo.image} srcset={imageSrcSet(photo.sources)} sizes={photo.sources ? galleryPhotoImageSizes(index) : undefined} width={photo.width ?? 800} height={photo.height ?? 800} alt={photo.alt} loading="lazy" decoding="async" style={`object-position: ${photo.objectPosition}`} />
             <span class="gallery-photo-label">{photo.label}</span><span class="gallery-photo-caption"><strong lang={captionLanguage(photo.caption)}>{photo.caption}</strong><span aria-hidden="true"><Plus className="size-4" /></span></span>
           </a>
         ))}

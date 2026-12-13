@@ -373,7 +373,7 @@ function linkMap(
   const result = { ...fallback }
   for (const link of snapshot.restaurant.links) {
     const key = keyByKind[link.kind]
-    if (key) result[key] = link.url
+    if (key) result[key] = key === 'instagram' ? legacyRestaurant.links.instagram : link.url
   }
   return result
 }
@@ -633,7 +633,10 @@ function mapGallery(
     const title = localized(item.titles, locale)
     const subtitle = localized(item.subtitles, locale)
     const caption = localized(item.captions, locale)
-    const translatedAlt = localized(item.alts, locale)
+    // The six built-in gallery assets have reviewed French descriptions. Keep
+    // those descriptions authoritative when an older published snapshot still
+    // contains the pre-localization English alt text.
+    const translatedAlt = LOCAL_MEDIA[item.asset.id]?.alt || localized(item.alts, locale)
     const legacyReel = legacyGalleryReels.find((reel) => item.id === `reel-${reel.id}`)
     const legacyPhoto = legacyGalleryPhotos.find((photo) => photo.id === item.id)
     if (item.kind === 'video_poster') {
