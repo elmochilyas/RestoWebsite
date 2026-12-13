@@ -2,8 +2,8 @@ import { localizePath } from '../lib/i18n'
 
 export const siteLocales = [
   { id: 'fr', shortLabel: 'FR', nativeName: 'Français', dir: 'ltr', routePrefix: '/', available: true },
-  { id: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr', routePrefix: '/en/', available: false },
-  { id: 'ar', shortLabel: 'AR', nativeName: 'العربية', dir: 'rtl', routePrefix: '/ar/', available: false },
+  { id: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr', routePrefix: '/en/', available: true },
+  { id: 'ar', shortLabel: 'AR', nativeName: 'العربية', dir: 'rtl', routePrefix: '/ar/', available: true },
 ] as const
 
 export type SiteLocale = (typeof siteLocales)[number]['id']

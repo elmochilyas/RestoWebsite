@@ -46,7 +46,11 @@ function localized(
   fallbackLocale: string,
 ): string {
   if (!values) return ''
-  return values[locale] || values[fallbackLocale] || Object.values(values).find(Boolean) || ''
+  const requested = values[locale]?.trim()
+  if (requested) return requested
+  // Keep fallback deterministic: an empty French source must never cause a
+  // menu label to pick an unrelated Arabic or English value by object order.
+  return values[fallbackLocale]?.trim() || ''
 }
 
 function minorToMad(value: number): number {

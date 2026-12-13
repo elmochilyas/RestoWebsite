@@ -295,7 +295,12 @@ function titleLines(value: unknown, fallback: TitleLine[] = []): TitleLine[] {
 }
 
 function localized(values: Record<string, string>, locale = LOCALE): string {
-  return values[locale] || values.fr || Object.values(values).find(Boolean) || ''
+  const requested = values[locale]?.trim()
+  if (requested) return requested
+  // Never fall through to an arbitrary locale. Published snapshots are
+  // serialized with a stable key order, so Object.values() could otherwise
+  // make a French page display Arabic when its French field is empty.
+  return values[DEFAULT_LOCALE]?.trim() || ''
 }
 
 function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOCALE): PublicImage | null {
@@ -633,10 +638,10 @@ function mapGallery(
     const title = localized(item.titles, locale)
     const subtitle = localized(item.subtitles, locale)
     const caption = localized(item.captions, locale)
-    // The six built-in gallery assets have reviewed French descriptions. Keep
-    // those descriptions authoritative when an older published snapshot still
-    // contains the pre-localization English alt text.
-    const translatedAlt = LOCAL_MEDIA[item.asset.id]?.alt || localized(item.alts, locale)
+    // Prefer the requested snapshot translation. The local French asset
+    // description is only a final fallback for older snapshots that have no
+    // localized alt text at all.
+    const translatedAlt = localized(item.alts, locale) || LOCAL_MEDIA[item.asset.id]?.alt || ''
     const legacyReel = legacyGalleryReels.find((reel) => item.id === `reel-${reel.id}`)
     const legacyPhoto = legacyGalleryPhotos.find((photo) => photo.id === item.id)
     if (item.kind === 'video_poster') {
