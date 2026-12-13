@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { FlavorItem, SectionHeading } from '../../lib/public/site-content';
-import { imageSrcSet } from '../../lib/public/image-attributes';
+import { FLAVOR_IMAGE_SIZES, imageSrcSet } from '../../lib/public/image-attributes';
 import Container from '../ui/Container.astro';
 
 interface Props {
@@ -74,7 +74,7 @@ const dict = getPublicDictionary(locale);
             <img
               src={flavor.image}
               srcset={imageSrcSet(flavor.imageSources)}
-              sizes={flavor.imageSources ? '(min-width: 1024px) 240px, 200px' : undefined}
+              sizes={flavor.imageSources ? FLAVOR_IMAGE_SIZES : undefined}
               alt={flavor.imageAlt}
               width="240"
               height="240"
@@ -143,7 +143,7 @@ const dict = getPublicDictionary(locale);
               <img
                 src={flavor.image}
                 srcset={imageSrcSet(flavor.imageSources)}
-                sizes={flavor.imageSources ? '(min-width: 1024px) 240px, 200px' : undefined}
+                sizes={flavor.imageSources ? FLAVOR_IMAGE_SIZES : undefined}
                 alt={flavor.imageAlt}
                 width="200"
                 height="200"

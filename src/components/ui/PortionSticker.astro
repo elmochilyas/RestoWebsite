@@ -21,7 +21,7 @@ const name = `${count} ${personLabel}`;
 
 <img
   src={`/portion-stickers/${count}.webp`}
-  srcset={imageSrcSet(localImageSources(`portion-sticker-${count}`, [320]))}
+  srcset={imageSrcSet(localImageSources(`portion-sticker-${count}`))}
   sizes={typeof size === 'number' ? `${size}px` : size}
   width="1254"
   height="1254"
