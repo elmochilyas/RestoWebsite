@@ -10,6 +10,10 @@
     {
       "pattern": "${PUBLIC_HOSTNAME}/*",
       "zone_name": "${CLOUDFLARE_ZONE_NAME}"
+    },
+    {
+      "pattern": "www.${CLOUDFLARE_ZONE_NAME}/*",
+      "zone_name": "${CLOUDFLARE_ZONE_NAME}"
     }
   ],
   "assets": {
