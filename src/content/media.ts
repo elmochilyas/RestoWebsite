@@ -8,6 +8,7 @@
  */
 import type { ImageMetadata } from 'astro'
 import type { HeatLevelId } from '../types/content'
+import { localImageSources } from '../lib/public/image-attributes'
 import heroGrilledChicken from '../assets/restaurant/hero/hero-grilled-chicken.webp'
 import grillFlames from '../assets/restaurant/atmosphere/grill-flames.webp'
 import heatLevelDouce from '../assets/restaurant/heat-levels/douce.webp'
@@ -31,12 +32,14 @@ const toSrc = (img: ImageMetadata | string): string =>
 export const heroMedia = {
   src: toSrc(heroGrilledChicken),
   alt: 'Flame-grilled chicken glowing over a charcoal grill',
+  sources: localImageSources('hero-grilled-chicken'),
   status: 'temporary-generated' as const,
 }
 
 export const atmosphereFlames = {
   src: toSrc(grillFlames),
   alt: 'Live flames rising over the grill',
+  sources: localImageSources('grill-flames'),
   status: 'temporary-generated' as const,
 }
 
@@ -44,77 +47,92 @@ export const heatLevelMedia = {
   douce: {
     src: toSrc(heatLevelDouce),
     alt: 'Stylized man exhaling a small warm ember trail',
+    sources: localImageSources('heat-douce'),
     status: 'temporary-generated' as const,
   },
   moyenne: {
     src: toSrc(heatLevelMoyenne),
     alt: 'Stylized man exhaling a stronger glowing heat stream',
+    sources: localImageSources('heat-moyenne'),
     status: 'temporary-generated' as const,
   },
   forte: {
     src: toSrc(heatLevelForte),
     alt: 'Stylized man reacting to heat while breathing a strong flame',
+    sources: localImageSources('heat-forte'),
     status: 'temporary-generated' as const,
   },
   'tres-forte': {
     src: toSrc(heatLevelTresForte),
     alt: 'Stylized man with an intense expression breathing a large burst of fire',
+    sources: localImageSources('heat-tres-forte'),
     status: 'temporary-generated' as const,
   },
-} satisfies Record<HeatLevelId, { src: string; alt: string; status: 'temporary-generated' }>
+} satisfies Record<HeatLevelId, { src: string; alt: string; sources: ReturnType<typeof localImageSources>; status: 'temporary-generated' }>
 
 export const dishMedia = {
   'chicken-and-rice': {
     src: toSrc(chickenRice),
     alt: 'Grilled chicken with rice and salad',
+    sources: localImageSources('chicken-rice'),
   },
   'the-wrapster': {
     src: toSrc(chickenWrap),
     alt: 'Grilled chicken wrap with fresh fillings',
+    sources: localImageSources('chicken-wrap'),
   },
   'flamin-wings': {
     src: toSrc(periPeriWings),
-    alt: 'Char-grilled chicken wings with a creamy dipping sauce',
+    alt: 'Ailes de poulet grillées à la flamme, nappées de sauce péri-péri',
+    sources: localImageSources('peri-peri-wings'),
   },
   'mega-feast': {
     src: toSrc(feastPlatter),
     alt: 'Large platter of flame-grilled chicken with sides',
+    sources: localImageSources('feast-platter'),
   },
   'duo': {
     src: toSrc(gallerySharedTable),
     alt: 'Plateau Duo de poulet braisé aux épices péri-péri avec frites et sauces',
+    sources: localImageSources('shared-table'),
   },
-} satisfies Record<string, { src: string; alt: string }>
+} satisfies Record<string, { src: string; alt: string; sources: ReturnType<typeof localImageSources> }>
 
 export const galleryMedia = {
   grillFlamesChicken: {
     src: toSrc(galleryGrillFlamesChicken),
-    alt: 'Flame-grilled chicken cooking over an open charcoal grill',
+    alt: 'Poulet grillé à la flamme sur un barbecue au charbon',
+    sources: localImageSources('grill-flames-chicken'),
     status: 'temporary-generated' as const,
   },
   chefGrillingChicken: {
     src: toSrc(galleryChefGrillingChicken),
-    alt: 'Chef turning grilled chicken over open flames with metal tongs',
+    alt: 'Chef retournant un morceau de poulet grillé au-dessus des flammes',
+    sources: localImageSources('chef-grilling-chicken'),
     status: 'temporary-generated' as const,
   },
   charredChickenCloseup: {
     src: toSrc(galleryCharredChickenCloseup),
-    alt: 'Close-up of grilled chicken with caramelized charred edges',
+    alt: 'Gros plan sur un poulet grillé aux marques de braise caramélisées',
+    sources: localImageSources('charred-chicken-closeup'),
     status: 'temporary-generated' as const,
   },
   sharedTable: {
     src: toSrc(gallerySharedTable),
-    alt: 'Shared table with grilled chicken, fries, rice, salad and sauces',
+    alt: 'Table partagée avec poulet grillé, frites, riz, salade et sauces',
+    sources: localImageSources('shared-table'),
     status: 'temporary-generated' as const,
   },
   periPeriSauces: {
     src: toSrc(galleryPeriPeriSauces),
-    alt: 'Selection of sauces and dips served beside grilled food',
+    alt: 'Sélection de sauces et de trempettes servies avec des plats grillés',
+    sources: localImageSources('peri-peri-sauces'),
     status: 'temporary-generated' as const,
   },
   restaurantAtmosphere: {
     src: toSrc(galleryRestaurantAtmosphere),
-    alt: 'Warm restaurant dining scene with grilled food and guests',
+    alt: 'Salle chaleureuse du restaurant avec plats grillés et convives',
+    sources: localImageSources('restaurant-atmosphere'),
     status: 'temporary-generated' as const,
   },
-} satisfies Record<string, { src: string; alt: string; status: 'temporary-generated' }>
+} satisfies Record<string, { src: string; alt: string; sources: ReturnType<typeof localImageSources>; status: 'temporary-generated' }>

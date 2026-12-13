@@ -75,6 +75,7 @@ function resolveImage(
       image: local.src,
       imageAlt: imageAlt || local.alt,
       imageStatus: media.verificationStatus === 'verified' ? 'verified' : 'temporary-generated',
+      imageSources: local.sources,
     }
   }
   if (uploaded) {

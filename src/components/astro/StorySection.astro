@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import type { StoryContent } from '../../lib/public/site-content';
 import { atmosphereFlames, galleryMedia } from '../../content/media';
+import { imageSrcSet, MENU_IMAGE_SIZES } from '../../lib/public/image-attributes';
 import Container from '../ui/Container.astro';
 
 interface Props {
@@ -32,14 +33,14 @@ const chapterIcons = [Leaf, Flame, Sparkles];
     <div class="story-layout">
       <div class="story-visual">
         <figure class="story-photo">
-          <img src={content.image?.src ?? atmosphereFlames.src} srcset={content.image?.sources ? content.image.sources.map((source) => `${source.src} ${source.width}w`).join(', ') : undefined} sizes={content.image?.sources ? '(min-width: 1024px) 40vw, 100vw' : undefined} width={content.image?.width ?? 800} height={content.image?.height ?? 960} alt={content.image?.alt ?? dict.story.imageFallbackAlt} loading="lazy" decoding="async" />
+          <img src={content.image?.src ?? atmosphereFlames.src} srcset={imageSrcSet(content.image?.sources ?? atmosphereFlames.sources)} sizes={content.image?.sources || atmosphereFlames.sources ? '(min-width: 1024px) 40vw, 100vw' : undefined} width={content.image?.width ?? 800} height={content.image?.height ?? 960} alt={content.image?.alt ?? dict.story.imageFallbackAlt} loading="lazy" decoding="async" />
           <div class="story-seal" aria-hidden="true">
             <span>{dict.story.sealTop}</span><Flame className="size-7" /><strong>{dict.story.sealBottom}</strong>
           </div>
           <figcaption><span class="story-photo-kicker">{dict.story.photoKicker}</span><span class="story-photo-quote">{dict.story.photoQuoteLine1}<br />{dict.story.photoQuoteLine2}</span></figcaption>
         </figure>
         <figure class="story-detail">
-          <img src={galleryMedia.charredChickenCloseup.src} alt={dict.story.detailAlt} loading="lazy" decoding="async" width="320" height="320" />
+          <img src={galleryMedia.charredChickenCloseup.src} srcset={imageSrcSet(galleryMedia.charredChickenCloseup.sources)} sizes={MENU_IMAGE_SIZES} alt={dict.story.detailAlt} loading="lazy" decoding="async" width="320" height="320" />
           <figcaption>{dict.story.detailCaption}</figcaption>
         </figure>
         <p class="story-location"><MapPin className="size-3.5" aria-hidden="true" /> {dict.story.locationCaption}</p>

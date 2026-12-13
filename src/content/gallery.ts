@@ -14,21 +14,25 @@ export const gallerySection = {
 export const galleryReels: GalleryReel[] = [
   {
     id: 'reel-flame', poster: galleryMedia.grillFlamesChicken.src,
+    posterSources: galleryMedia.grillFlamesChicken.sources,
     alt: galleryMedia.grillFlamesChicken.alt,
     title: 'Tout feu.', subtitle: 'Là où le goût commence.', objectPosition: '55% center',
   },
   {
     id: 'reel-grill', poster: galleryMedia.chefGrillingChicken.src,
+    posterSources: galleryMedia.chefGrillingChicken.sources,
     alt: galleryMedia.chefGrillingChicken.alt,
     title: 'Tout le geste.', subtitle: 'Le grill donne le rythme.', objectPosition: '60% center',
   },
   {
     id: 'reel-chicken', poster: galleryMedia.charredChickenCloseup.src,
+    posterSources: galleryMedia.charredChickenCloseup.sources,
     alt: galleryMedia.charredChickenCloseup.alt,
     title: 'Tout le goût.', subtitle: 'Doré. Braisé. Péri-péri.', objectPosition: 'center',
   },
   {
     id: 'reel-sauces', poster: galleryMedia.periPeriSauces.src,
+    posterSources: galleryMedia.periPeriSauces.sources,
     alt: galleryMedia.periPeriSauces.alt,
     title: 'Votre touche.', subtitle: 'À chacun son intensité.', objectPosition: '55% center',
   },
@@ -36,9 +40,11 @@ export const galleryReels: GalleryReel[] = [
 
 export const galleryPhotos = [
   { id: 'gallery-place', image: galleryMedia.restaurantAtmosphere.src,
+    sources: galleryMedia.restaurantAtmosphere.sources,
     alt: galleryMedia.restaurantAtmosphere.alt, caption: 'L’esprit du lieu.',
     label: '01 / L’AMBIANCE', objectPosition: '68% center' },
   { id: 'gallery-table', image: galleryMedia.sharedTable.src,
+    sources: galleryMedia.sharedTable.sources,
     alt: galleryMedia.sharedTable.alt, caption: 'Les bons moments se partagent.',
     label: '02 / À TABLE', objectPosition: 'center' },
 ]

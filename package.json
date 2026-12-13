@@ -33,6 +33,7 @@
     "deploy:dry-run": "wrangler deploy --dry-run --outdir .wrangler/dry-run/public --config dist/server/wrangler.json && wrangler deploy --dry-run --outdir .wrangler/dry-run/admin --config admin/dist/server/wrangler.json",
     "audit:prod": "npm audit --omit=dev",
     "media:optimize": "node scripts/optimize-media.mjs",
+    "media:responsive": "node scripts/generate-responsive-media.mjs",
     "repair:compiler": "npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.5.3"
   },
   "dependencies": {

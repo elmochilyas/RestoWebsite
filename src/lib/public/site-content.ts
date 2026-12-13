@@ -16,6 +16,7 @@ import {
 } from '../../content/media'
 import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
 import { verifiedDishAlt } from './media-alt'
+import { localImageSources } from './image-attributes'
 import type {
   FlavorId,
   FlavorItem,
@@ -225,20 +226,20 @@ const DAY_NAMES: OpeningHour['day'][] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ]
 
-const LOCAL_MEDIA: Record<string, { src: string; alt: string }> = {
-  'media-hero-grilled-chicken': { src: heroMedia.src, alt: heroMedia.alt },
-  'media-atmosphere-flames': { src: atmosphereFlames.src, alt: atmosphereFlames.alt },
-  'media-gallery-grill-flames-chicken': { src: galleryMedia.grillFlamesChicken.src, alt: galleryMedia.grillFlamesChicken.alt },
-  'media-gallery-chef-grilling-chicken': { src: galleryMedia.chefGrillingChicken.src, alt: galleryMedia.chefGrillingChicken.alt },
-  'media-gallery-charred-chicken-closeup': { src: galleryMedia.charredChickenCloseup.src, alt: galleryMedia.charredChickenCloseup.alt },
-  'media-gallery-shared-table': { src: galleryMedia.sharedTable.src, alt: galleryMedia.sharedTable.alt },
-  'media-gallery-peri-peri-sauces': { src: galleryMedia.periPeriSauces.src, alt: galleryMedia.periPeriSauces.alt },
-  'media-gallery-restaurant-atmosphere': { src: galleryMedia.restaurantAtmosphere.src, alt: galleryMedia.restaurantAtmosphere.alt },
-  'media-flavor-very-spicy': { src: '/flavors/very-spicy.png', alt: 'Piment très piquant aux flammes ardentes' },
-  'media-flavor-medium-spicy': { src: '/flavors/medium-spicy.png', alt: 'Piment moyennement épicé et flammes douces' },
-  'media-flavor-mango': { src: '/flavors/mango.png', alt: 'Mangue tropicale mûre et dés de mangue juteux' },
-  'media-flavor-barbecue': { src: '/flavors/barbecue.png', alt: 'Poulet grillé à la sauce barbecue fumée' },
-  'media-flavor-lemon-lime': { src: '/flavors/lemon-lime.png', alt: 'Citrons jaunes et verts frais avec éclats de jus' },
+const LOCAL_MEDIA: Record<string, { src: string; alt: string; sources?: PublicImageSource[] }> = {
+  'media-hero-grilled-chicken': { src: heroMedia.src, alt: heroMedia.alt, sources: heroMedia.sources },
+  'media-atmosphere-flames': { src: atmosphereFlames.src, alt: atmosphereFlames.alt, sources: atmosphereFlames.sources },
+  'media-gallery-grill-flames-chicken': { src: galleryMedia.grillFlamesChicken.src, alt: galleryMedia.grillFlamesChicken.alt, sources: galleryMedia.grillFlamesChicken.sources },
+  'media-gallery-chef-grilling-chicken': { src: galleryMedia.chefGrillingChicken.src, alt: galleryMedia.chefGrillingChicken.alt, sources: galleryMedia.chefGrillingChicken.sources },
+  'media-gallery-charred-chicken-closeup': { src: galleryMedia.charredChickenCloseup.src, alt: galleryMedia.charredChickenCloseup.alt, sources: galleryMedia.charredChickenCloseup.sources },
+  'media-gallery-shared-table': { src: galleryMedia.sharedTable.src, alt: galleryMedia.sharedTable.alt, sources: galleryMedia.sharedTable.sources },
+  'media-gallery-peri-peri-sauces': { src: galleryMedia.periPeriSauces.src, alt: galleryMedia.periPeriSauces.alt, sources: galleryMedia.periPeriSauces.sources },
+  'media-gallery-restaurant-atmosphere': { src: galleryMedia.restaurantAtmosphere.src, alt: galleryMedia.restaurantAtmosphere.alt, sources: galleryMedia.restaurantAtmosphere.sources },
+  'media-flavor-very-spicy': { src: '/flavors/very-spicy.png', alt: 'Piment très piquant aux flammes ardentes', sources: localImageSources('flavor-very-spicy', [320]) },
+  'media-flavor-medium-spicy': { src: '/flavors/medium-spicy.png', alt: 'Piment moyennement épicé et flammes douces', sources: localImageSources('flavor-medium-spicy', [320]) },
+  'media-flavor-mango': { src: '/flavors/mango.png', alt: 'Mangue tropicale mûre et dés de mangue juteux', sources: localImageSources('flavor-mango', [320]) },
+  'media-flavor-barbecue': { src: '/flavors/barbecue.png', alt: 'Poulet grillé à la sauce barbecue fumée', sources: localImageSources('flavor-barbecue', [320]) },
+  'media-flavor-lemon-lime': { src: '/flavors/lemon-lime.png', alt: 'Citrons jaunes et verts frais avec éclats de jus', sources: localImageSources('flavor-lemon-lime', [320]) },
 }
 
 const DEFAULT_SEO: Record<'home' | 'menu', SeoContent> = {
@@ -302,7 +303,7 @@ function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOC
   const local = LOCAL_MEDIA[media.id]
   const src = media.publicKey || local?.src || media.placeholderKey || '/media/placeholder.svg'
   const sources = (media.variants ?? [])
-    .filter((variant) => variant.kind === 'image' && variant.publicKey && variant.width)
+    .filter((variant) => (variant.kind === 'image' || (media.kind === 'video' && variant.kind === 'poster')) && variant.publicKey && variant.width)
     .map((variant) => ({
       src: variant.publicKey,
       width: variant.width!,
@@ -319,7 +320,7 @@ function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOC
     src,
     alt: verifiedAlt || localizedAlt || media.altText || local?.alt || '',
     status: media.verificationStatus,
-    sources: sources.length > 0 ? sources : undefined,
+    sources: sources.length > 0 ? sources : local?.sources,
     provenance: media.provenance,
     width: media.width ?? null,
     height: media.height ?? null,
@@ -336,6 +337,7 @@ function imageForAssetId(assetId: string | null, fallbackAlt = ''): PublicImage 
     src: local?.src || '/media/placeholder.svg',
     alt: local?.alt || fallbackAlt,
     status: 'generated-placeholder',
+    sources: local?.sources,
   }
 }
 
@@ -650,7 +652,7 @@ function mapGallery(
     photos.push({
       id: item.id,
       image: image.src,
-      alt: translatedAlt || image.alt || legacyPhoto?.alt || '',
+      alt: translatedAlt || legacyPhoto?.alt || image.alt || '',
       caption: caption || legacyPhoto?.caption || '',
       label: title || legacyPhoto?.label || '',
       objectPosition: item.objectPosition,

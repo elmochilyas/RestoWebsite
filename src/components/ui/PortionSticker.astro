@@ -1,6 +1,7 @@
 ---
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
+import { imageSrcSet, localImageSources } from '../../lib/public/image-attributes';
 
 export interface Props {
   count: 1 | 2 | 3 | 4;
@@ -20,6 +21,8 @@ const name = `${count} ${personLabel}`;
 
 <img
   src={`/portion-stickers/${count}.webp`}
+  srcset={imageSrcSet(localImageSources(`portion-sticker-${count}`, [320]))}
+  sizes={typeof size === 'number' ? `${size}px` : size}
   width="1254"
   height="1254"
   alt={name}

@@ -1,4 +1,5 @@
 import type { FlavorItem } from '../types/content';
+import { localImageSources } from '../lib/public/image-attributes';
 
 export const flavorShowcaseSection = {
   eyebrow: 'Nos 5 Saveurs',
@@ -21,6 +22,7 @@ export const flavorItems: FlavorItem[] = [
     },
     image: '/flavors/very-spicy.png',
     imageAlt: 'Piment très piquant aux flammes ardentes',
+    imageSources: localImageSources('flavor-very-spicy', [320]),
   },
   {
     id: 'medium-spicy',
@@ -37,6 +39,7 @@ export const flavorItems: FlavorItem[] = [
     },
     image: '/flavors/medium-spicy.png',
     imageAlt: 'Piment moyennement épicé et flammes douces',
+    imageSources: localImageSources('flavor-medium-spicy', [320]),
   },
   {
     id: 'mango',
@@ -53,6 +56,7 @@ export const flavorItems: FlavorItem[] = [
     },
     image: '/flavors/mango.png',
     imageAlt: 'Mangue tropicale mûre et dés de mangue juteux',
+    imageSources: localImageSources('flavor-mango', [320]),
   },
   {
     id: 'barbecue',
@@ -69,6 +73,7 @@ export const flavorItems: FlavorItem[] = [
     },
     image: '/flavors/barbecue.png',
     imageAlt: 'Poulet grillé à la sauce barbecue fumée',
+    imageSources: localImageSources('flavor-barbecue', [320]),
   },
   {
     id: 'lemon-lime',
@@ -85,5 +90,6 @@ export const flavorItems: FlavorItem[] = [
     },
     image: '/flavors/lemon-lime.png',
     imageAlt: 'Citrons jaunes et verts frais avec éclats de jus',
+    imageSources: localImageSources('flavor-lemon-lime', [320]),
   },
 ];
