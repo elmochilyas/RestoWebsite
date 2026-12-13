@@ -2,6 +2,7 @@
 import { menuCategories as fallbackCategories } from '../../content';
 import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
+import { CATEGORY_IMAGE_SIZES, imageSrcSet, localImageSources } from '../../lib/public/image-attributes';
 import type { MenuCategory } from '../../types/content';
 
 interface Props {
@@ -47,6 +48,8 @@ const menuCategories = categories;
             >
               <img
                 src={`/categories/${category.id}.webp`}
+                srcset={imageSrcSet(localImageSources(`category-${category.id}`))}
+                sizes={CATEGORY_IMAGE_SIZES}
                 alt=""
                 width="88"
                 height="88"
