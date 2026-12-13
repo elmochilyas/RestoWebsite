@@ -123,7 +123,6 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
     </div>
   </div>
 </div>
-
 <div data-mobile-dock hidden class="mobile-action-dock lg:hidden">
   <nav aria-label={dict.nav.quickActionsAria} class="mobile-action-dock-inner">
     <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order nav-action-dock" aria-label={dict.nav.orderGlovoAria}><span class="nav-action-icon text-lg font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.glovoDeliveryCaption}</span><span>{dict.nav.orderShort}</span></span></a>
@@ -131,72 +130,3 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
   </nav>
 </div>
 
-<script>
-  const header = document.querySelector('[data-site-header]');
-  const shell = document.querySelector('[data-header-shell]');
-  const trigger = document.querySelector('[data-menu-trigger]');
-  const dialog = document.querySelector('[data-mobile-dialog]');
-  const closeButtons = [...document.querySelectorAll('[data-menu-close]')];
-  const dock = document.querySelector('[data-mobile-dock]');
-  const hero = document.getElementById('hero');
-  const footer = document.getElementById('site-footer');
-  let lastFocus: HTMLElement | null = null;
-  let heroVisible = Boolean(hero);
-  let footerVisible = false;
-
-  const syncScroll = () => shell?.classList.toggle('is-scrolled', window.scrollY > 20);
-  const syncDock = () => {
-    const mobile = window.matchMedia('(max-width: 1023px)').matches;
-    dock?.toggleAttribute('hidden', !(mobile && !heroVisible && !footerVisible && dialog?.hasAttribute('hidden')));
-  };
-  const closeMenu = (restoreFocus = true) => {
-    if (!dialog || dialog.hasAttribute('hidden')) return;
-    dialog.setAttribute('hidden', '');
-    trigger?.setAttribute('aria-expanded', 'false');
-    header?.removeAttribute('aria-hidden');
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-    syncDock();
-    if (restoreFocus && lastFocus instanceof HTMLElement) lastFocus.focus();
-  };
-  const openMenu = () => {
-    if (!dialog) return;
-    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialog.removeAttribute('hidden');
-    trigger?.setAttribute('aria-expanded', 'true');
-    header?.setAttribute('aria-hidden', 'true');
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    syncDock();
-    dialog.querySelector<HTMLElement>('button, a')?.focus();
-  };
-
-  trigger?.addEventListener('click', openMenu);
-  closeButtons.forEach((button) => button.addEventListener('click', () => closeMenu(button.tagName === 'A' ? false : true)));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu();
-  });
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (target instanceof Element && target.closest('[data-menu-link]')) closeMenu(false);
-  });
-  window.addEventListener('scroll', syncScroll, { passive: true });
-  window.addEventListener('resize', syncDock, { passive: true });
-  syncScroll();
-
-  if (hero) new IntersectionObserver(([entry]) => { heroVisible = Boolean(entry?.isIntersecting); syncDock(); }, { threshold: 0.15 }).observe(hero);
-  if (footer) new IntersectionObserver(([entry]) => { footerVisible = Boolean(entry?.isIntersecting); syncDock(); }, { rootMargin: '0px 0px 80px 0px' }).observe(footer);
-
-  if (location.pathname === '/' || location.pathname === '/en' || location.pathname === '/ar') {
-    const sectionLinks = [...document.querySelectorAll('[data-section-id]')];
-    const sections = sectionLinks.map((link) => document.getElementById(link.getAttribute('data-section-id') || '')).filter((section): section is HTMLElement => section instanceof HTMLElement);
-    if (sections.length) {
-      const sectionObserver = new IntersectionObserver((entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (!visible) return;
-        sectionLinks.forEach((link) => link.toggleAttribute('aria-current', link.getAttribute('data-section-id') === visible.target.id));
-      }, { rootMargin: '-20% 0px -60% 0px' });
-      sections.forEach((section) => sectionObserver.observe(section));
-    }
-  }
-</script>

@@ -105,23 +105,3 @@ const [addressLine, ...addressRest] = restaurant.address.split(',').map((line) =
     </div>
   </Container>
 </section>
-
-<script>
-  // Highlight the restaurant's local day without claiming live opening status.
-  function highlightVisitDay() {
-    const today = new Intl.DateTimeFormat('en-US', {
-      weekday: 'long', timeZone: 'Africa/Casablanca',
-    }).format(new Date()).toLowerCase();
-    document.querySelectorAll<HTMLElement>('#visit [data-opening-day]').forEach((row) => {
-      const isToday = row.dataset.openingDay === today;
-      row.toggleAttribute('data-today', isToday);
-      const label = row.querySelector<HTMLElement>('[data-today-label]');
-      if (label) label.hidden = !isToday;
-    });
-  }
-  highlightVisitDay();
-  window.setInterval(highlightVisitDay, 60_000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) highlightVisitDay();
-  });
-</script>

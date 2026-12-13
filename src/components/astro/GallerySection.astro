@@ -34,7 +34,7 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
       </div>
       <div class="gallery-heading-aside">
         <p>{dict.gallery.intro}</p>
-        <a class="gallery-instagram" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.gallery.instagramAria}><SiInstagram className="size-4" aria-hidden="true" /><span>@africanaperiperigrill</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
+        <a class="gallery-instagram" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.gallery.instagramAria}><SiInstagram className="size-4" aria-hidden="true" /><span>@periperigrill</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
       </div>
     </header>
 
@@ -61,7 +61,7 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
             data-image={reel.poster} data-captions={reel.captions?.src}
             data-captions-lang={reel.captions?.language} data-captions-label={reel.captions?.label}
             aria-label={`${dict.gallery.enlargePhotoAria} : ${reel.title}`}>
-            <img src={reel.poster} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
+            <img src={reel.poster} srcset={imageSrcSet(reel.posterSources)} sizes={reel.posterSources ? '(min-width: 1024px) 25vw, 87vw' : undefined} alt={reel.alt} width="540" height="960" loading="lazy" decoding="async" style={`object-position: ${reel.objectPosition ?? 'center'}`} />
             <span class="gallery-reel-top"><span class="gallery-frame-number">{dict.gallery.momentPrefix} {String(index + 1).padStart(2, '0')}</span><span class="gallery-media-type"><Camera className="size-3" aria-hidden="true" />{dict.gallery.photoLabel}</span></span>
             <span class="gallery-reel-caption"><span class="gallery-reel-open" aria-hidden="true"><ArrowUpRight className="size-5" /></span><strong>{reel.title}</strong><span lang={captionLanguage(reel.subtitle)}>{reel.subtitle}</span></span>
           </a>
@@ -91,7 +91,3 @@ const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : 
   </dialog>
 </section>
 
-<script>
-  import { setupGallery } from '../../lib/gallery';
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(setupGallery);
-</script>

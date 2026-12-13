@@ -1,5 +1,8 @@
 ---
 import '../styles/index.css';
+import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import arabic600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url';
+import arabic700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url';
 import BaseHead from '../components/seo/BaseHead.astro';
 import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
 import SkipLink from '../components/ui/SkipLink.astro';
@@ -29,6 +32,7 @@ const {
   availableLocales = [DEFAULT_LOCALE],
 } = Astro.props;
 const dir = getLocaleDirection(locale);
+const isArabic = locale === 'ar';
 const socialCandidate = seo?.socialImage;
 const eligibleSocialImage = [socialCandidate, fallbackSocialImage].find(
   (candidate) =>
@@ -44,6 +48,11 @@ const socialImage = eligibleSocialImage?.src;
 <!doctype html>
 <html lang={locale} dir={dir} class="scroll-smooth">
   <head>
+    {isArabic && <>
+      <link rel="preload" href={arabic400} as="font" type="font/woff2" crossorigin />
+      <link rel="preload" href={arabic600} as="font" type="font/woff2" crossorigin />
+      <link rel="preload" href={arabic700} as="font" type="font/woff2" crossorigin />
+    </>}
     <BaseHead
       title={seo?.title ?? title}
       description={seo?.description ?? description}
@@ -69,5 +78,6 @@ const socialImage = eligibleSocialImage?.src;
   <body class="bg-coal-950 font-body text-cream antialiased selection:bg-peri-red selection:text-cream">
     <SkipLink locale={locale} />
     <slot />
+    <script src="../scripts/public-ui.ts"></script>
   </body>
 </html>
