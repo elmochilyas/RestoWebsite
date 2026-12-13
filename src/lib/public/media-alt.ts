@@ -12,6 +12,10 @@ const DISH_ALT_TEXT = [
     alt: 'Morceaux de poulet grillé servis sur un lit de riz épicé',
   },
   {
+    pattern: /flamin\s*wings|peri\s*wings/i,
+    alt: 'Ailes de poulet grillées à la flamme, nappées de sauce péri-péri',
+  },
+  {
     pattern: /duo\s*grilled\s*chicken|grilled\s*chicken\s*platter/i,
     alt: 'Plateau Duo de poulet braisé aux épices péri-péri avec frites et sauces',
   },
