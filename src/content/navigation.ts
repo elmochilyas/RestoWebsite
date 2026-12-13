@@ -72,9 +72,9 @@ export const navLinks = [
     id: 'visit', number: '05', label: 'VISITE', href: '/#visit',
     labels: { fr: 'VISITE', en: 'VISIT', ar: 'زيارتنا' },
     subtitles: {
-      fr: 'Agadir Bay · horaires à confirmer',
-      en: 'Agadir Bay · hours to confirm',
-      ar: 'خليج أكادير · ساعات العمل قيد التأكيد',
+      fr: 'Agadir Bay',
+      en: 'Agadir Bay',
+      ar: 'خليج أكادير',
     },
     target: { kind: 'section', path: '/', sectionId: 'visit' },
   },
