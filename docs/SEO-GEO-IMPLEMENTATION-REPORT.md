@@ -14,7 +14,7 @@ The public map CSP was narrowed to the actual Google Maps host used by the ifram
 
 ## Scope and evidence boundaries
 
-Evidence combines source inspection, local build/test output, a read-only HTTP check of the live site, a live browser check of the map, authenticated Wrangler deployment output and Lighthouse lab runs against the homepage. Search Console, Google Business Profile and GA4 were not authenticated in this task, so their current ownership, indexing, field data and configuration are not claimed as verified.
+Evidence combines source inspection, local build/test output, a read-only HTTP check of the live site, live browser checks, authenticated Wrangler deployment output, authenticated Google-services checks and Lighthouse lab runs against the homepage. The original implementation did not authenticate Search Console, Google Business Profile or GA4; the final operational verification is recorded in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
 
 The structured-data approach follows Google’s localized-version guidance—reciprocal alternates and visible language remain part of the existing page model—and the Schema.org `Menu` model’s `hasMenuSection`/`hasMenuItem` relationships. See [Google localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) and [Schema.org Menu](https://schema.org/Menu).
 
@@ -200,21 +200,15 @@ The href, accessible-name, ARIA-list and console-error checks are clean in the f
 
 ## Search Console and GBP handoff
 
-### Search Console owner actions
+### Search Console final status
 
-No authenticated Search Console action was taken. After the owner confirms the intended property:
-
-1. Verify the `periperi.ma` Domain property, or use the correct URL-prefix property.
-2. Submit `https://periperi.ma/sitemap.xml`.
-3. Inspect the six localized URLs and record indexing, canonical selection, hreflang and Core Web Vitals status.
-4. Request indexing only after the approved metadata and deployment revision are live.
-5. Recheck rich-result/structured-data reports after Google recrawls the menu pages.
+The authenticated Google session added and verified the `periperi.ma` Domain property through DNS, submitted `https://periperi.ma/sitemap.xml`, and inspected all six public routes. Google reported six discovered pages and each inspected route as being on Google. No indexing request was made while owner-approved media and metadata remain pending. Full evidence is in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
 
 Google’s [Search Essentials](https://developers.google.com/search/docs/essentials) and [LocalBusiness structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) should remain the reference for owner-side validation; structured data does not guarantee a rich result.
 
 ### GBP parity checklist
 
-The following values are present on the website’s published snapshot and should be compared manually with the owned Google Business Profile. GBP ownership and exact listing values were not authenticated:
+The authenticated Google session located the existing owner-managed listing. No duplicate profile or public field change was saved. The following values remain the website-side reconciliation record:
 
 | Field | Website value to reconcile |
 |---|---|
@@ -231,12 +225,12 @@ The owner should verify the correct existing listing, avoid creating a duplicate
 
 ## GA4 readiness
 
-GA4 was not activated because no approved Measurement ID, consent decision or analytics authorization was supplied. The owner-approved event plan should cover `page_view`, `menu_view`, phone click, directions click, Glovo click, WhatsApp click, Instagram click and language switch. Exclude admin/staging traffic and confirm consent/privacy behavior before adding a Measurement ID.
+An existing GA4 account/property and web stream were inspected. Google reported no received data, and the website remains intentionally untagged. GA4 was not activated because no explicit analytics/privacy approval was supplied. The owner-approved event plan should cover `page_view`, `menu_view`, phone click, directions click, Glovo click, WhatsApp click, Instagram click and language switch. Exclude admin/staging traffic and confirm consent/privacy behavior before adding a Measurement ID.
 
 ## Repository, deployment and security gate
 
 - Remote: `https://github.com/elmochilyas/RestoWebsite`; GitHub reports the repository as `PUBLIC`, with `main` as the default branch. This matches the repository supplied in the release brief.
-- Current release commit: `e2b951a`.
+- Original SEO/GEO release commit: `e2b951a`; current deployed technical-polish code: `a6abf31`; documentation follow-up: `a74f768`.
 - The release commit was pushed to `main` and deployed after exact-SHA CI passed.
 - `npm run deploy:dry-run` passed for both public and admin bundles.
 - The two pre-existing ignored deployment configuration files were not tracked, had no Git-history entries, did not appear in `dist`, `admin/dist` or dry-run bundle files, and were not reachable at their corresponding public paths. They were moved out of the worktree into a protected local configuration directory without logging their contents. No API token/private-key pattern was found.
@@ -259,14 +253,25 @@ Passed:
 - Live browser verification of map rendering and direct fallback.
 - Anonymous checks of deployment-config paths returned 404 on the public host; the admin-host checks redirected to the access gate.
 
-The previous privacy blocker is resolved. No code release blocker remains in the local or production verification suite. The remaining actions are owner-dependent media confirmation, content approval and external-property setup. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
+The previous privacy blocker is resolved. No code release blocker remains in the local or production verification suite. The remaining actions are owner-dependent media confirmation, content approval, Business Profile public edits and GA4 privacy approval. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
 
 ## Owner approval and next actions
 
 1. In **Media**, individually confirm the 30 evidence-backed menu photographs through the owner-confirmation workflow, then preview and publish. Leave the 24-item missing-photo inventory and all ambiguous/unreferenced records untouched.
 2. Approve the three localized menu title/description replacements above, then publish them through the existing admin publication workflow if desired.
 3. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
-4. Complete Search Console: sign in at [Google Search Console](https://search.google.com/search-console), verify the `periperi.ma` Domain property, submit `https://periperi.ma/sitemap.xml`, and inspect the six URLs. Required access: the domain/DNS or existing verified property owner.
-5. Complete GBP parity: sign in at [Google Business Profile](https://business.google.com/), verify the existing Peri Peri Grill listing, reconcile name/address/phone/hours/menu/website and avoid duplicates. Required access: the verified Business Profile manager.
-6. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), create/select the property and provide the Measurement ID plus consent/privacy approval. GA4 remains intentionally inactive.
+4. Complete the owner approval and publication of the prepared metadata through the supported admin workflow; then optionally request indexing for the affected menu routes.
+5. Complete GBP parity only after owner confirmation: correct the website/menu links if desired, and reconcile any approved description/photos without creating a duplicate listing.
+6. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), reuse the existing property if appropriate and provide consent/privacy approval. GA4 remains intentionally inactive.
 7. If desired, owner-review the remaining image byte savings in the dashboard using new source files and an explicit visual-quality decision; no media reprocessing is required for the current release.
+
+## Final operational verification — 14 December 2026
+
+- Current D1 publication pointer: `v5`, `site-v5.json`, published 13 December 2026. The 10 menu sections, 54 menu items and 75 MAD offers remain intact.
+- Media discrepancy confirmed by read-only production data: 30 menu-item image references are all `unverified`; 24 active menu items have no image pointer. No media record was changed. The 30 evidence-backed assignments and 24-item missing inventory remain in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md).
+- Localized SEO metadata: French and English live menu title/description duplication remains pending owner approval; Arabic does not contain the duplicated English phrase. Corrected FR/EN/AR values are preserved in the client handover and Google-services report.
+- Translation provenance: production English and Arabic translation rows currently report `reviewed`/`needs_review = 0` in the read-only data check. This pass issued no translation approval and does not convert machine-generated copy into human approval.
+- Search Console: the verified Domain property, accepted sitemap and six completed URL inspections are recorded in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
+- Business Profile: the existing managed listing was found; no public edit or photo upload was saved. The current website/menu links require owner confirmation before correction.
+- GA4: an existing property/web stream was found but reported no data; no website tracking or paid service was enabled.
+- Current production publication version and resource counts were preserved; no rollback, direct D1/R2/KV mutation, duplicate service, credential exposure or analytics activation occurred in this operational pass.

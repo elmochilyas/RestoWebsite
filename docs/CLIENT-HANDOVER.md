@@ -1,10 +1,13 @@
 # Peri Peri Grill — Client Handover
 
 **Prepared:** 14 December 2026 (Africa/Casablanca)
-**Current production release:** `e2b951a`
+**Current production code release:** `a6abf31` (the documentation follow-up is `a74f768`)
+**Current published content snapshot:** `v5` (`site-v5.json`), published 13 December 2026
 **Site:** [https://periperi.ma/](https://periperi.ma/)
 
 This handover contains operating instructions and owner decisions still required. It contains no passwords, tokens, private keys or recovery codes.
+
+The final Google-services evidence is recorded in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md). It contains statuses and redacted evidence only; it never contains credentials or verification values.
 
 ## Public website
 
@@ -19,7 +22,7 @@ The public sitemap is [https://periperi.ma/sitemap.xml](https://periperi.ma/site
 
 ## Administration
 
-Open the protected [administration dashboard](https://admin.periperi.ma/). The dashboard is protected by the configured access gate; use an approved administrator identity. Never share an administrator password or access token in a ticket, document, chat or source file.
+Open the protected [administration dashboard](https://admin.periperi.ma/). Unauthenticated requests redirect to the dashboard’s application email/password sign-in; the deployed configuration keeps the development-auth bypass disabled. The dashboard also remains behind the configured access boundary, whose identity-provider settings are maintained outside this repository. Use an approved administrator identity. Never share an administrator password or access token in a ticket, document, chat or source file.
 
 ### Menu items and prices
 
@@ -91,21 +94,15 @@ The website continues to show the legitimate, source-linked review excerpts and 
 
 ## Search Console
 
-An owner or verified domain administrator should:
-
-1. Verify the `periperi.ma` Domain property in [Google Search Console](https://search.google.com/search-console).
-2. Submit [https://periperi.ma/sitemap.xml](https://periperi.ma/sitemap.xml).
-3. Inspect all six localized URLs for indexing, canonical selection, hreflang and structured-data status.
-4. Request indexing only after approved metadata and content are published.
-5. Recheck after Google recrawls the menu pages; structured data does not guarantee a rich result.
+The `periperi.ma` Domain property was verified in the authenticated Google Search Console session through DNS. The production sitemap was submitted successfully and Google reported six discovered pages. All six public routes were inspected and reported as being on Google. No indexing request was sent; request indexing only after the owner approves and publishes the pending metadata/media changes. See the [Google-services setup report](GOOGLE-SERVICES-SETUP-REPORT.md) for the evidence record.
 
 ## Google Business Profile
 
-The owner or verified profile manager should use [Google Business Profile](https://business.google.com/) to confirm the existing listing rather than create a duplicate. Reconcile the published website values: Peri Peri Grill — Agadir Bay; Office Centre Agadir 80000 Morocco; `+212 609 470 316`; current hours; website and menu URLs; category; services; and approved authentic photographs. Keep holiday hours and delivery links current.
+The existing owner-managed listing was located in the authenticated Google session; no duplicate was created and no public field was saved. The observed name, address, phone, category and normal hours match the published website. The listing currently uses `http://periperi.ma/` as its website and `https://periperigrill.ma/menu/` as its menu link; an owner must approve changing these to `https://periperi.ma/` and `https://periperi.ma/menu`. The existing English description and photos were left untouched. Apply any description or authentic-photo change only after the owner confirms the exact content and images.
 
 ## Optional GA4
 
-GA4 is intentionally inactive. If the owner later approves analytics, create or select the property in [Google Analytics](https://analytics.google.com/analytics/web/), decide the consent/privacy behavior, provide the Measurement ID through the protected deployment configuration, exclude admin/staging traffic, and test `page_view`, menu view, phone, directions, Glovo, WhatsApp, Instagram and language-switch events. Do not add a paid service or enable tracking without that approval.
+An existing GA4 account/property was inspected and has a web stream, but Google reported no data received. The website remains intentionally untagged and no duplicate property, paid service or tracking activation was created. If the owner later approves analytics and privacy/consent behavior, use [Google Analytics](https://analytics.google.com/analytics/web/), provide the Measurement ID through protected deployment configuration, exclude admin/staging traffic, and test `page_view`, menu view, phone, directions, Glovo, WhatsApp, Instagram and language-switch events.
 
 ## Administrator setup and recovery
 
