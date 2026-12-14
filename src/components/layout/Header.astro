@@ -66,7 +66,7 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
           <span class="nav-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></span>
           <span>{dict.nav.findUs}</span>
         </a>
-        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order" aria-label={dict.nav.orderGlovoAria}>
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order">
           <span class="nav-action-icon text-[0.7rem] font-black" aria-hidden="true">G</span>
           <span>{dict.nav.orderGlovoStrong} <strong>Glovo</strong></span>
           <span class="nav-action-external" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 5h5v5M19 5l-9 9" /><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg></span>
@@ -74,7 +74,7 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
       </div>
 
       <div class="flex items-center gap-2 lg:hidden">
-        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" aria-label={dict.nav.orderGlovoAria} class="nav-action nav-action-order nav-action-mobile">
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order nav-action-mobile">
           <span class="nav-action-icon text-[0.7rem] font-black" aria-hidden="true">G</span>
           <span>{dict.nav.orderShort}</span>
         </a>
@@ -116,7 +116,7 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
       </div>
 
       <div class="space-y-3.5 border-t border-white/10 pt-5">
-        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" data-menu-close class="nav-action nav-action-order nav-action-card" aria-label={dict.nav.orderGlovoAria}>
+        <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" data-menu-close class="nav-action nav-action-order nav-action-card">
           <span class="nav-action-icon text-xl font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.deliveryCaption}</span><span>{dict.nav.orderGlovoStrong} <strong>Glovo</strong></span></span><span class="nav-action-external" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 5h5v5M19 5l-9 9" /><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg></span>
         </a>
         <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" data-menu-close class="nav-action nav-action-location nav-action-card" aria-label={dict.nav.mapsDirectionsAria}>
@@ -133,7 +133,7 @@ const isLinkActive = (item: (typeof navItems)[number]) => {
 </div>
 <div data-mobile-dock hidden class="mobile-action-dock lg:hidden">
   <nav aria-label={dict.nav.quickActionsAria} class="mobile-action-dock-inner">
-    <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order nav-action-dock" aria-label={dict.nav.orderGlovoAria}><span class="nav-action-icon text-lg font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.glovoDeliveryCaption}</span><span>{dict.nav.orderShort}</span></span></a>
+    <a href={restaurant.links.glovo} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-order nav-action-dock"><span class="nav-action-icon text-lg font-black" aria-hidden="true">G</span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.glovoDeliveryCaption}</span><span>{dict.nav.orderShort}</span></span></a>
     <a href={restaurant.links.maps} target="_blank" rel="noopener noreferrer" class="nav-action nav-action-location nav-action-dock" aria-label={dict.nav.mapsDirectionsAria}><span class="nav-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></span><span class="nav-action-copy"><span class="nav-action-caption">{dict.nav.locationCaptionShort}</span><span>{dict.nav.directionsShort}</span></span></a>
   </nav>
 </div>

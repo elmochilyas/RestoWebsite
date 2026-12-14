@@ -1,0 +1,129 @@
+# Peri Peri Grill — Client Handover
+
+**Prepared:** 14 December 2026 (Africa/Casablanca)
+**Current production release:** `e2b951a`
+**Site:** [https://periperi.ma/](https://periperi.ma/)
+
+This handover contains operating instructions and owner decisions still required. It contains no passwords, tokens, private keys or recovery codes.
+
+## Public website
+
+- [French home](https://periperi.ma/)
+- [French menu](https://periperi.ma/menu)
+- [English home](https://periperi.ma/en)
+- [English menu](https://periperi.ma/en/menu)
+- [Arabic home](https://periperi.ma/ar)
+- [Arabic menu](https://periperi.ma/ar/menu)
+
+The public sitemap is [https://periperi.ma/sitemap.xml](https://periperi.ma/sitemap.xml).
+
+## Administration
+
+Open the protected [administration dashboard](https://admin.periperi.ma/). The dashboard is protected by the configured access gate; use an approved administrator identity. Never share an administrator password or access token in a ticket, document, chat or source file.
+
+### Menu items and prices
+
+1. Open **Menu** and search for the item or select its category.
+2. Open the item, change only the intended name, description, availability, image or price fields, and save. Prices are entered in MAD/DH.
+3. Keep the existing 10 sections, 54 items, confirmed prices and 75 MAD offers unless the owner explicitly approves a menu change.
+4. Use the **Preview** link in the publication strip to inspect the draft. Visitors do not see a saved draft.
+5. Run the publication check at **Publication**, review warnings and publish only after the owner approves the complete change set.
+
+### Authentic menu photographs
+
+The production media evidence identifies 30 authentic menu-photo assignments. The menu items already point to those assignments, but each media record still needs the owner’s explicit confirmation before it can become a verified image in MenuItem JSON-LD.
+
+For each of the 30 confirmed assignments:
+
+1. Open **Media**, search for the assigned photograph and open its detail panel.
+2. Confirm that the photograph matches the source evidence and the named menu item.
+3. Set provenance to **Restaurant photo — owner confirmed**, tick the explicit owner-confirmation checkbox, and ensure the French alt text accurately describes the dish.
+4. Save the media record. It is a draft update; do not delete, archive or revoke the asset.
+5. In **Publication**, run the check, preview the menu, and publish the approved batch.
+
+Do this individually for the 30 assignments only. Do not bulk-verify all uploaded media, generated placeholders, unreferenced records or ambiguous candidates. The published JSON-LD will then emit `MenuItem.image` only for the verified, publicly reachable image records.
+
+The 30 evidence-backed assignments are recorded in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md), with the confirmed-assignment and original-source contact sheets in that same artifact folder.
+
+### Uploading photographs and videos
+
+Use **Media → Add media**. Choose the intended usage, provide a useful title, accurate alt text and provenance, then let the dashboard prepare the responsive files locally in the browser. Restaurant photographs are unverified by default. A temporary placeholder is never evidence of the restaurant.
+
+For video, upload MP4 H.264/AAC or WebM within the dashboard’s stated limit, review the generated poster and preview, and assign it to a gallery slot through the content editor. Keep video autoplay/mute behavior and captions intact. Publish only after the preview and publication check pass.
+
+### Opening hours and restaurant facts
+
+Open **Restaurant** to edit opening hours, address, phone, map link and other restaurant facts. Mark facts as verified only against an authoritative current source. Check holiday hours separately; the normal schedule currently shown on the published site is Monday–Thursday/Saturday/Sunday 12:00–02:00 and Friday 14:30–02:00.
+
+### Translations and localized SEO
+
+Open **Content** and select `FR`, `EN` or `AR`. Edit the localized fields in their locale view. The translation checklist identifies machine-generated and needs-review content; these must remain unapproved until a human fluent in the language checks meaning, names, prices, tone and right-to-left presentation.
+
+The prepared menu metadata is:
+
+| Route | Title | Description |
+|---|---|---|
+| `/menu` | `Carte \| Peri Peri Grill - Agadir Bay — Poulet grillé, burgers & wraps` | `Découvrez la carte de Peri Peri Grill à Agadir Bay : poulet grillé à la flamme, burgers, wraps, tacos, plateaux à partager et livraison sur Glovo.` |
+| `/en/menu` | `Menu \| Peri Peri Grill - Agadir Bay — Flame-Grilled Chicken` | `Explore Peri Peri Grill's Agadir Bay menu: flame-grilled chicken, sharing platters, burgers, wraps, tacos and Glovo delivery.` |
+| `/ar/menu` | `قائمة الطعام \| بيري بيري غريل — خليج أكادير` | `اكتشف قائمة بيري بيري غريل في خليج أكادير: دجاج مشوي على اللهب، أطباق للمشاركة، برغر، راب وتوصيل عبر Glovo.` |
+
+The French and English versions correct the duplicated “Agadir Bay” phrase. These values are prepared for owner approval and are not treated as approved translations until saved and published through the dashboard. Arabic, English and any machine-generated content require human approval; no machine translation has been falsely approved.
+
+### Preview, publish and restore
+
+- **Preview:** use the Preview link from Menu, Content or Restaurant, then check all six public-language equivalents when a change affects shared content.
+- **Publish:** open **Publication**, inspect the pending-change summary and warnings, open the confirmation dialog, and publish with a short change note. Publishing is the supported route for making approved drafts public.
+- **Restore:** open **Publication**, choose a previous published/superseded/rolled-back version in the rollback selector, confirm the target and current version, and record the reason. Verify the restored preview before any subsequent publication.
+
+Never edit the production database or object storage directly to bypass the dashboard’s version checks, audit trail or publication check.
+
+## Missing product photographs
+
+These 24 menu items have no unambiguous authentic product photograph in the supplied source evidence. They are intentionally untouched:
+
+`Loaded Box`; `Tender Bites (5 pcs)`; `Cheese Bites (5 pcs)`; `Onion Rings`; `Potato Wedges`; `Sauce Péri-Péri Mayo`; `Sauce Sweet Chili`; `Menu Burger Enfant`; `Menu Nuggets Enfant`; `Menu Strips Enfant`; `Milkshake Oreo`; `Milkshake Vanille`; `Milkshake Ferrero Rocher`; `Pepsi`; `Pepsi Max`; `Fanta Orange`; `Schweppes Citron`; `Sprite`; `Poms`; `Eau Minérale`; `Oulmès gazeuse`; `Jus d’Orange Frais`; `Quart de Poulet`; `Demi-Poulet`.
+
+Supply a clearly named original photograph for a missing item, then upload and review it through **Media**. Do not reuse an ambiguous candidate or mark a generated placeholder as authentic.
+
+## Reviews and structured data
+
+The website continues to show the legitimate, source-linked review excerpts and the display-only Google rating summary. The restaurant JSON-LD no longer emits a self-serving `aggregateRating` claim. Google’s [Local Business structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) and [review snippet guidance](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) should be checked before any future review-schema change.
+
+## Search Console
+
+An owner or verified domain administrator should:
+
+1. Verify the `periperi.ma` Domain property in [Google Search Console](https://search.google.com/search-console).
+2. Submit [https://periperi.ma/sitemap.xml](https://periperi.ma/sitemap.xml).
+3. Inspect all six localized URLs for indexing, canonical selection, hreflang and structured-data status.
+4. Request indexing only after approved metadata and content are published.
+5. Recheck after Google recrawls the menu pages; structured data does not guarantee a rich result.
+
+## Google Business Profile
+
+The owner or verified profile manager should use [Google Business Profile](https://business.google.com/) to confirm the existing listing rather than create a duplicate. Reconcile the published website values: Peri Peri Grill — Agadir Bay; Office Centre Agadir 80000 Morocco; `+212 609 470 316`; current hours; website and menu URLs; category; services; and approved authentic photographs. Keep holiday hours and delivery links current.
+
+## Optional GA4
+
+GA4 is intentionally inactive. If the owner later approves analytics, create or select the property in [Google Analytics](https://analytics.google.com/analytics/web/), decide the consent/privacy behavior, provide the Measurement ID through the protected deployment configuration, exclude admin/staging traffic, and test `page_view`, menu view, phone, directions, Glovo, WhatsApp, Instagram and language-switch events. Do not add a paid service or enable tracking without that approval.
+
+## Administrator setup and recovery
+
+- Grant dashboard access only to named owner/admin identities through the configured access gate and review the allowlist periodically.
+- Use unique administrator credentials with MFA at the identity provider. Do not place credentials in this repository or in the handover.
+- If access is lost, recover the identity-provider account using its official recovery process and have the infrastructure owner verify the administrator allowlist. Rotate access through the protected deployment/secret-management path if compromise is suspected.
+- Keep recovery codes in the owner’s password manager or other approved offline recovery store. They must not be copied into source control, tickets or chat.
+- After recovery, review the dashboard audit history and rotate any affected access credentials. Do not restore by editing D1, R2 or KV directly.
+
+## Infrastructure and maintenance
+
+The public site and protected dashboard are existing Cloudflare Workers backed by the existing D1/R2/KV resources and GitHub CI. Maintenance owners should:
+
+- keep the repository’s exact-SHA CI gate green before production deployment;
+- run privacy, i18n/SEO, lint, tests, build, dependency audit, artifact and deployment dry-run checks;
+- deploy through the existing protected Wrangler/GitHub workflow and verify all six routes after release;
+- preserve publication history and take the existing D1/R2/KV backups before material operational changes;
+- monitor Worker errors, D1/R2/KV limits, domain/TLS/DNS, cache behavior and access-gate logs without exposing user data;
+- reconcile menu prices, hours, Glovo, Maps, GBP and Search Console after owner-approved business changes.
+
+No GA4, paid analytics, paid SEO service or new production resource is required for the current release.

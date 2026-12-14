@@ -50,9 +50,9 @@ The production locale state was preserved rather than changed during validation:
 - Added a regression test for category/item/offer relationships, confirmed MAD pricing and verified image handling.
 - Passed the published menu catalog through `HomePageView`, `MenuPageView`, `Layout` and `RestaurantSchema`.
 - Added the editable `site.seo.menu.description` beneath the menu heading so the primary menu page has visible, localized supporting copy rather than relying only on metadata.
-- Did not alter the existing verified aggregate rating or invent review data.
+- Preserved the visible, source-linked review excerpts and display-only Google rating summary, but removed `aggregateRating` from the restaurant JSON-LD. Google’s [Local Business structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) limits that property to sites that capture reviews about other local businesses, and the [review snippet guidance](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) excludes self-serving local-business review markup.
 
-Post-deploy parsing of `/menu` found 10 `MenuSection` nodes, 54 `MenuItem` nodes and 75 nested `Offer` nodes. Every emitted offer had `priceCurrency: "MAD"`, a numeric confirmed price and `https://schema.org/InStock` availability. The aggregate rating remained the existing verified integration. No `MenuItem.image` was emitted for the current published snapshot because no current item was marked `verificationStatus: "verified"`; the code intentionally avoids converting unverified or placeholder references into structured-data claims. The visible published menu/media assignments were not changed by this release.
+Post-deploy parsing of `/menu` found 10 `MenuSection` nodes, 54 `MenuItem` nodes and 75 nested `Offer` nodes. Every emitted offer had `priceCurrency: "MAD"`, a numeric confirmed price and `https://schema.org/InStock` availability. The restaurant graph no longer emits a self-serving aggregate rating; legitimate reviews remain visible and linked to their source. No `MenuItem.image` was emitted for the current published snapshot because no current item was marked `verificationStatus: "verified"`; the code intentionally avoids converting unverified or placeholder references into structured-data claims. The visible published menu/media assignments were not changed by this release.
 
 ### Map, CSP and local answer-readiness
 
@@ -155,7 +155,15 @@ Lighthouse 13.8.0 was rerun against `https://periperi.ma/?release=e2b951a` after
 | Root document timing audit | 560 ms | 350 ms |
 | Total transfer | 853 KiB | 802 KiB |
 
-The desktop run scored accessibility 1.00, best practices 0.92 and SEO 0.92. The SEO score remains affected by the pre-existing hidden gallery error link without an `href`; Lighthouse also continues to identify image compression/right-sizing opportunities. These are follow-up improvements, not release blockers. TBT is reported only as a lab diagnostic and is not presented as INP.
+The desktop run scored accessibility 1.00, best practices 0.92 and SEO 0.92. That run was recorded before the final semantics polish. TBT is reported only as a lab diagnostic and is not presented as INP.
+
+### Final technical polish applied
+
+- Added a valid initial target to the hidden gallery error link so its dynamic recovery behavior remains usable without emitting an href-less anchor.
+- Matched language-control accessible names to their visible `FR`, `EN` and `AR` labels; allowed visible Glovo labels to provide their own accessible names; and tied inline video-card names to their visible titles.
+- Replaced the hidden desktop flavor card `role="listitem"` override with native `li` semantics.
+- Capped the featured platter `sizes` declaration at the measured desktop slot width (`733px`) so the browser does not treat the image as wider than its layout box. Existing responsive sources, dimensions, lazy loading and browser-side upload optimization remain in place; no authentic production original was replaced.
+- Removed the ineligible self-serving restaurant `aggregateRating` JSON-LD while keeping the visible review presentation and external source links.
 
 ## Post-deploy production verification
 

@@ -86,7 +86,7 @@ export function LocaleSelector({
               lang={item.id}
               dir={item.dir}
               title={`${dict.common.switchToLanguage} ${item.nativeName}`}
-              aria-label={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              aria-label={`${item.shortLabel} — ${dict.common.switchToLanguage} ${item.nativeName}`}
               className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-xs font-bold text-cream/85 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-cream active:scale-95"
             >
               <Flag className="h-3 w-4 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(246,234,215,0.2)]" />
@@ -110,8 +110,8 @@ export function LocaleSelector({
             }
             aria-label={
               active
-                ? `${item.nativeName} — ${dict.common.currentLanguage}`
-                : `${item.nativeName} — ${dict.common.unavailableLanguage}`
+                ? `${item.shortLabel} — ${item.nativeName} — ${dict.common.currentLanguage}`
+                : `${item.shortLabel} — ${item.nativeName} — ${dict.common.unavailableLanguage}`
             }
             lang={item.id}
             dir={item.dir}
@@ -166,7 +166,7 @@ export function DesktopSegmentedLocaleSelector({
               lang={item.id}
               dir={item.dir}
               title={`${dict.common.switchToLanguage} ${item.nativeName}`}
-              aria-label={`${dict.common.switchToLanguage} ${item.nativeName}`}
+              aria-label={`${item.shortLabel} — ${dict.common.switchToLanguage} ${item.nativeName}`}
               className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-[0.6875rem] font-bold uppercase tracking-wider text-cream/80 transition-all duration-200 hover:border-white/15 hover:bg-white/10 hover:text-cream focus-visible:outline-cream active:scale-95"
             >
               <Flag className="h-2.5 w-3.5 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(255,255,255,0.15)]" />
@@ -188,8 +188,8 @@ export function DesktopSegmentedLocaleSelector({
             }
             aria-label={
               active
-                ? `${item.nativeName} — ${dict.common.currentLanguage}`
-                : `${item.nativeName} — ${dict.common.unavailableLanguage}`
+                ? `${item.shortLabel} — ${item.nativeName} — ${dict.common.currentLanguage}`
+                : `${item.shortLabel} — ${item.nativeName} — ${dict.common.unavailableLanguage}`
             }
             lang={item.id}
             dir={item.dir}

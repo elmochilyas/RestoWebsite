@@ -52,8 +52,7 @@ const dict = getPublicDictionary(locale);
       class="hidden lg:grid lg:grid-cols-5 lg:gap-4 xl:gap-5"
     >
       {flavors.map((flavor) => (
-        <article
-          role="listitem"
+        <li
           class={`group relative flex h-[360px] xl:h-[380px] flex-col justify-between items-center text-center rounded-3xl p-5 xl:p-6 bg-gradient-to-b ${flavor.theme.bgGradient} border ${flavor.theme.borderColor} ${flavor.theme.borderHoverColor} ${flavor.theme.shadowClass} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
         >
           {/* Subtle Glossy Surface Sheen */}
@@ -95,7 +94,7 @@ const dict = getPublicDictionary(locale);
               {flavor.tagline}
             </p>
           </div>
-        </article>
+        </li>
       ))}
     </div>
 

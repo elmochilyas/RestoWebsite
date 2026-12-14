@@ -25,7 +25,7 @@ export const GALLERY_IMAGE_SIZES = '(min-width: 1024px) 33vw, (min-width: 640px)
 export const HERO_IMAGE_SIZES = '100svw'
 
 /** Homepage slots, expressed as the CSS width the image actually occupies. */
-export const FEATURED_PLATTER_IMAGE_SIZES = '(min-width: 1024px) calc(60svw - 58px), (min-width: 768px) calc(60svw - 38px), (min-width: 640px) calc(100svw - 64px), calc(100svw - 42px)'
+export const FEATURED_PLATTER_IMAGE_SIZES = '(min-width: 1024px) min(calc(60svw - 58px), 733px), (min-width: 768px) calc(60svw - 38px), (min-width: 640px) calc(100svw - 64px), calc(100svw - 42px)'
 export const FEATURED_DISH_IMAGE_SIZES = '(min-width: 1280px) 33vw, (min-width: 1024px) calc((100svw - 144px) / 3), (min-width: 640px) calc(40svw - 26px), calc(100svw - 42px)'
 export const FLAVOR_IMAGE_SIZES = '(min-width: 1280px) 200px, (min-width: 1024px) 18vw, (min-width: 640px) 210px, 195px'
 export const CATEGORY_IMAGE_SIZES = '(min-width: 1280px) 88px, (min-width: 768px) 80px, (min-width: 640px) 72px, 60px'

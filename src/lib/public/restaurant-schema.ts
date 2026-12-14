@@ -1,7 +1,6 @@
 import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../i18n'
-import { GOOGLE_REVIEW_SUMMARY } from './reputation'
 import type { PublicMenuCatalog } from './menu-catalog'
 import type { PublicRestaurant, SeoContent } from './site-content'
 
@@ -138,11 +137,6 @@ export function buildRestaurantStructuredData(
       addressCountry: 'MA',
     },
     servesCuisine: ['Peri-peri chicken', 'Grilled chicken', 'Burgers', 'Wraps'],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: GOOGLE_REVIEW_SUMMARY.ratingValue,
-      reviewCount: GOOGLE_REVIEW_SUMMARY.reviewCount,
-    },
     hasMenu: { '@id': `${menuUrl}#menu` },
   }
 
