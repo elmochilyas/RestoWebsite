@@ -24,7 +24,7 @@ The structured-data approach follows Google’s localized-version guidance—rec
 |---|---|---|
 | Local worktree | Release checks pass. The implementation and report are present locally; production configs are stored outside the repository. | Full tests/builds/lint/privacy/artifact/audit/dry-run were run locally. The dry-run used local bindings and did not upload. |
 | Staging | Not deployed or smoke-tested. | The checked-in CD workflow is intentionally a manual release template and currently stops after credential checks; no staging credentials or endpoint were supplied. |
-| Production | Deployed and verified. | Public Worker version `18d08def-c15b-475c-9164-994d1b143fef`; admin Worker version `fd43c8df-8d0f-407f-9de4-76df779571af`. Six localized URLs return HTTP 200 with the enriched graph and narrowed CSP. |
+| Production | Deployed and verified. | Final public Worker version `7d05045a-bec8-44bc-afc1-9cd0421837ee`; protected admin Worker version `5ff6900e-b38a-4e4b-9df0-cfaa05331dc7`. Six localized URLs return HTTP 200 with the enriched graph and narrowed CSP. |
 
 The production locale state was preserved rather than changed during validation: French, English and Arabic routes are already published in the live snapshot and the sitemap contains six URLs. No translation was promoted or republished by this task. Human approval provenance for English/Arabic remains an owner/admin responsibility.
 
@@ -32,6 +32,7 @@ The production locale state was preserved rather than changed during validation:
 
 - **Release commit:** `e2b951ac622a0b06aef2cd9d59df4e3c78b57232` (`feat: finalize SEO and GEO release safeguards`).
 - **GitHub CI:** successful for the exact release SHA; run [49302992203](https://github.com/elmochilyas/RestoWebsite/actions/runs/49302992203). The run completed all privacy, i18n, lint, migration, test, audit, build, artifact and dry-run steps. GitHub emitted only a Node.js 20 action-runtime deprecation annotation; it did not fail the run.
+- **Final technical-polish commit:** `a6abf3188c59a02c9baea7d131e54ac94fb962b2` (`fix: align visible control names`). Its exact-SHA CI run [49315876152](https://github.com/elmochilyas/RestoWebsite/actions/runs/49315876152) passed the same complete gate before deployment.
 - **Production deployment:** completed with the existing authenticated Cloudflare Wrangler session and the protected local production configs. No new Worker, database, KV namespace or R2 bucket was created.
 - **Follow-up documentation:** this report is updated after production verification; its documentation-only follow-up remains separate from the deployed Worker code revision.
 
@@ -174,8 +175,28 @@ The desktop run scored accessibility 1.00, best practices 0.92 and SEO 0.92. Tha
 - **Social sharing:** all six localized pages contained an `og:image`; all six image URLs returned HTTP 200.
 - **Maps:** the production browser rendered Google map tiles and the restaurant pin, with the address and directions CTA visible. The browser console produced no warning/error output during the check. The live CSP contains `frame-src https://www.google.com;` and no wildcard/legacy `maps.google.com` frame allowance.
 - **Videos:** the four published homepage video URLs were still present and all four returned HTTP 200.
-- **Photos/media:** the existing production media audit records 30 confirmed menu-photo assignments and 24 pending photographs. This Worker-only release performed no D1/R2/media mutation, and the four published video/poster pairs remained reachable; no media was removed, replaced or republished.
+- **Photos/media:** the existing production media audit records 30 confirmed menu-photo assignments and 24 pending photographs. This Worker-only release performed no D1/R2/media mutation, and the four published video/poster pairs remained reachable; no media was removed, replaced or republished. The 30 assignments still require the owner’s individual confirmation in the supported dashboard workflow before their `MenuItem.image` fields can be emitted.
 - **Admin protection:** anonymous `https://admin.periperi.ma/` redirected to the access gate and `/api/media` returned HTTP 401. Public deployment-config paths returned HTTP 404.
+
+### Final technical-polish production run
+
+The final public Worker version is `7d05045a-bec8-44bc-afc1-9cd0421837ee`; the protected admin Worker remains `5ff6900e-b38a-4e4b-9df0-cfaa05331dc7` from the preceding code deployment. Six routes, the sitemap, protected admin boundary and public configuration paths were rechecked after the final deployment.
+
+Lighthouse 13.8.0 was run against `https://periperi.ma/?release=a6abf31` using the existing Brave lab environment:
+
+| Metric | Mobile lab | Desktop lab |
+|---|---:|---:|
+| Performance score | 0.98 | 0.99 |
+| Accessibility score | 1.00 | 1.00 |
+| Best practices score | 0.92 | 0.92 |
+| SEO score | 1.00 | 1.00 |
+| FCP / LCP | 1.8 s / 1.8 s | 0.7 s / 0.7 s |
+| TBT | 0 ms | 0 ms |
+| CLS | 0.00 | 0.00 |
+| Speed Index | 3.2 s | 1.1 s |
+| Total transfer | 855 KiB | 801 KiB |
+
+The href, accessible-name, ARIA-list and console-error checks are clean in the final run. Lighthouse still reports image-delivery savings of approximately 362 KiB mobile and 319 KiB desktop, mostly from compression and device-pixel-ratio selection of existing production R2 variants. No authentic original was replaced or silently reprocessed; an owner-approved Media workflow can re-encode/re-upload selected records later if the visual-quality tradeoff is accepted. The remaining best-practices score reflects the existing Cloudflare Insights script being blocked by the intentionally restrictive CSP; no analytics service was enabled to suppress that lab diagnostic.
 
 ## Search Console and GBP handoff
 
@@ -238,13 +259,14 @@ Passed:
 - Live browser verification of map rendering and direct fallback.
 - Anonymous checks of deployment-config paths returned 404 on the public host; the admin-host checks redirected to the access gate.
 
-The previous privacy blocker is resolved. No release blocker remains in the local or production verification suite. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
+The previous privacy blocker is resolved. No code release blocker remains in the local or production verification suite. The remaining actions are owner-dependent media confirmation, content approval and external-property setup. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
 
 ## Owner approval and next actions
 
-1. Approve the three localized menu title/description replacements above, then publish them through the existing admin publication workflow if desired.
-2. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
-3. Complete Search Console: sign in at [Google Search Console](https://search.google.com/search-console), verify the `periperi.ma` Domain property, submit `https://periperi.ma/sitemap.xml`, and inspect the six URLs. Required access: the domain/DNS or existing verified property owner.
-4. Complete GBP parity: sign in at [Google Business Profile](https://business.google.com/), verify the existing Peri Peri Grill listing, reconcile name/address/phone/hours/menu/website and avoid duplicates. Required access: the verified Business Profile manager.
-5. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), create/select the property and provide the Measurement ID plus consent/privacy approval. GA4 remains intentionally inactive.
-6. Schedule a follow-up for image compression, hidden gallery-link semantics and language/order/gallery accessible-name mismatches.
+1. In **Media**, individually confirm the 30 evidence-backed menu photographs through the owner-confirmation workflow, then preview and publish. Leave the 24-item missing-photo inventory and all ambiguous/unreferenced records untouched.
+2. Approve the three localized menu title/description replacements above, then publish them through the existing admin publication workflow if desired.
+3. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
+4. Complete Search Console: sign in at [Google Search Console](https://search.google.com/search-console), verify the `periperi.ma` Domain property, submit `https://periperi.ma/sitemap.xml`, and inspect the six URLs. Required access: the domain/DNS or existing verified property owner.
+5. Complete GBP parity: sign in at [Google Business Profile](https://business.google.com/), verify the existing Peri Peri Grill listing, reconcile name/address/phone/hours/menu/website and avoid duplicates. Required access: the verified Business Profile manager.
+6. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), create/select the property and provide the Measurement ID plus consent/privacy approval. GA4 remains intentionally inactive.
+7. If desired, owner-review the remaining image byte savings in the dashboard using new source files and an explicit visual-quality decision; no media reprocessing is required for the current release.
