@@ -218,7 +218,7 @@ export function applyPublicSecurityHeaders(response: Response, environment: stri
     'content-security-policy',
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
       "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
-      "object-src 'none'; frame-src https://www.google.com https://maps.google.com; " +
+      "object-src 'none'; frame-src https://www.google.com; " +
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; " +
       'upgrade-insecure-requests',
   )

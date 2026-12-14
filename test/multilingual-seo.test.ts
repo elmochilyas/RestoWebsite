@@ -18,6 +18,7 @@ import {
 import { buildRestaurantStructuredData } from '../src/lib/public/restaurant-schema'
 import { isPublicRoute, publicUrl } from '../src/lib/public/site-url'
 import type { PublicRestaurant } from '../src/lib/public/site-content'
+import type { PublicMenuCatalog } from '../src/lib/public/menu-catalog'
 
 function collectLeafEntries(obj: Record<string, unknown>, prefix = ''): Array<[string, unknown]> {
   const entries: Array<[string, unknown]> = []
@@ -224,5 +225,45 @@ describe('Multilingual Restaurant JSON-LD', () => {
     expect(restaurant?.openingHoursSpecification).toBeUndefined()
     expect(menu?.url).toBe('https://periperigrill.example/ar/menu')
     expect(breadcrumb).toBeDefined()
+  })
+
+  it('enriches Menu JSON-LD only from published catalog items with confirmed prices', () => {
+    const catalog: PublicMenuCatalog = {
+      source: 'published',
+      version: 7,
+      categories: [{
+        id: 'plateaux',
+        name: 'Plateaux',
+        frenchName: 'Plateaux à partager',
+        description: 'Plats à partager.',
+        displayOrder: 1,
+      }],
+      items: [{
+        id: 'solo',
+        name: 'Solo',
+        categoryId: 'plateaux',
+        category: 'Plateaux',
+        description: 'Poulet grillé, frites et sauce.',
+        priceMad: 130,
+        variants: [{ name: 'À la carte', priceMad: 130 }],
+        image: '/media/solo.webp',
+        imageStatus: 'verified',
+        isAvailable: true,
+      }],
+      featuredDishes: [],
+    }
+    const result = buildRestaurantStructuredData(publishedRestaurant, {
+      siteUrl: 'https://periperigrill.example',
+      canonicalPath: '/menu',
+      locale: 'fr',
+      menuCatalog: catalog,
+    }) as { '@graph': Array<Record<string, any>> }
+    const menu = result['@graph'].find((node) => node['@type'] === 'Menu')
+    const section = result['@graph'].find((node) => node['@type'] === 'MenuSection')
+    const item = result['@graph'].find((node) => node['@type'] === 'MenuItem')
+    expect(menu?.hasMenuSection).toEqual([{ '@id': 'https://periperigrill.example/menu#section-plateaux' }])
+    expect(section?.hasMenuItem).toEqual([{ '@id': 'https://periperigrill.example/menu#item-solo' }])
+    expect(item?.image).toBe('https://periperigrill.example/media/solo.webp')
+    expect(item?.offers?.[0]).toMatchObject({ price: 130, priceCurrency: 'MAD' })
   })
 })

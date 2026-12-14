@@ -42,6 +42,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
   publishedAt={site.publishedAt}
   locale={locale}
   availableLocales={site.supportedLocales}
+  menuCatalog={catalog}
 >
   <Header
     currentPath={localizePath('/menu', locale)}
@@ -58,6 +59,9 @@ const itemsByCategory = menuCategories.map((cat) => ({
       </h1>
       <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-peri-red/90 mt-1">
         {site.sections.menuHeading.eyebrow} · {dict.menuPage.eyebrowSuffix}
+      </p>
+      <p class="mx-auto mt-3 max-w-2xl px-6 text-sm leading-relaxed text-smoke">
+        {site.seo.menu.description}
       </p>
     </div>
 

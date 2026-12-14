@@ -29,7 +29,10 @@ describe('Phase 6 public security headers', () => {
       headers: { 'content-type': 'text/html; charset=utf-8' },
     })
     const production = applyPublicSecurityHeaders(base.clone(), 'production')
-    expect(production.headers.get('content-security-policy')).toContain("default-src 'self'")
+    const csp = production.headers.get('content-security-policy') ?? ''
+    expect(csp).toContain("default-src 'self'")
+    expect(csp).toContain("frame-src https://www.google.com;")
+    expect(csp).not.toContain('frame-src *')
     expect(production.headers.get('x-content-type-options')).toBe('nosniff')
     expect(production.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
     expect(production.headers.get('x-frame-options')).toBe('DENY')

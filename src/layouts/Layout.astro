@@ -9,6 +9,7 @@ import SkipLink from '../components/ui/SkipLink.astro';
 import { DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
 import { getLocaleDirection } from '../lib/i18n';
 import type { PublicImage, PublicRestaurant, SeoContent } from '../lib/public/site-content';
+import type { PublicMenuCatalog } from '../lib/public/menu-catalog';
 
 interface Props {
   title?: string;
@@ -19,6 +20,7 @@ interface Props {
   publishedAt?: string | null;
   locale?: LocaleCode;
   availableLocales?: readonly LocaleCode[];
+  menuCatalog?: PublicMenuCatalog;
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   publishedAt,
   locale = DEFAULT_LOCALE,
   availableLocales = [DEFAULT_LOCALE],
+  menuCatalog,
 } = Astro.props;
 const dir = getLocaleDirection(locale);
 const isArabic = locale === 'ar';
@@ -73,6 +76,7 @@ const socialImage = eligibleSocialImage?.src;
       seo={seo}
       publishedAt={publishedAt}
       locale={locale}
+      menuCatalog={menuCatalog}
     />
   </head>
   <body class="bg-coal-950 font-body text-cream antialiased selection:bg-peri-red selection:text-cream">

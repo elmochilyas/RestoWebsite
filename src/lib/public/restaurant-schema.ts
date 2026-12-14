@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../i18n'
 import { GOOGLE_REVIEW_SUMMARY } from './reputation'
+import type { PublicMenuCatalog } from './menu-catalog'
 import type { PublicRestaurant, SeoContent } from './site-content'
 
 export interface RestaurantSchemaOptions {
@@ -10,6 +11,7 @@ export interface RestaurantSchemaOptions {
   publishedAt?: string | null
   seo?: SeoContent
   locale?: LocaleCode
+  menuCatalog?: PublicMenuCatalog
 }
 
 const DAY_NAMES = [
@@ -35,6 +37,46 @@ function originOf(siteUrl: string | null): string | null {
   }
 }
 
+function publicHttpUrl(value: string | undefined, origin: string): string | null {
+  if (!value?.trim()) return null
+  try {
+    const url = new URL(value, origin)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (url.pathname.endsWith('/placeholder.svg')) return null
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
+function menuItemImage(item: PublicMenuCatalog['items'][number], origin: string): string | null {
+  if (item.imageStatus !== 'verified') return null
+  return publicHttpUrl(item.image, origin)
+}
+
+function menuItemOffers(
+  item: PublicMenuCatalog['items'][number],
+  itemUrl: string,
+): Record<string, unknown>[] {
+  if (item.priceNeedsConfirmation) return []
+  const variants = item.variants?.length
+    ? item.variants
+    : typeof item.priceMad === 'number'
+      ? [{ name: 'À la carte', priceMad: item.priceMad }]
+      : []
+  return variants
+    .filter((variant) => Number.isFinite(variant.priceMad) && variant.priceMad >= 0)
+    .map((variant, index) => ({
+      '@type': 'Offer',
+      '@id': `${itemUrl}#offer-${index + 1}`,
+      name: variant.name || item.name,
+      price: variant.priceMad,
+      priceCurrency: 'MAD',
+      availability: 'https://schema.org/InStock',
+      url: itemUrl,
+    }))
+}
+
 /**
  * Builds one consistent entity graph from the published snapshot only.
  * Generated imagery, unverified coordinates/hours, price ranges and ordering
@@ -43,7 +85,14 @@ function originOf(siteUrl: string | null): string | null {
  */
 export function buildRestaurantStructuredData(
   restaurant: PublicRestaurant | undefined,
-  { siteUrl, canonicalPath, publishedAt, seo, locale = DEFAULT_LOCALE }: RestaurantSchemaOptions,
+  {
+    siteUrl,
+    canonicalPath,
+    publishedAt,
+    seo,
+    locale = DEFAULT_LOCALE,
+    menuCatalog,
+  }: RestaurantSchemaOptions,
 ): Record<string, unknown> | null {
   if (!restaurant || restaurant.source !== 'published') return null
   const origin = originOf(siteUrl)
@@ -88,6 +137,7 @@ export function buildRestaurantStructuredData(
       addressLocality: restaurant.city,
       addressCountry: 'MA',
     },
+    servesCuisine: ['Peri-peri chicken', 'Grilled chicken', 'Burgers', 'Wraps'],
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: GOOGLE_REVIEW_SUMMARY.ratingValue,
@@ -95,6 +145,11 @@ export function buildRestaurantStructuredData(
     },
     hasMenu: { '@id': `${menuUrl}#menu` },
   }
+
+  const sameAs = [restaurant.links?.instagram, restaurant.links?.facebook]
+    .map((link) => publicHttpUrl(link, origin))
+    .filter((link): link is string => Boolean(link))
+  if (sameAs.length > 0) restaurantNode.sameAs = sameAs
 
   const geoValue = verifiedFactValue(restaurant, 'geo')
   if (geoValue) {
@@ -129,13 +184,54 @@ export function buildRestaurantStructuredData(
   }
 
   graph.push(restaurantNode)
-  graph.push({
+  const menuNode: Record<string, unknown> = {
     '@type': 'Menu',
     '@id': `${menuUrl}#menu`,
     url: menuUrl,
     name: dict.common.menu,
     inLanguage: locale,
-  })
+  }
+
+  // Only the published catalog may enrich JSON-LD. Legacy bootstrap data and
+  // draft content remain intentionally excluded from machine-readable offers.
+  if (menuCatalog?.source === 'published') {
+    const sections: Record<string, unknown>[] = []
+    const itemNodes: Record<string, unknown>[] = []
+    for (const category of menuCatalog.categories) {
+      const categoryItems = menuCatalog.items.filter(
+        (item) => item.categoryId === category.id && item.isAvailable !== false,
+      )
+      if (categoryItems.length === 0) continue
+
+      const sectionId = `${menuUrl}#section-${encodeURIComponent(category.id)}`
+      const itemRefs: Record<string, string>[] = []
+      for (const item of categoryItems) {
+        const itemUrl = `${menuUrl}#item-${encodeURIComponent(item.id)}`
+        const image = menuItemImage(item, origin)
+        const offers = menuItemOffers(item, itemUrl)
+        const itemNode: Record<string, unknown> = {
+          '@type': 'MenuItem',
+          '@id': itemUrl,
+          name: item.name,
+          ...(item.description ? { description: item.description } : {}),
+          ...(image ? { image } : {}),
+          ...(offers.length > 0 ? { offers } : {}),
+        }
+        itemNodes.push(itemNode)
+        itemRefs.push({ '@id': itemUrl })
+      }
+      sections.push({
+        '@type': 'MenuSection',
+        '@id': sectionId,
+        name: category.name,
+        ...(category.description ? { description: category.description } : {}),
+        hasMenuItem: itemRefs,
+      })
+    }
+    if (sections.length > 0) menuNode.hasMenuSection = sections.map((section) => ({ '@id': section['@id'] }))
+    graph.push(...itemNodes, ...sections)
+  }
+  graph.push(menuNode)
 
   if (basePath === '/menu') {
     graph.push({

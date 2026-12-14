@@ -35,6 +35,7 @@ const socialDish = catalog.featuredDishes.find((dish) => {
   publishedAt={site.publishedAt}
   locale={locale}
   availableLocales={site.supportedLocales}
+  menuCatalog={catalog}
 >
   <Header
     currentPath={localizePath('/', locale)}
