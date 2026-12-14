@@ -10,11 +10,11 @@ This pass implemented the requested SEO, GEO, local-visibility and performance s
 
 The main implementation is published-snapshot-driven menu structured data. A published menu now contributes `MenuSection`, `MenuItem` and `Offer` nodes with stable IDs, MAD pricing, availability, verified images and exact published names/descriptions. Items with unconfirmed prices, unavailable items, draft data or unverified images are excluded from the relevant machine-readable fields. The homepage and menu page also pass the published catalog through the existing layout/schema path, and the menu page exposes its editable SEO description as visible supporting copy.
 
-The public map CSP was narrowed to the actual Google Maps host used by the iframe (`https://www.google.com`). The live map was visually checked and rendered successfully, with a direct Google Maps/directions fallback still visible. At the time of this report update, the implementation is committed locally only; production remains on the pre-release revision until the reviewed release is pushed, passes CI and is deployed through the authorized Cloudflare path.
+The public map CSP was narrowed to the actual Google Maps host used by the iframe (`https://www.google.com`). The reviewed release passed GitHub CI and was deployed to the existing production public and admin Workers. The live map was then visually checked and rendered successfully, with a direct Google Maps/directions fallback still visible.
 
 ## Scope and evidence boundaries
 
-Evidence combines source inspection, local build/test output, a read-only HTTP check of the live site, a live browser check of the map, and Lighthouse lab runs against the homepage. Search Console, Google Business Profile, GA4 and deployment-control-plane access were not authenticated in this task, so their current ownership, indexing, field data and configuration are not claimed as verified.
+Evidence combines source inspection, local build/test output, a read-only HTTP check of the live site, a live browser check of the map, authenticated Wrangler deployment output and Lighthouse lab runs against the homepage. Search Console, Google Business Profile and GA4 were not authenticated in this task, so their current ownership, indexing, field data and configuration are not claimed as verified.
 
 The structured-data approach follows Google’s localized-version guidance—reciprocal alternates and visible language remain part of the existing page model—and the Schema.org `Menu` model’s `hasMenuSection`/`hasMenuItem` relationships. See [Google localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) and [Schema.org Menu](https://schema.org/Menu).
 
@@ -24,9 +24,16 @@ The structured-data approach follows Google’s localized-version guidance—rec
 |---|---|---|
 | Local worktree | Release checks pass. The implementation and report are present locally; production configs are stored outside the repository. | Full tests/builds/lint/privacy/artifact/audit/dry-run were run locally. The dry-run used local bindings and did not upload. |
 | Staging | Not deployed or smoke-tested. | The checked-in CD workflow is intentionally a manual release template and currently stops after credential checks; no staging credentials or endpoint were supplied. |
-| Production | Still on the pre-release revision. | Six localized URLs return HTTP 200; live menu JSON-LD is still the pre-release graph without `MenuSection`/`MenuItem`/`Offer`, and the live CSP still includes the legacy `https://maps.google.com` allowance. |
+| Production | Deployed and verified. | Public Worker version `18d08def-c15b-475c-9164-994d1b143fef`; admin Worker version `fd43c8df-8d0f-407f-9de4-76df779571af`. Six localized URLs return HTTP 200 with the enriched graph and narrowed CSP. |
 
 The production locale state was preserved rather than changed during validation: French, English and Arabic routes are already published in the live snapshot and the sitemap contains six URLs. No translation was promoted or republished by this task. Human approval provenance for English/Arabic remains an owner/admin responsibility.
+
+## Final release record
+
+- **Release commit:** `e2b951ac622a0b06aef2cd9d59df4e3c78b57232` (`feat: finalize SEO and GEO release safeguards`).
+- **GitHub CI:** successful for the exact release SHA; run [49302992203](https://github.com/elmochilyas/RestoWebsite/actions/runs/49302992203). The run completed all privacy, i18n, lint, migration, test, audit, build, artifact and dry-run steps. GitHub emitted only a Node.js 20 action-runtime deprecation annotation; it did not fail the run.
+- **Production deployment:** completed with the existing authenticated Cloudflare Wrangler session and the protected local production configs. No new Worker, database, KV namespace or R2 bucket was created.
+- **Follow-up documentation:** this report is updated after production verification; its documentation-only follow-up remains separate from the deployed Worker code revision.
 
 ## Implemented changes
 
@@ -44,6 +51,8 @@ The production locale state was preserved rather than changed during validation:
 - Passed the published menu catalog through `HomePageView`, `MenuPageView`, `Layout` and `RestaurantSchema`.
 - Added the editable `site.seo.menu.description` beneath the menu heading so the primary menu page has visible, localized supporting copy rather than relying only on metadata.
 - Did not alter the existing verified aggregate rating or invent review data.
+
+Post-deploy parsing of `/menu` found 10 `MenuSection` nodes, 54 `MenuItem` nodes and 75 nested `Offer` nodes. Every emitted offer had `priceCurrency: "MAD"`, a numeric confirmed price and `https://schema.org/InStock` availability. The aggregate rating remained the existing verified integration. No `MenuItem.image` was emitted for the current published snapshot because no current item was marked `verificationStatus: "verified"`; the code intentionally avoids converting unverified or placeholder references into structured-data claims. The visible published menu/media assignments were not changed by this release.
 
 ### Map, CSP and local answer-readiness
 
@@ -131,6 +140,35 @@ The current resource strategy already uses prioritized hero loading, responsive 
 
 The live browser check confirmed a named Google Maps iframe, visible “Open in Maps”/directions fallback, phone/WhatsApp actions, headings and the visit details. A full screen-reader/device matrix and WCAG conformance audit were not performed.
 
+### Post-deploy production Lighthouse
+
+Lighthouse 13.8.0 was rerun against `https://periperi.ma/?release=e2b951a` after deployment. These remain laboratory measurements; no field Core Web Vitals/CrUX data was available.
+
+| Metric | Mobile lab | Desktop lab |
+|---|---:|---:|
+| Performance score | 0.94 | 1.00 |
+| FCP | 2.43 s | 0.58 s |
+| LCP | 2.43 s | 0.58 s |
+| TBT | 115 ms | 0 ms |
+| CLS | 0.00 | 0.00 |
+| Speed Index | 2.46 s | 0.98 s |
+| Root document timing audit | 560 ms | 350 ms |
+| Total transfer | 853 KiB | 802 KiB |
+
+The desktop run scored accessibility 1.00, best practices 0.92 and SEO 0.92. The SEO score remains affected by the pre-existing hidden gallery error link without an `href`; Lighthouse also continues to identify image compression/right-sizing opportunities. These are follow-up improvements, not release blockers. TBT is reported only as a lab diagnostic and is not presented as INP.
+
+## Post-deploy production verification
+
+- **Routes:** `/`, `/menu`, `/en`, `/en/menu`, `/ar` and `/ar/menu` all returned HTTP 200. Canonicals matched their localized URLs; reciprocal `fr`, `en`, `ar` and `x-default` alternates remained present.
+- **Structured data:** all six pages emitted the published restaurant/menu graph; menu pages emitted `MenuSection`, `MenuItem` and nested `Offer` data with MAD/InStock offers.
+- **Menu copy:** the localized editable menu description rendered in each menu page body; existing menu prices and availability were not mutated.
+- **Sitemap:** `https://periperi.ma/sitemap.xml` returned HTTP 200 and contained six localized URLs only.
+- **Social sharing:** all six localized pages contained an `og:image`; all six image URLs returned HTTP 200.
+- **Maps:** the production browser rendered Google map tiles and the restaurant pin, with the address and directions CTA visible. The browser console produced no warning/error output during the check. The live CSP contains `frame-src https://www.google.com;` and no wildcard/legacy `maps.google.com` frame allowance.
+- **Videos:** the four published homepage video URLs were still present and all four returned HTTP 200.
+- **Photos/media:** the existing production media audit records 30 confirmed menu-photo assignments and 24 pending photographs. This Worker-only release performed no D1/R2/media mutation, and the four published video/poster pairs remained reachable; no media was removed, replaced or republished.
+- **Admin protection:** anonymous `https://admin.periperi.ma/` redirected to the access gate and `/api/media` returned HTTP 401. Public deployment-config paths returned HTTP 404.
+
 ## Search Console and GBP handoff
 
 ### Search Console owner actions
@@ -169,8 +207,8 @@ GA4 was not activated because no approved Measurement ID, consent decision or an
 ## Repository, deployment and security gate
 
 - Remote: `https://github.com/elmochilyas/RestoWebsite`; GitHub reports the repository as `PUBLIC`, with `main` as the default branch. This matches the repository supplied in the release brief.
-- Current local HEAD: `f25298f`.
-- No production deployment or public push has yet been performed for this release candidate.
+- Current release commit: `e2b951a`.
+- The release commit was pushed to `main` and deployed after exact-SHA CI passed.
 - `npm run deploy:dry-run` passed for both public and admin bundles.
 - The two pre-existing ignored deployment configuration files were not tracked, had no Git-history entries, did not appear in `dist`, `admin/dist` or dry-run bundle files, and were not reachable at their corresponding public paths. They were moved out of the worktree into a protected local configuration directory without logging their contents. No API token/private-key pattern was found.
 - `npm run verify:privacy` now passes. The existing deployment path remains recoverable from the protected local configs; CI/CD uses GitHub/Cloudflare secrets and does not require those files to be committed.
@@ -192,14 +230,13 @@ Passed:
 - Live browser verification of map rendering and direct fallback.
 - Anonymous checks of deployment-config paths returned 404 on the public host; the admin-host checks redirected to the access gate.
 
-The previous privacy blocker is resolved. No release blocker remains in the local verification suite; remote CI authorization, staging smoke-test access and Cloudflare production deployment access remain release-control steps.
+The previous privacy blocker is resolved. No release blocker remains in the local or production verification suite. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
 
 ## Owner approval and next actions
 
-1. Confirm the GitHub repository visibility, remote and intended deployment source; remove or relocate real deployment configs before any public push.
-2. Approve the three localized menu title/description replacements above.
-3. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
-4. Deploy the approved revision through the normal controlled path, then verify the exact deployed commit.
-5. Recheck CSP/map rendering, menu JSON-LD, six URLs, sitemap and hreflang after deployment.
-6. Complete Search Console, GBP parity and GA4/consent actions using the owner accounts.
-7. Schedule a follow-up for image compression, hidden gallery-link semantics and language/order/gallery accessible-name mismatches.
+1. Approve the three localized menu title/description replacements above, then publish them through the existing admin publication workflow if desired.
+2. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
+3. Complete Search Console: sign in at [Google Search Console](https://search.google.com/search-console), verify the `periperi.ma` Domain property, submit `https://periperi.ma/sitemap.xml`, and inspect the six URLs. Required access: the domain/DNS or existing verified property owner.
+4. Complete GBP parity: sign in at [Google Business Profile](https://business.google.com/), verify the existing Peri Peri Grill listing, reconcile name/address/phone/hours/menu/website and avoid duplicates. Required access: the verified Business Profile manager.
+5. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), create/select the property and provide the Measurement ID plus consent/privacy approval. GA4 remains intentionally inactive.
+6. Schedule a follow-up for image compression, hidden gallery-link semantics and language/order/gallery accessible-name mismatches.
