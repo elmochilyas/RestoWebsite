@@ -58,8 +58,8 @@ const [addressLine, ...addressRest] = restaurant.address.split(',').map((line) =
       </div>
 
       <nav class="visit-contacts" aria-label={dict.visit.contactsAria}>
-        <a class="visit-contact" href={restaurant.phoneHref} aria-label={`${dict.visit.callAria} ${restaurant.phoneDisplay}`}><span class="visit-contact-icon"><Phone className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.call}</strong><span dir="ltr">{restaurant.phoneDisplay}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
-        <a class="visit-contact visit-contact-whatsapp" href={restaurant.links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={dict.visit.whatsappAria}><span class="visit-contact-icon"><SiWhatsapp className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.whatsapp}</strong><span>{dict.visit.whatsappSubtitle}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
+        <a class="visit-contact" href={restaurant.phoneHref}><span class="visit-contact-icon"><Phone className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.call}</strong><span dir="ltr">{restaurant.phoneDisplay}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
+        <a class="visit-contact visit-contact-whatsapp" href={restaurant.links.whatsapp} target="_blank" rel="noopener noreferrer"><span class="visit-contact-icon"><SiWhatsapp className="size-[18px]" aria-hidden="true" /></span><span class="visit-contact-copy"><strong>{dict.visit.whatsapp}</strong><span>{dict.visit.whatsappSubtitle}</span></span><ArrowUpRight className="visit-contact-arrow size-4" aria-hidden="true" /></a>
       </nav>
 
       <section id="opening-hours" class="visit-hours-card" aria-labelledby="hours-title">

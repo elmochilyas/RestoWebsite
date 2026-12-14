@@ -69,7 +69,7 @@ const contactActions = [
         <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-smoke">{content.contactDescription}</h2>
         <div class="footer-contact-list">
           {contactActions.map((item) => (
-            <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.action} — ${item.label} ${dict.common.newTabSuffix}`} data-brand={item.brand} class="footer-contact">
+            <a href={item.href} target="_blank" rel="noopener noreferrer" data-brand={item.brand} class="footer-contact">
               <span class="footer-contact-icon">
                 <item.icon className="size-4" aria-hidden="true" />
               </span>

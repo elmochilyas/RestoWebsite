@@ -34,8 +34,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
         <p class="reviews-intro">{dict.reviews.intro}</p>
       </div>
 
-      <a class="reviews-score" href={reviewsUrl} target="_blank" rel="noopener noreferrer"
-        aria-label={dict.reviews.readOnGoogleAria}>
+      <a class="reviews-score" href={reviewsUrl} target="_blank" rel="noopener noreferrer">
         <div class="reviews-score-top"><span class="reviews-google-mark"><SiGoogle className="size-4" aria-hidden="true" /></span><span>{dict.reviews.googleReviews}</span><ArrowUpRight className="size-4" aria-hidden="true" /></div>
         <div class="reviews-score-main"><strong class="font-display">{GOOGLE_REVIEW_SUMMARY.ratingValue.toLocaleString(locale === 'fr' ? 'fr-FR' : locale)}</strong><span>{dict.reviews.starsLabel}</span><div class="reviews-score-stars"><span>{dict.reviews.readOnGoogle}</span></div></div>
         <span class="reviews-score-caption">{dict.reviews.ratingSummary}</span>
