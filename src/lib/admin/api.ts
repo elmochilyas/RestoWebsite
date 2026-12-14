@@ -702,6 +702,10 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
         if (!asset) return errorResponse('NOT_FOUND', 'Média introuvable.', settings, 404)
         return jsonResponse({ data: asset }, 200, settings.environment)
       }
+      if (method === 'PATCH') {
+        const input = await readJsonBody(request, mediaUpdateSchema, settings)
+        return jsonResponse({ data: await updateMediaAsset(env.DB, segments[2], input, actor) }, 200, settings.environment)
+      }
       return methodNotAllowed(settings)
     }
 
@@ -849,10 +853,6 @@ export async function handleAdminApiRequest(request: Request, context: AdminApiC
       if (segments[1] === 'restaurant' && segments[2] === 'hours') {
         const input = await readJsonBody(request, restaurantHoursUpdateSchema, settings)
         return jsonResponse({ data: await updateRestaurantHours(env.DB, input, actor) }, 200, settings.environment)
-      }
-      if (segments[1] === 'media') {
-        const input = await readJsonBody(request, mediaUpdateSchema, settings)
-        return jsonResponse({ data: await updateMediaAsset(env.DB, segments[2], input, actor) }, 200, settings.environment)
       }
       if (segments[1] === 'categories') {
         const input = await readJsonBody(request, categoryUpdateSchema, settings)
