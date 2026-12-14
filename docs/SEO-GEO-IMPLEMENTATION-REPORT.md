@@ -24,7 +24,7 @@ The structured-data approach follows Google’s localized-version guidance—rec
 |---|---|---|
 | Local worktree | Release checks pass. The implementation and report are present locally; production configs are stored outside the repository. | Full tests/builds/lint/privacy/artifact/audit/dry-run were run locally. The dry-run used local bindings and did not upload. |
 | Staging | Not deployed or smoke-tested. | The checked-in CD workflow is intentionally a manual release template and currently stops after credential checks; no staging credentials or endpoint were supplied. |
-| Production | Deployed and verified. | Final public Worker version `7d05045a-bec8-44bc-afc1-9cd0421837ee`; protected admin Worker version `5ff6900e-b38a-4e4b-9df0-cfaa05331dc7`. Six localized URLs return HTTP 200 with the enriched graph and narrowed CSP. |
+| Production | Deployed and verified. | Final public Worker version `7d05045a-bec8-44bc-afc1-9cd0421837ee`; protected admin Worker version `38e7cf5c-8d52-4a52-b3d0-35c485210f5b`. Six localized URLs return HTTP 200 with the enriched graph and narrowed CSP. |
 
 The production locale state was preserved rather than changed during validation: French, English and Arabic routes are already published in the live snapshot and the sitemap contains six URLs. No translation was promoted or republished by this task. Human approval provenance for English/Arabic remains an owner/admin responsibility.
 
@@ -33,6 +33,7 @@ The production locale state was preserved rather than changed during validation:
 - **Release commit:** `e2b951ac622a0b06aef2cd9d59df4e3c78b57232` (`feat: finalize SEO and GEO release safeguards`).
 - **GitHub CI:** successful for the exact release SHA; run [49302992203](https://github.com/elmochilyas/RestoWebsite/actions/runs/49302992203). The run completed all privacy, i18n, lint, migration, test, audit, build, artifact and dry-run steps. GitHub emitted only a Node.js 20 action-runtime deprecation annotation; it did not fail the run.
 - **Final technical-polish commit:** `a6abf3188c59a02c9baea7d131e54ac94fb962b2` (`fix: align visible control names`). Its exact-SHA CI run [49315876152](https://github.com/elmochilyas/RestoWebsite/actions/runs/49315876152) passed the same complete gate before deployment.
+- **Media verification correction:** `c1610e141ab1cc3de2edc531db6ee818d3735b0f` (`fix: persist verified media provenance`). Its exact-SHA CI run [49396299357](https://github.com/elmochilyas/RestoWebsite/actions/runs/49396299357) passed the complete gate before the admin deployment.
 - **Production deployment:** completed with the existing authenticated Cloudflare Wrangler session and the protected local production configs. No new Worker, database, KV namespace or R2 bucket was created.
 - **Follow-up documentation:** this report is updated after production verification; its documentation-only follow-up remains separate from the deployed Worker code revision.
 
@@ -53,7 +54,7 @@ The production locale state was preserved rather than changed during validation:
 - Added the editable `site.seo.menu.description` beneath the menu heading so the primary menu page has visible, localized supporting copy rather than relying only on metadata.
 - Preserved the visible, source-linked review excerpts and display-only Google rating summary, but removed `aggregateRating` from the restaurant JSON-LD. Google’s [Local Business structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) limits that property to sites that capture reviews about other local businesses, and the [review snippet guidance](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) excludes self-serving local-business review markup.
 
-Post-deploy parsing of `/menu` found 10 `MenuSection` nodes, 54 `MenuItem` nodes and 75 nested `Offer` nodes. Every emitted offer had `priceCurrency: "MAD"`, a numeric confirmed price and `https://schema.org/InStock` availability. The restaurant graph no longer emits a self-serving aggregate rating; legitimate reviews remain visible and linked to their source. No `MenuItem.image` was emitted for the current published snapshot because no current item was marked `verificationStatus: "verified"`; the code intentionally avoids converting unverified or placeholder references into structured-data claims. The visible published menu/media assignments were not changed by this release.
+Post-deploy parsing of all six routes found 10 `MenuSection` nodes, 54 `MenuItem` nodes and 75 nested `Offer` nodes per route. Every emitted offer had `priceCurrency: "MAD"`, a numeric confirmed price and `https://schema.org/InStock` availability. The restaurant graph no longer emits a self-serving aggregate rating; legitimate reviews remain visible and linked to their source. After the supported dashboard verification workflow and provenance persistence correction, each route emits 30 verified `MenuItem.image` values. The 24 items without unambiguous source photographs remain without image references.
 
 ### Map, CSP and local answer-readiness
 
@@ -175,7 +176,7 @@ The desktop run scored accessibility 1.00, best practices 0.92 and SEO 0.92. Tha
 - **Social sharing:** all six localized pages contained an `og:image`; all six image URLs returned HTTP 200.
 - **Maps:** the production browser rendered Google map tiles and the restaurant pin, with the address and directions CTA visible. The browser console produced no warning/error output during the check. The live CSP contains `frame-src https://www.google.com;` and no wildcard/legacy `maps.google.com` frame allowance.
 - **Videos:** the four published homepage video URLs were still present and all four returned HTTP 200.
-- **Photos/media:** the existing production media audit records 30 confirmed menu-photo assignments and 24 pending photographs. This Worker-only release performed no D1/R2/media mutation, and the four published video/poster pairs remained reachable; no media was removed, replaced or republished. The 30 assignments still require the owner’s individual confirmation in the supported dashboard workflow before their `MenuItem.image` fields can be emitted.
+- **Photos/media:** the existing production media audit records 30 confirmed menu-photo assignments and 24 missing photographs. Only the 30 mapped assignments were individually verified through the supported dashboard workflow; the four published video/poster pairs remained reachable, no media was removed or replaced, and the 24 missing items were left untouched. The six-route live check found 30 `MenuItem.image` values per route.
 - **Admin protection:** anonymous `https://admin.periperi.ma/` redirected to the access gate and `/api/media` returned HTTP 401. Public deployment-config paths returned HTTP 404.
 
 ### Final technical-polish production run
@@ -202,13 +203,13 @@ The href, accessible-name, ARIA-list and console-error checks are clean in the f
 
 ### Search Console final status
 
-The authenticated Google session added and verified the `periperi.ma` Domain property through DNS, submitted `https://periperi.ma/sitemap.xml`, and inspected all six public routes. Google reported six discovered pages and each inspected route as being on Google. No indexing request was made while owner-approved media and metadata remain pending. Full evidence is in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
+The authenticated Google session added and verified the `periperi.ma` Domain property through DNS, submitted `https://periperi.ma/sitemap.xml`, and inspected all six public routes. Google reported six discovered pages and each inspected route as being on Google. After v7 publication, priority indexing requests were submitted for `/menu`, `/en/menu` and `/ar/menu`; Search Console confirmed each was added to a priority crawl queue. Full evidence is in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
 
 Google’s [Search Essentials](https://developers.google.com/search/docs/essentials) and [LocalBusiness structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) should remain the reference for owner-side validation; structured data does not guarantee a rich result.
 
 ### GBP parity checklist
 
-The authenticated Google session located the existing owner-managed listing. No duplicate profile or public field change was saved. The following values remain the website-side reconciliation record:
+The authenticated Google session located the existing owner-managed listing. No duplicate profile was created. The approved description, HTTPS website/menu URLs and three authentic source photos were submitted through the profile editor and are pending Google review/publication; address, phone, category and hours were preserved. The following values remain the website-side reconciliation record:
 
 | Field | Website value to reconcile |
 |---|---|
@@ -230,7 +231,7 @@ An existing GA4 account/property and web stream were inspected. Google reported 
 ## Repository, deployment and security gate
 
 - Remote: `https://github.com/elmochilyas/RestoWebsite`; GitHub reports the repository as `PUBLIC`, with `main` as the default branch. This matches the repository supplied in the release brief.
-- Original SEO/GEO release commit: `e2b951a`; current deployed technical-polish code: `a6abf31`; documentation follow-up: `a74f768`.
+- Original SEO/GEO release commit: `e2b951a`; current deployed technical-polish code: `c1610e1`; prior documentation/code corrections: `a74f768`, `ccf5f9c`, `3e660b2`.
 - The release commit was pushed to `main` and deployed after exact-SHA CI passed.
 - `npm run deploy:dry-run` passed for both public and admin bundles.
 - The two pre-existing ignored deployment configuration files were not tracked, had no Git-history entries, did not appear in `dist`, `admin/dist` or dry-run bundle files, and were not reachable at their corresponding public paths. They were moved out of the worktree into a protected local configuration directory without logging their contents. No API token/private-key pattern was found.
@@ -253,25 +254,22 @@ Passed:
 - Live browser verification of map rendering and direct fallback.
 - Anonymous checks of deployment-config paths returned 404 on the public host; the admin-host checks redirected to the access gate.
 
-The previous privacy blocker is resolved. No code release blocker remains in the local or production verification suite. The remaining actions are owner-dependent media confirmation, content approval, Business Profile public edits and GA4 privacy approval. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
+The previous privacy blocker is resolved. No code release blocker remains in the local or production verification suite. Remaining actions are limited to Google’s GBP review queue, human review of existing translation provenance, optional sourcing of the 24 missing photographs and any future GA4/privacy decision. Staging remains unavailable because the checked-in workflow is a manual template without a configured staging endpoint/credential set; production was verified directly after the authorized deployment.
 
 ## Owner approval and next actions
 
-1. In **Media**, individually confirm the 30 evidence-backed menu photographs through the owner-confirmation workflow, then preview and publish. Leave the 24-item missing-photo inventory and all ambiguous/unreferenced records untouched.
-2. Approve the three localized menu title/description replacements above, then publish them through the existing admin publication workflow if desired.
-3. Confirm human review of English/Arabic content before treating machine-generated/needs-review content as approved.
-4. Complete the owner approval and publication of the prepared metadata through the supported admin workflow; then optionally request indexing for the affected menu routes.
-5. Complete GBP parity only after owner confirmation: correct the website/menu links if desired, and reconcile any approved description/photos without creating a duplicate listing.
-6. Complete GA4 only if approved: use [Google Analytics](https://analytics.google.com/analytics/web/), reuse the existing property if appropriate and provide consent/privacy approval. GA4 remains intentionally inactive.
-7. If desired, owner-review the remaining image byte savings in the dashboard using new source files and an explicit visual-quality decision; no media reprocessing is required for the current release.
+1. Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos.
+2. Have a fluent human review existing English and Arabic translations and explicitly approve them only when their meaning, names, prices, tone and Arabic right-to-left presentation are confirmed. No machine-generated translation was approved by this release.
+3. Supply clearly named authentic source photographs for any of the 24 missing menu items if desired; that inventory remains untouched.
+4. Decide whether to activate the existing GA4 property and provide explicit privacy/consent approval before any tracking code or events are enabled. GA4 remains intentionally inactive.
 
 ## Final operational verification — 14 December 2026
 
-- Current D1 publication pointer: `v5`, `site-v5.json`, published 13 December 2026. The 10 menu sections, 54 menu items and 75 MAD offers remain intact.
-- Media discrepancy confirmed by read-only production data: 30 menu-item image references are all `unverified`; 24 active menu items have no image pointer. No media record was changed. The 30 evidence-backed assignments and 24-item missing inventory remain in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md).
-- Localized SEO metadata: French and English live menu title/description duplication remains pending owner approval; Arabic does not contain the duplicated English phrase. Corrected FR/EN/AR values are preserved in the client handover and Google-services report.
+- Current publication pointer: `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca). The 10 menu sections, 54 menu items and 75 MAD offers remain intact.
+- Media verification: all 30 evidence-backed menu-photo references are now `verified` after individual dashboard confirmation; 24 active menu items have no unambiguous image pointer and were untouched. The assignments and missing inventory remain in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md).
+- Localized SEO metadata: the corrected FR/EN/AR menu title/description values are published and remain editable through the dashboard. Existing English/Arabic translation provenance was not falsely approved.
 - Translation provenance: production English and Arabic translation rows currently report `reviewed`/`needs_review = 0` in the read-only data check. This pass issued no translation approval and does not convert machine-generated copy into human approval.
-- Search Console: the verified Domain property, accepted sitemap and six completed URL inspections are recorded in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
-- Business Profile: the existing managed listing was found; no public edit or photo upload was saved. The current website/menu links require owner confirmation before correction.
+- Search Console: the verified Domain property, accepted sitemap, six completed URL inspections and queued priority requests for the three localized menu routes are recorded in [docs/GOOGLE-SERVICES-SETUP-REPORT.md](GOOGLE-SERVICES-SETUP-REPORT.md).
+- Business Profile: the existing managed listing was found; the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication. Address, phone, category and hours were preserved.
 - GA4: an existing property/web stream was found but reported no data; no website tracking or paid service was enabled.
 - Current production publication version and resource counts were preserved; no rollback, direct D1/R2/KV mutation, duplicate service, credential exposure or analytics activation occurred in this operational pass.

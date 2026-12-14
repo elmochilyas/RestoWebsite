@@ -2,8 +2,8 @@
 
 **Prepared:** 14 December 2026 (Africa/Casablanca)
 **Scope:** final operational verification after the deployed technical-polish release
-**Production code:** `a6abf31`
-**Published content:** `v5` (`site-v5.json`)
+**Production code:** `c1610e1` (exact-SHA CI passed)
+**Published content:** `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca)
 
 This report records actions and observations made through the authenticated Google, Browser Use and Cloudflare workflows. It contains no credentials, OAuth tokens, DNS verification values, recovery codes or private account data.
 
@@ -13,12 +13,12 @@ This report records actions and observations made through the authenticated Goog
 |---|---|---|
 | Search Console Domain property | COMPLETED AND VERIFIED | `sc-domain:periperi.ma` verified through DNS in the authenticated Google session. |
 | Search Console sitemap | COMPLETED AND VERIFIED | `https://periperi.ma/sitemap.xml` accepted; six pages discovered; zero videos discovered. |
-| Search Console route inspection | COMPLETED AND VERIFIED | `/`, `/en`, `/ar`, `/menu`, `/en/menu` and `/ar/menu` all reported as being on Google. No indexing request was sent. |
+| Search Console route inspection | COMPLETED AND VERIFIED | `/`, `/en`, `/ar`, `/menu`, `/en/menu` and `/ar/menu` all reported as being on Google. Priority indexing requests were submitted for the three localized menu routes. |
 | Cloudflare DNS | COMPLETED AND VERIFIED | The existing apex Google TXT record was preserved and the new Search Console TXT value was added exactly as provided by Google. Values are intentionally redacted here. |
-| Google Business Profile | COMPLETED AND VERIFIED — public edits pending owner approval | The existing managed listing was found; no duplicate was created and no public field was saved. |
+| Google Business Profile | SUBMITTED — pending Google review/publication | The existing managed listing was found; the approved description, HTTPS website/menu URLs and three authentic photos were submitted. No duplicate was created and address, phone, category and hours were preserved. |
 | GA4 | BLOCKED OWNER APPROVAL | An existing property/web stream was found, but it has no received data. Tracking remains inactive pending explicit analytics and privacy/consent approval. |
-| Admin media verification | BLOCKED AUTH / OWNER APPROVAL | The dashboard requires administrator authentication; each of the 30 media records also requires the owner-confirmation workflow. |
-| Localized menu metadata | SUBMITTED—PENDING OWNER APPROVAL | Corrected FR/EN/AR copy is prepared in the handover; it was not saved or published. |
+| Admin media verification | COMPLETED | The 30 evidence-backed media records were individually verified through the supported dashboard workflow and published; the 24 missing-photo items were untouched. |
+| Localized menu metadata | PUBLISHED | Corrected FR/EN/AR menu title and description values were saved, previewed and published; existing translation provenance was not falsely approved. |
 
 ## Search Console
 
@@ -39,7 +39,7 @@ The six inspected public routes were:
 - [https://periperi.ma/en/menu](https://periperi.ma/en/menu)
 - [https://periperi.ma/ar/menu](https://periperi.ma/ar/menu)
 
-Each inspection returned “Cette URL est sur Google”. The homepage inspection also showed HTTPS, a valid review-snippet item and an indexed-page result. No **Demander une indexation** action was used because the approved media and metadata publication is still pending.
+Each inspection returned “Cette URL est sur Google”. The homepage inspection also showed HTTPS, a valid review-snippet item and an indexed-page result. After v7 publication, **Demander une indexation** was submitted for `/menu`, `/en/menu` and `/ar/menu`; Search Console confirmed each request was added to a priority crawl queue. This is a request only, not a guarantee of recrawl timing or ranking.
 
 ## Google Business Profile
 
@@ -53,7 +53,7 @@ The authenticated Google session opened the existing listing **Peri Peri Grill -
 - menu link: `https://periperigrill.ma/menu/`;
 - an existing English description and existing profile photos.
 
-The address, phone, category family and normal hours are consistent with the published website. The website and menu links are stale relative to the current canonical URLs and should be changed to `https://periperi.ma/` and `https://periperi.ma/menu` only after the owner confirms that exact public edit. No description, photo, hours, category or review changes were saved. No duplicate profile was created.
+The address, phone, category family and normal hours are consistent with the published website and were left unchanged. The approved website URL `https://periperi.ma/`, menu URL `https://periperi.ma/menu`, description and three authentic source photographs (Chicken Supreme, Grill Box and Family Feast) were submitted through the supported profile editor. Google shows the description, links and photos as pending review/publication. No duplicate profile was created and no review, address, phone, category or hours change was made.
 
 ## GA4
 
@@ -68,16 +68,16 @@ Owner approval is required for:
 
 ## Media and metadata evidence
 
-The production D1 read-only review confirms the reported discrepancy:
+The production D1 review and supported dashboard workflow confirm the discrepancy and its resolution:
 
 - `media_references` contains 30 `menu_item / menu / image` references;
-- all 30 referenced media assets currently have `verification_status = unverified`;
+- all 30 referenced media assets are now `verification_status = verified`, after individual owner-confirmation saves through **Media**;
 - 24 active menu items have no `image_asset_id`;
 - the media inventory contains 21 generated-placeholder records and 62 unverified records in total.
 
-The 30 authentic assignments and original-source evidence remain in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md). No media record was changed in this pass. The 24 missing-photo items remain untouched.
+The 30 authentic assignments and original-source evidence remain in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md). Only those 30 mapped records were changed; the 24 missing-photo items and all other media records remain untouched. The live six-route verification found 30 emitted `MenuItem.image` values per route.
 
-The current live French and English menu metadata still contains the duplicated Agadir Bay phrase. The approved draft values to enter through the dashboard are:
+The published French and English menu metadata now removes the duplicated Agadir Bay phrase. The published values are:
 
 | Route | Title | Description |
 |---|---|---|
@@ -85,15 +85,13 @@ The current live French and English menu metadata still contains the duplicated 
 | `/en/menu` | `Menu \| Peri Peri Grill - Agadir Bay — Flame-Grilled Chicken` | `Explore Peri Peri Grill's Agadir Bay menu: flame-grilled chicken, sharing platters, burgers, wraps, tacos and Glovo delivery.` |
 | `/ar/menu` | `قائمة الطعام \| بيري بيري غريل — خليج أكادير` | `اكتشف قائمة بيري بيري غريل في خليج أكادير: دجاج مشوي على اللهب، أطباق للمشاركة، برغر، راب وتوصيل عبر Glovo.` |
 
-The production database currently labels the existing English and Arabic restaurant, category, item, variant, flavor, gallery and content rows as `reviewed` with `needs_review = 0`. This pass issued no translation approval. The owner or a fluent human reviewer must still confirm the meaning, names, prices, tone, Arabic right-to-left presentation and the new localized SEO copy before any draft is approved or published. Machine-generated content must not be approved merely because the database status says `reviewed`.
+The production database labels existing English and Arabic restaurant, category, item, variant, flavor, gallery and content rows as `reviewed` with `needs_review = 0`, but this release issued no translation approval action. The owner or a fluent human reviewer must still confirm meaning, names, prices, tone and Arabic right-to-left presentation before machine-generated content is represented as human-approved. The new localized SEO values were owner-approved for publication in this task and remain editable in the dashboard.
 
 ## Owner-dependent actions remaining
 
-1. Authenticate to [https://admin.periperi.ma/](https://admin.periperi.ma/) using the approved administrator identity.
-2. Individually review the 30 evidence-backed photographs in **Media**, record the owner-confirmation only after the owner confirms each match, then run the publication check, preview and request publication.
-3. Approve the prepared FR/EN/AR menu metadata and any English/Arabic translation review, then save and publish through **Content / SEO**.
-4. Confirm the exact Google Business Profile website/menu link correction and any approved description/photo changes before saving them in the existing listing.
-5. Decide whether to activate the existing GA4 property and provide explicit privacy/consent approval before any tracking code or events are enabled.
-6. After approved website publication, optionally request indexing for the affected menu routes and recheck Search Console after Google recrawls them.
+1. Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; no further website-side action is required.
+2. Have a fluent human review existing English and Arabic translations and explicitly approve them only when their meaning, names, prices, tone and Arabic right-to-left presentation are confirmed. No machine-generated translation was approved by this release.
+3. Supply clearly named authentic source photographs for any of the 24 missing menu items if desired; that inventory remains untouched.
+4. Decide whether to activate the existing GA4 property and provide explicit privacy/consent approval before any tracking code or events are enabled. GA4 remains disabled and KARTI Analytics was not changed.
 
 No credentials, secrets, recovery tokens, paid services, duplicate properties or duplicate production resources were created.

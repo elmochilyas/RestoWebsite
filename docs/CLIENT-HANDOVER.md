@@ -1,8 +1,8 @@
 # Peri Peri Grill — Client Handover
 
 **Prepared:** 14 December 2026 (Africa/Casablanca)
-**Current production code release:** `a6abf31` (the documentation follow-up is `a74f768`)
-**Current published content snapshot:** `v5` (`site-v5.json`), published 13 December 2026
+**Current production code release:** `c1610e1` (media verification provenance fix; exact-SHA CI passed)
+**Current published content snapshot:** `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca)
 **Site:** [https://periperi.ma/](https://periperi.ma/)
 
 This handover contains operating instructions and owner decisions still required. It contains no passwords, tokens, private keys or recovery codes.
@@ -34,9 +34,9 @@ Open the protected [administration dashboard](https://admin.periperi.ma/). Unaut
 
 ### Authentic menu photographs
 
-The production media evidence identifies 30 authentic menu-photo assignments. The menu items already point to those assignments, but each media record still needs the owner’s explicit confirmation before it can become a verified image in MenuItem JSON-LD.
+The production media evidence identifies 30 authentic menu-photo assignments. All 30 were individually verified through the dashboard owner-confirmation workflow and are now published as verified media; the published menu JSON-LD emits 30 `MenuItem.image` values. The verification fix also persists the provenance-derived verification status, so the dashboard and public snapshot agree.
 
-For each of the 30 confirmed assignments:
+For future changes, use the same workflow for each confirmed assignment:
 
 1. Open **Media**, search for the assigned photograph and open its detail panel.
 2. Confirm that the photograph matches the source evidence and the named menu item.
@@ -44,7 +44,7 @@ For each of the 30 confirmed assignments:
 4. Save the media record. It is a draft update; do not delete, archive or revoke the asset.
 5. In **Publication**, run the check, preview the menu, and publish the approved batch.
 
-Do this individually for the 30 assignments only. Do not bulk-verify all uploaded media, generated placeholders, unreferenced records or ambiguous candidates. The published JSON-LD will then emit `MenuItem.image` only for the verified, publicly reachable image records.
+The completed release verified only the 30 evidence-backed assignments individually. Do not bulk-verify all uploaded media, generated placeholders, unreferenced records or ambiguous candidates. The 24 missing-photo items remain without image references and were untouched.
 
 The 30 evidence-backed assignments are recorded in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md), with the confirmed-assignment and original-source contact sheets in that same artifact folder.
 
@@ -62,7 +62,7 @@ Open **Restaurant** to edit opening hours, address, phone, map link and other re
 
 Open **Content** and select `FR`, `EN` or `AR`. Edit the localized fields in their locale view. The translation checklist identifies machine-generated and needs-review content; these must remain unapproved until a human fluent in the language checks meaning, names, prices, tone and right-to-left presentation.
 
-The prepared menu metadata is:
+The published menu metadata is:
 
 | Route | Title | Description |
 |---|---|---|
@@ -70,7 +70,7 @@ The prepared menu metadata is:
 | `/en/menu` | `Menu \| Peri Peri Grill - Agadir Bay — Flame-Grilled Chicken` | `Explore Peri Peri Grill's Agadir Bay menu: flame-grilled chicken, sharing platters, burgers, wraps, tacos and Glovo delivery.` |
 | `/ar/menu` | `قائمة الطعام \| بيري بيري غريل — خليج أكادير` | `اكتشف قائمة بيري بيري غريل في خليج أكادير: دجاج مشوي على اللهب، أطباق للمشاركة، برغر، راب وتوصيل عبر Glovo.` |
 
-The French and English versions correct the duplicated “Agadir Bay” phrase. These values are prepared for owner approval and are not treated as approved translations until saved and published through the dashboard. Arabic, English and any machine-generated content require human approval; no machine translation has been falsely approved.
+The French and English versions correct the duplicated “Agadir Bay” phrase. These values were saved through **Content**, previewed and published in v6; v7 contains the media-verification correction. The metadata remains editable through the dashboard. Existing English and Arabic machine-generated/needs-review translation provenance was not changed and no translation “Approve” action was used; a fluent human must still approve meaning, names, prices, tone and Arabic right-to-left presentation before those translations are represented as human-approved.
 
 ### Preview, publish and restore
 
@@ -94,11 +94,28 @@ The website continues to show the legitimate, source-linked review excerpts and 
 
 ## Search Console
 
-The `periperi.ma` Domain property was verified in the authenticated Google Search Console session through DNS. The production sitemap was submitted successfully and Google reported six discovered pages. All six public routes were inspected and reported as being on Google. No indexing request was sent; request indexing only after the owner approves and publishes the pending metadata/media changes. See the [Google-services setup report](GOOGLE-SERVICES-SETUP-REPORT.md) for the evidence record.
+The `periperi.ma` Domain property was verified in the authenticated Google Search Console session through DNS. The production sitemap was submitted successfully and Google reported six discovered pages. All six public routes were inspected and reported as being on Google. Priority indexing requests were submitted for `/menu`, `/en/menu` and `/ar/menu` after v7 publication; Google reports these requests as queued for priority crawling. See the [Google-services setup report](GOOGLE-SERVICES-SETUP-REPORT.md) for the evidence record.
 
 ## Google Business Profile
 
-The existing owner-managed listing was located in the authenticated Google session; no duplicate was created and no public field was saved. The observed name, address, phone, category and normal hours match the published website. The listing currently uses `http://periperi.ma/` as its website and `https://periperigrill.ma/menu/` as its menu link; an owner must approve changing these to `https://periperi.ma/` and `https://periperi.ma/menu`. The existing English description and photos were left untouched. Apply any description or authentic-photo change only after the owner confirms the exact content and images.
+The existing owner-managed listing was located in the authenticated Google session; no duplicate was created and address, phone, category and normal hours were left unchanged. The approved website URL `https://periperi.ma/`, menu URL `https://periperi.ma/menu`, description and three authentic menu photographs (Chicken Supreme, Grill Box and Family Feast) were submitted through the profile editor. Google shows the description, links and three photos as **pending review/publication**; Google’s review queue is the remaining external step. No GA4 or paid service was activated.
+
+## Remaining owner-dependent or external actions
+
+- Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; do not create a duplicate listing or alter the untouched address, phone, category or hours.
+- Have a fluent human review the existing English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. No machine-generated translation was approved by this release.
+- Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
+- Search Console indexing requests are queued; allow Google to recrawl and process them. No further submission is needed for this release.
+- Activate GA4 only if separately approved with a privacy/consent decision. GA4 remains disabled and the KARTI Analytics property is untouched.
+
+## Final release evidence
+
+- Published content: `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca); no pending dashboard changes remain.
+- Public verification: all six routes returned successfully; each exposes 10 menu sections, 54 menu items and 30 `MenuItem.image` values. The 75 MAD offers remain intact.
+- Code correction commits: `3e660b2` and `c1610e1`; exact-SHA CI passed in run [49396299357](https://github.com/elmochilyas/RestoWebsite/actions/runs/49396299357).
+- Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
+- Search Console: `/menu`, `/en/menu` and `/ar/menu` were inspected as being on Google and priority indexing requests were submitted.
+- GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
 
 ## Optional GA4
 
