@@ -752,6 +752,12 @@ export async function updateMediaAsset(
   const after = {
     title: input.title ?? current.title,
     provenance: input.provenance ?? current.provenance,
+    verificationStatus:
+      (input.provenance ?? current.provenance) === 'restaurant-photo-owner-confirmed'
+        ? 'verified'
+        : (input.provenance ?? current.provenance) === 'temporary-placeholder'
+          ? 'generated-placeholder'
+          : 'unverified',
     crop: input.crop ?? JSON.parse(current.crop_json || '{}'),
     decorative,
     altText: decorative ? '' : altText,
@@ -761,12 +767,13 @@ export async function updateMediaAsset(
     db
       .prepare(
         `UPDATE media_assets
-            SET title = ?, provenance = ?, is_decorative = ?, crop_json = ?, version = version + 1, updated_at = ?
+            SET title = ?, provenance = ?, verification_status = ?, is_decorative = ?, crop_json = ?, version = version + 1, updated_at = ?
           WHERE id = ? AND version = ? AND status <> 'archived'`,
       )
       .bind(
         after.title,
         after.provenance,
+        after.verificationStatus,
         decorative ? 1 : 0,
         JSON.stringify(after.crop),
         createdAt,
@@ -791,6 +798,7 @@ export async function updateMediaAsset(
       {
         title: current.title,
         provenance: current.provenance,
+        verificationStatus: current.verification_status,
         crop: current.crop_json,
         altText: translation[0]?.alt_text ?? '',
         caption: translation[0]?.caption ?? '',
