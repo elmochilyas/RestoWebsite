@@ -12,6 +12,72 @@ The current site has enough factual content and localized routes to serve the fi
 
 No new public content or production code was published during this research pass. Owner-review copy remains a separate approval step. The safe independently actionable output is this strategy, the measurement system, the research backlog, and the evidence pack.
 
+## First growth cycle: prioritized opportunities
+
+The following lists are the first-cycle work queue. Search Console figures are the visible 2–12 December 2026 query rows; they are not market volume. Strict brand means `peri peri grill`/`periperi grill`. Generic peri-peri and chicken queries remain non-brand product intent.
+
+### Top 10 commercial opportunities
+
+| Priority | Query or intent | Actual evidence | Target URL | Intent and competitor evidence | Recommended improvement |
+|---:|---|---|---|---|---|
+| 1 | `agadir bay` | 71 impressions, 1 click, 1.4% CTR, position 5.2 | `/` | Local discovery; VANISCA, Beldi Fusion and Bayt Al Mandi appeared in the observed local pack | Test an owner-approved local title/description variant only if it is clearer than v7; keep Agadir Bay, address, hours and directions visible. |
+| 2 | `restaurant agadir bay` | 53 impressions, 0 clicks, position 9.1 | `/` | Local restaurant discovery; the same local-pack competitors and Tripadvisor were visible | Strengthen the factual restaurant/location answer and visit/order CTA in existing content; do not add a doorway page. |
+| 3 | `agadir bay restaurant` | 42 impressions, 0 clicks, position 9.2 | `/` | Same local intent; Beldi Fusion and Bayt Al Mandi were observed | Improve snippet relevance through approved copy and GBP/NAP consistency; measure CTR, not keyword repetition. |
+| 4 | `food near me` | 30 impressions, 0 clicks, position 9.0 | `/` | Near-me intent; local pack varies by location | Keep address, hours, map, phone and ordering actions immediately usable on mobile. |
+| 5 | `restaurants near me` | 25 impressions, 2 clicks, 8% CTR, position 10.5 | `/` | Near-me intent; local pack/directories compete | Preserve the working local signals and monitor whether the page moves into a higher-CTR result position. |
+| 6 | `peri peri agadir` | 37 impressions, 2 clicks, 5.4% CTR, position 1.0 | `/` and `/menu` | Product/local intent; Glovo, Tripadvisor, Instagram, Yumlo and Restaurant Guru were visible | Protect the strong result with factual flame-grilled/peri-peri copy and a clear menu path; do not rewrite stable metadata casually. |
+| 7 | `food agadir` | 14 impressions, 0 clicks, position 4.4 | `/` | Broad local discovery; Tripadvisor and directories were visible | Keep the restaurant entity and local context concise and useful; avoid generic “best” claims. |
+| 8 | `peri peri grill - agadir bay` | 10 impressions, 0 clicks, position 2.4 | `/` | Branded/local; GBP, Glovo and Restaurant Guru were observed | Maintain name/address/order consistency and make the visit/menu action obvious. |
+| 9 | `burger agadir bay` | 5 impressions, 0 clicks, position 6.4 | `/menu` (Burgers section) | Transactional product/local intent; Frank’s, Been Gogh, Chick’n Beef and Mister Cook were visible | Improve the existing burger section only with approved, factual category copy and natural internal navigation. |
+| 10 | `poulet grillé` | 2 impressions, 0 clicks, position 2.5 | `/menu` (Poulet grillé section) | Transactional French product intent; local grill results compete | Retain the verified French grilled-chicken description and connect it naturally to the menu/order action. |
+
+### Top 10 realistic quick wins
+
+These are low-risk actions because the site already has a relevant route or already appears close to the result. They are ordered by evidence and reversibility, not by an assumed search volume.
+
+| # | Query/evidence | Quick win | Status |
+|---:|---|---|---|
+| 1 | `peri peri agadir`: 37/2, position 1.0 | Protect the homepage entity and menu link; monitor snippet after any approved copy change. | Implemented as a preservation rule; no public change. |
+| 2 | `peri peri grill`: 10/2, 20%, position 1.8 | Keep the brand name and local facts consistent across site, GBP and delivery profiles. | Implemented as a parity checklist. |
+| 3 | `peri peri grill agadir`: 8/1, 12.5%, position 1.0 | Preserve the strong branded/local result and avoid unnecessary title edits. | Implemented as a no-regression rule. |
+| 4 | `food agadir`: 14/0, position 4.4 | Keep the homepage’s restaurant/entity answer visible and factual. | Existing content retained. |
+| 5 | `peri peri grill - agadir bay`: 10/0, position 2.4 | Reconcile GBP name, address, menu and website links; no resubmission while pending. | GBP checked; pending edits preserved. |
+| 6 | `burger agadir bay`: 5/0, position 6.4 | Use the existing Burgers section before considering any new URL. | Approval package prepared. |
+| 7 | `poulet grillé`: 2/0, position 2.5 | Keep the verified French category introduction and exact menu facts. | Existing content retained. |
+| 8 | `food delivery near me`: 1/1, 100%, position 8.0 | Keep the Glovo CTA and takeaway/visit facts clear; do not duplicate Glovo content. | Existing route retained; factual proposal prepared. |
+| 9 | `restaurant grillade agadir`: 5/0, position 4.8 | Keep natural French grilled-food wording in the existing menu/home surfaces. | Approval package prepared. |
+| 10 | `peri peri wings`: 2/0, position 1.0 | Keep the existing wings item/category facts and verified imagery where present. | Catalog preserved. |
+
+### Important non-brand visibility
+
+The highest-value non-brand signals are `agadir bay`, `restaurant agadir bay`, `agadir bay restaurant`, `food near me`, `food agadir`, `peri peri agadir`, `peri peri chicken agadir`, `poulet grillé`, `restaurant grillade agadir`, `burger agadir bay`, `tacos agadir`, and `food delivery near me`. The first five local terms have measurable impressions; family/share and Arabic variants are valid seed or SERP intents but have insufficient volume to claim demand.
+
+### Actual gaps and high-impression/low-CTR signals
+
+The main measured CTR gap is local discovery, not a missing keyword page: `agadir bay` has 71 impressions at 1.4% CTR; `restaurant agadir bay` has 53 at 0%; `agadir bay restaurant` has 42 at 0%; and `food near me` has 30 at 0%. The product gaps are SERP visibility gaps: the captured `burger Agadir Bay` page showed Frank’s/Been Gogh/Chick’n Beef/Mister Cook, `tacos Agadir Bay` showed Mister Cook/First Tacos/Been Gogh, and `food delivery Agadir Bay` was dominated by Glovo, Yumlo, Quickitchen, Yassir and Agadir Livraison. Peri Peri already has the relevant menu sections, Glovo path, localized routes and first-party entity; the missing advantage is clearer category/location usefulness and authority, not more URLs.
+
+The 15 December live check also found a narrow metadata reconciliation issue: `/menu` and `/en/menu` titles match the approved corrected titles, but their rendered descriptions still read `Peri Peri Grill - Agadir Bay ... Agadir Bay ...`, repeating the location phrase around the brand name. `/ar/menu` matches the approved Arabic value. This is a demonstrated reason to reconcile only those two admin-managed descriptions to the already-approved report values; it is not a reason to change the titles, create a new page or edit source fallbacks.
+
+### Meaningful existing visibility
+
+The site is already strong for strict brand and peri-peri product intent: `peri peri agadir` is position 1.0, `peri peri grill agadir` is position 1.0, `peri peri grill` is position 1.8, and `peri peri grill - agadir bay` is position 2.4. The visible query table also shows 6 clicks/116 impressions for the peri-peri/product cluster and 5 clicks/409 impressions for the Agadir cluster. These are reasons to protect the existing entity and improve qualified CTR rather than replace stable copy.
+
+## Five commercial gaps and the first-cycle response
+
+The consolidated copy proposals, exact before/after text and approval fields are in [SEO-FIRST-GROWTH-APPROVAL-PACKAGE.md](SEO-FIRST-GROWTH-APPROVAL-PACKAGE.md). The table below records the implementation boundary.
+
+| Gap | Evidence and intent | Current weakness | Proposed response / target | Benefit and measurement |
+|---|---|---|---|---|
+| Agadir Bay discovery CTR | 71/53/42 impressions on local queries with 0–1 clicks; local pack showed VANISCA, Beldi Fusion and Bayt Al Mandi | Local relevance exists, but the snippet/result is not winning enough clicks around positions 5–9 | Owner-approved factual local intro/metadata refinement on `/`; preserve v7 metadata if the proposal is not clearer | More qualified local clicks; compare query CTR, homepage clicks and GBP directions. |
+| Grilled/peri-peri chicken answer | `peri peri agadir` 37/2 at position 1.0; `peri peri chicken agadir` 2/0 at 1.0; French grilled queries also appear; Glovo/Tripadvisor/Yumlo compete | Strong entity exists, but product explanation is distributed between homepage and menu | Keep the existing Poulet grillé section; approve a concise category intro and a natural homepage→menu link if needed | Better product-to-menu path; measure chicken cluster clicks/CTR and menu actions. |
+| Burgers, wraps and tacos | `burger agadir bay` 5/0 at 6.4; `burger agadir` 6/0 at 15.2; `tacos agadir` 2/0 at 30; competitors expose category/location surfaces | Existing sections are crawlable but have little first-party category authority in the captured SERP | Improve the existing menu category introductions and internal anchors only; no `/burgers` or `/tacos` doorway pages | More menu discovery without duplication; measure category-query impressions/CTR and menu engagement. |
+| Sharing/family choice | `family restaurant` appeared in the 7-day table; research seeds include `family meal Agadir` and `plateau familial Agadir`; catalog contains Duo, Family Feast and Mega Feast | The menu has factual serving counts/items, but the section intro does not explain the choice set | Approve one factual sharing-platter intro referencing the existing options and serving labels | Supports group-order intent; measure menu views, share-category interaction and related queries. |
+| Delivery/takeaway conversion | `food delivery near me` produced 1 click at position 8.0; delivery SERP is platform-heavy; GBP recorded 487 website clicks and 1,874 menu views | Glovo is present, but delivery explanation must remain accurate about coverage, hours and provider | Keep the existing Glovo CTA; approve a short “sur place / à emporter / Glovo” line only after owner confirms coverage/hours | Clearer ordering task without duplicating a delivery page; measure Glovo clicks, GBP website/menu actions and delivery queries. |
+
+## Additional landing-page decision
+
+No dedicated grilled-chicken, burgers/wraps, family/share or delivery page is justified in this cycle. The existing `/menu` sections and six localized routes already serve those tasks, and the available history is too short to prove distinct page intent. Reconsider only after two comparable 28-day periods and original, owner-approved content that answers a genuinely different customer task.
+
 ## Search Console baseline
 
 The authenticated property was confirmed as `sc-domain:periperi.ma`. Search Console showed “Dernière mise à jour : il y a 3,5 heures” during capture. The 3-month and 28-day selectors both exposed only **2–12 December 2026**, so they are the same short available history rather than independent comparison periods.
@@ -133,6 +199,8 @@ The authenticated Business Profile panel showed a six-month period **July–Dece
 
 The public profile showed 4.7 from 196 Google reviews, `50–100 MAD`, Office Centre, Agadir 80000, phone `06 09 47 03 16`, `periperi.ma` website/menu links, Glovo ordering, and visible service attributes. The supported editor submission of the HTTPS website/menu URL, description and three authentic photos remains in Google’s processing queue: the photo manager visibly showed three new photos as **EN ATTENTE — aujourd’hui**. Do not resubmit while pending.
 
+The owner panel also exposed Google’s official review request workflow. The direct review URL is `https://g.page/r/CZf5QleeCpadEBM/review`; Google displayed a QR code for the same link. No review, post or offer was published. The QR is available in the owner panel for download/share; the link may be used neutrally with all genuine customers, never in exchange for a positive review.
+
 ### Legitimate local authority actions
 
 | Surface | Observed state | Recommended action |
@@ -151,10 +219,27 @@ The visible site already answers what, where, when, what to order, and how to co
 
 ## Implementation status
 
-* **Content changes in this campaign:** none published. The v7 metadata/media/structured-data corrections documented in `SEO-GEO-IMPLEMENTATION-REPORT.md` remain the production baseline.
+* **First-cycle actions completed:** the evidence-led top-10 queues, five-gap decision table, owner approval package, numerical targets and measurement process are now documented; the official GBP review link/QR workflow was verified without publishing a post or resubmitting edits. The live check identified a narrow FR/EN description reconciliation item for the already-approved metadata.
+* **Content changes in this campaign:** none published. The v7 metadata/media/structured-data corrections documented in `SEO-GEO-IMPLEMENTATION-REPORT.md` remain the production baseline. Substantive FR/EN/AR copy is held in one approval package.
 * **New pages:** none. Existing six routes and the existing menu sections are sufficient for the current evidence.
-* **Code/deployment:** no code change and no deployment revision in this research pass. Production remains v7; GA4 is disabled and KARTI Analytics is untouched.
+* **Code/deployment:** no code change and no deployment revision was necessary. Production remains v7; GA4 is disabled and KARTI Analytics is untouched. No indexing request was made because no public page changed in this cycle; if the two approved descriptions are reconciled in admin, request indexing for `/menu` and `/en/menu` once the live result is verified.
 * **Owner-review content:** a consolidated copy review is needed for any new category/location/delivery text and for human approval of English and Arabic translations. Do not mark machine-generated translation as human-approved.
+
+### Citation and authority status
+
+The inventory identifies Glovo, Yumlo, Tripadvisor, Restaurant Guru, Bizniz, SAM, Facebook and Instagram as relevant surfaces. No external listing was edited because no authorized third-party account access was available in this cycle. A factual correction matrix is included in the approval package; no paid link, mass message or unauthorized outreach was sent.
+
+### Numeric goals, not forecasts
+
+The targets below are directional operating goals for comparable reporting, not forecasts or promises. They should be evaluated only against complete, comparable periods and should not be attributed solely to the new website.
+
+| Horizon | Search Console goal | AI report goal | GBP operating goal |
+|---|---|---|---|
+| 30 days | Capture four weekly reports and reach at least 25 clicks / 1,200 impressions / 2.1% CTR with average position no worse than 8.4 | Capture one comparable report; retain a non-zero, clearly dated baseline | On a complete 30-day period, aim for at least 750 interactions, 300 directions, 80 website clicks, 300 menu views and 25 calls; do not use December’s partial month as the comparator. |
+| 60 days | Have two comparable 28-day periods and aim for at least 28 clicks / 1,300 impressions / 2.2% CTR / position no worse than 8.2 | Track clicks, impressions and CTR separately; no ranking forecast | Aim for at least 780 interactions, 320 directions, 85 website clicks, 320 menu views and 28 calls in a complete period. |
+| 90 days | Aim for at least 32 clicks / 1,500 impressions / 2.3% CTR / position no worse than 8.0, with qualified non-brand clicks above the visible 9-click approximation | Aim to measure at least 100 impressions and 2.5% CTR only as a diagnostic goal; AI reporting is volatile | Aim for at least 800 interactions, 330 directions, 90 website clicks, 330 menu views and 30 calls in a complete period. |
+
+The measurement guide defines the capture fields, strict-brand rule, omitted-query caveat, GBP partial-month handling and attribution limits.
 
 ## Evidence and next decisions
 

@@ -4,6 +4,18 @@ Version: 15 December 2026
 Property: `sc-domain:periperi.ma`
 Analytics posture: GA4 disabled; KARTI Analytics untouched.
 
+## Current first-cycle targets
+
+These are operating goals, not forecasts. Use complete comparable periods only.
+
+| Horizon | GSC goal | GBP goal |
+|---|---|---|
+| 30 days | ≥25 clicks, ≥1,200 impressions, ≥2.1% CTR, average position ≤8.4; four weekly captures | ≥750 interactions, ≥300 directions, ≥80 website clicks, ≥300 menu views, ≥25 calls |
+| 60 days | ≥28 clicks, ≥1,300 impressions, ≥2.2% CTR, average position ≤8.2; two comparable 28-day periods | ≥780 interactions, ≥320 directions, ≥85 website clicks, ≥320 menu views, ≥28 calls |
+| 90 days | ≥32 clicks, ≥1,500 impressions, ≥2.3% CTR, average position ≤8.0; qualified non-brand clicks above the visible 9-click approximation | ≥800 interactions, ≥330 directions, ≥90 website clicks, ≥330 menu views, ≥30 calls |
+
+AI-report collection is a diagnostic goal: capture one comparable report by day 30, retain the 2-click/85-impression/2.4% baseline, and do not present the volatile report as a forecast. GBP historical activity is not attributed to the new website.
+
 ## Reporting principles
 
 Use free, authenticated Google interfaces and the existing public site. Record the date range exactly as shown, the data freshness message, property, search type, language/location context and any visible filters. Search Console average position is an aggregated diagnostic, not an exact live ranking. GBP counts are profile actions, not orders or revenue. Neither platform provides complete website conversion attribution without additional measurement.
@@ -93,3 +105,10 @@ For each content or code change record: exact page, old value, new value, source
 Search Console attributes search clicks/impressions to Google search results, not completed visits, calls or orders. GBP attributes profile interactions, not completed orders or revenue. Glovo/Yumlo/other partners have their own attribution. GA4 is intentionally not activated; do not infer conversions from page views.
 
 Private captures for this research are kept under the ignored local path `artifacts/seo-research-20261215/`. They contain no credentials, tokens or account screenshots. Public docs contain the evidence summaries only.
+
+## First-cycle change log
+
+| Date | Change | Public effect | Verification |
+|---|---|---|---|
+| 15 Dec 2026 | Added evidence-led priority queue, five-gap package, targets and citation/review workflow notes | Documentation only; v7 unchanged | Local diff; no deployment or indexing request |
+| 15 Dec 2026 | Opened GBP official review-request panel | No profile content changed | Official link `https://g.page/r/CZf5QleeCpadEBM/review`; QR displayed by Google |

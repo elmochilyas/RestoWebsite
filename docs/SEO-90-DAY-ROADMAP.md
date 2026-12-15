@@ -6,6 +6,21 @@ Constraints: free tools only, no Ads, no GA4 activation, no KARTI changes, no fa
 
 This roadmap is deliberately evidence-led. The Search Console property has only a short comparable history, so targets are measurement milestones rather than promises of rankings or traffic.
 
+## First growth cycle decision record — 15 December 2026
+
+The first cycle is implemented as a controlled existing-surface improvement. The actual top-10 commercial queue, quick wins, competitor gaps and before/after copy are in [SEO-COMPETITIVE-STRATEGY.md](SEO-COMPETITIVE-STRATEGY.md) and the consolidated [SEO-FIRST-GROWTH-APPROVAL-PACKAGE.md](SEO-FIRST-GROWTH-APPROVAL-PACKAGE.md).
+
+Completed independently actionable work:
+
+- documented measured query opportunities and competitor gaps without inventing volume;
+- audited current v7 category coverage for grilled chicken, platters, burgers, wraps and tacos;
+- preserved corrected metadata, 10 sections, 54 items, 75 offers, 30 verified photos, four videos and 24 missing photos;
+- verified the official GBP review link/QR workflow, retained pending website/menu/description/photo edits and did not resubmit them;
+- prepared citation corrections and outreach targets, but made no unauthorized external edits or outreach;
+- defined comparable-period targets and a repeatable weekly/monthly capture process.
+
+No substantive copy, new page, code, production deployment or indexing request was made because the proposed copy needs owner review and no public page changed.
+
 ## Days 0–30 — Establish and improve the existing surfaces
 
 | Workstream | Action | Owner / gate | Evidence of completion |
@@ -61,6 +76,12 @@ Set numeric goals only after at least two comparable 28-day periods. Recommended
 
 Do not use first-page, number-one, fixed traffic or fixed conversion promises as acceptance criteria.
 
+## Numerical operating goals
+
+These are goals for measurement and controlled improvement, not forecasts. The 30-day goal is at least 25 clicks, 1,200 impressions, 2.1% CTR and average position no worse than 8.4; the 60-day goal is at least 28 clicks, 1,300 impressions, 2.2% CTR and position no worse than 8.2; the 90-day goal is at least 32 clicks, 1,500 impressions, 2.3% CTR and position no worse than 8.0. The visible non-brand approximation is 9 clicks/605 impressions and must retain its omitted-query caveat.
+
+For GBP, compare complete periods only and do not attribute historic profile activity to the new site. Operating goals are 750/780/800 interactions, 300/320/330 directions, 80/85/90 website clicks, 300/320/330 menu views and 25/28/30 calls at 30/60/90 days. The 54,098 views, 4,565 interactions, 1,931 directions, 487 website clicks, 1,874 menu views and 167 calls remain the July–December baseline; December is partial.
+
 ## Owner-dependent decisions
 
 1. Approve any substantive localized category/delivery/location copy after human review.
@@ -68,3 +89,6 @@ Do not use first-page, number-one, fixed traffic or fixed conversion promises as
 3. Wait for Google to process the pending GBP description, HTTPS website/menu URLs and three authentic photos.
 4. Supply authentic source images for any of the 24 currently unillustrated items if desired.
 5. Decide separately whether any future analytics activation is wanted; GA4 remains disabled and KARTI remains untouched.
+
+6. Approve or reject the single consolidated FR/EN/AR content package. English and Arabic proposals remain machine-assisted drafts requiring fluent human review; no translation approval is inferred from publication status.
+7. Use the official review link/QR neutrally with genuine customers and, where authorized, correct factual third-party listing fields using the prepared matrix.
