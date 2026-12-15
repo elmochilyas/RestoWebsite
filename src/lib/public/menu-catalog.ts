@@ -42,8 +42,8 @@ const VERIFIED_DISH_ALT_TEXT: Record<string, string> = {
 
 function localized(
   values: Record<string, string> | undefined,
-  locale: string,
-  fallbackLocale: string,
+  locale: LocaleCode,
+  fallbackLocale: LocaleCode,
 ): string {
   if (!values) return ''
   const requested = values[locale]?.trim()
@@ -59,8 +59,8 @@ function minorToMad(value: number): number {
 
 export function resolveImage(
   media: PublishedMedia,
-  locale: string = DEFAULT_LOCALE,
-  fallbackLocale: string = DEFAULT_LOCALE,
+  locale: LocaleCode = DEFAULT_LOCALE,
+  fallbackLocale: LocaleCode = DEFAULT_LOCALE,
   fallbackAlt = '',
 ): Pick<MenuItem, 'image' | 'imageAlt' | 'imageStatus' | 'imageSources' | 'imageWidth' | 'imageHeight'> {
   if (!media) return {}
@@ -79,7 +79,9 @@ export function resolveImage(
   const sourceAlt = locale === fallbackLocale
     ? VERIFIED_DISH_ALT_TEXT[media.id] || verifiedDishAlt(media.altText) || media.altText
     : ''
-  const imageAlt = localized(media.altTexts, locale, fallbackLocale) || sourceAlt || fallbackAlt
+  const localizedAlt = media.altTexts?.[locale]?.trim()
+    || (locale === fallbackLocale ? media.altTexts?.[fallbackLocale]?.trim() : '')
+  const imageAlt = localizedAlt || sourceAlt || fallbackAlt
   if (local) {
     return {
       image: local.src,
@@ -107,8 +109,8 @@ export function resolveImage(
 
 function mapVariant(
   variant: PublishedVariant,
-  locale: string,
-  fallbackLocale: string,
+  locale: LocaleCode,
+  fallbackLocale: LocaleCode,
 ): MenuVariant & { id: string; isAvailable: boolean } {
   return {
     id: variant.id,
@@ -121,8 +123,8 @@ function mapVariant(
 function mapItem(
   item: PublishedItem,
   category: PublishedCategory,
-  locale: string,
-  fallbackLocale: string,
+  locale: LocaleCode,
+  fallbackLocale: LocaleCode,
 ): MenuItem | null {
   const variants = item.variants
     .filter((variant) => variant.isAvailable)

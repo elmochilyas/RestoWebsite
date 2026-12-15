@@ -68,6 +68,7 @@ describe('localized public mappers', () => {
       publicKey: '/media/uploaded-dish.webp',
       placeholderKey: '/media/placeholder.svg',
       altText: 'Duo Grilled Chicken Platter 1000x1000',
+      altTexts: { fr: 'Duo Grilled Chicken Platter 1000x1000' },
       verificationStatus: 'verified',
       width: 1280,
       height: 960,
