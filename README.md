@@ -5,6 +5,10 @@ Built with Astro SSR, TypeScript, React and Tailwind on two Cloudflare Workers.
 D1 is authoritative; R2 stores immutable publication snapshots and media; KV is a cache.
 Production admin access requires Cloudflare Access and an exact email allowlist.
 
+Production is in the maintenance phase: public code release `54a3044`, admin editor
+release `b20d51f`, and content publication `v8` are live. The authoritative operating
+handover is [CLIENT-HANDOVER.md](docs/CLIENT-HANDOVER.md).
+
 ## Development
 
 Node.js 22+ and npm 10+ are required.
@@ -45,7 +49,8 @@ default to ignored `.artifacts/`; see the development guide before running QA.
 - [Backup and recovery](docs/BACKUP-RECOVERY.md).
 - [Release checklist](docs/RELEASE-CHECKLIST.md).
 - [Cleanup and verification report](docs/CLEANUP-REPORT.md).
+- [Maintenance checklist](docs/MAINTENANCE-CHECKLIST.md).
 
-**Conditionally ready — not Ready.** Domain, real Cloudflare resources, staging,
-human translation review, verified business facts, photography and client approval
-remain release gates. Remote CD is disabled; its deployment steps are placeholders.
+The pre-deployment checklist and historical verification baseline remain useful for
+future code changes, but they are not a statement that the current v8 production
+site is offline. Do not activate paid services or GA4 without separate approval.

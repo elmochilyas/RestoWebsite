@@ -47,7 +47,7 @@ For future changes, use the same workflow for each confirmed assignment:
 
 The completed release verified only the 30 evidence-backed assignments individually. Do not bulk-verify all uploaded media, generated placeholders, unreferenced records or ambiguous candidates. The 24 missing-photo items remain without image references and were untouched.
 
-The 30 evidence-backed assignments are recorded in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md), with the confirmed-assignment and original-source contact sheets in that same artifact folder.
+The 30 evidence-backed assignments are recorded in [the production media audit](../artifacts/media-integration/PRODUCTION-MEDIA-AUDIT.md). The confirmed-assignment, original-source and video contact sheets are private evidence preserved in `C:\Users\elmoc\Desktop\RestoWebsite-Archive\2026-12-15\untracked-worktree\artifacts\media-integration\` and are not part of the production source tree.
 
 ### Uploading photographs and videos
 

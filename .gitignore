@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 .astro
+/admin/.astro/
+/tmp/
+/.auth-deploy-*/
 
 # Environment files
 .env
@@ -43,3 +46,14 @@ admin/wrangler.jsonc
 /coverage/
 /test-results/
 /playwright-report/
+/docs/evidence/
+
+# Private media evidence and source exports belong in the protected recovery archive.
+/artifacts/media-integration/contact-sheet-*.webp
+/artifacts/media-integration/optimized-videos/
+/artifacts/media-integration/source/
+/artifacts/media-integration/video-frames/
+
+# One-time authenticated deployment configuration must never reappear in Git status.
+*.auth-production.tmp.jsonc
+*.auth-staging.tmp.jsonc

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 function usage() {
   console.error('Usage: node scripts/provision-admin.mjs --email <address> --role <restaurant_owner|technical_admin> --database <d1-name> [--remote] [--base-url <https://admin.example>] [--config <wrangler.jsonc>]')
@@ -43,7 +44,18 @@ const sql = recovery
 if (remote) {
   const command = ['d1', 'execute', database, '--remote', '--command', sql]
   if (config) command.push('--config', config)
-  const result = spawnSync('wrangler', command, { stdio: 'inherit', shell: false })
+  // Windows cannot spawn a `.cmd` shim with `shell: false`, while enabling a
+  // shell makes the SQL argument get split on spaces. Invoke Wrangler's Node
+  // entry point directly so the SQL remains one argument on every platform.
+  const wranglerCommand = process.platform === 'win32' ? process.execPath : 'wrangler'
+  const wranglerArgs = process.platform === 'win32'
+    ? [fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url)), ...command]
+    : command
+  const result = spawnSync(wranglerCommand, wranglerArgs, { stdio: 'inherit', shell: false })
+  if (result.error) {
+    console.error(`[provision-admin] Unable to run ${wranglerCommand}: ${result.error.message}`)
+    process.exit(1)
+  }
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 

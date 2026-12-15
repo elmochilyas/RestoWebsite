@@ -99,11 +99,10 @@ The four published assets use H.264/AAC MP4 encodes and JPEG posters. Their publ
 
 ## Evidence artifacts
 
-- [Confirmed menu assignments contact sheet](contact-sheet-confirmed-assignments.webp)
-- [Ambiguous candidates contact sheet](contact-sheet-ambiguous-candidates.webp)
-- [Video contact sheet](contact-sheet-videos.webp)
-- [Drive source contact sheet](contact-sheet-source.webp)
-- [Optimized video folder](optimized-videos/)
+The production audit remains in this repository. The source/contact sheets and
+private optimized-video extracts are protected outside Git at
+`C:\Users\elmoc\Desktop\RestoWebsite-Archive\2026-12-15\untracked-worktree\artifacts\media-integration\`.
+The archive manifest records their SHA-256 values and original paths.
 
 ## Validation
 
