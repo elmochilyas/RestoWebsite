@@ -1,0 +1,95 @@
+# Peri Peri Grill — SEO and Local Measurement Guide
+
+Version: 15 December 2026
+Property: `sc-domain:periperi.ma`
+Analytics posture: GA4 disabled; KARTI Analytics untouched.
+
+## Reporting principles
+
+Use free, authenticated Google interfaces and the existing public site. Record the date range exactly as shown, the data freshness message, property, search type, language/location context and any visible filters. Search Console average position is an aggregated diagnostic, not an exact live ranking. GBP counts are profile actions, not orders or revenue. Neither platform provides complete website conversion attribution without additional measurement.
+
+Never turn an unavailable volume into a zero. Use `unknown` for unavailable demand, organic difficulty, competitor traffic, conversion rate or backlink counts. Search Console impressions are impressions for this property, not total local demand.
+
+## Weekly Search Console capture
+
+1. Open [Search Console](https://search.google.com/search-console/) and select only `sc-domain:periperi.ma`.
+2. Open Performance → Web search. Record the “Dernière mise à jour” message and search type.
+3. Capture the last 7 complete days and last 28 complete days. If a 3-month selector overlaps the same short history, report that limitation rather than inventing a comparison.
+4. Record clicks, impressions, CTR and average position.
+5. Capture Queries, Pages, Countries, Devices and Search appearance. Use the native export if available; if the browser export is blocked, retain a private table capture and record the limitation.
+6. Repeat with clearly documented filters only. Strict branded classification is `peri peri grill`/`periperi grill`; generic `peri peri chicken` is product intent. Keep a separate non-brand approximation that labels omitted/anonymized rows.
+7. Group queries into the agreed clusters: brand, peri-peri/chicken, Agadir, Agadir Bay, burgers/wraps/tacos, menu/price, delivery/takeaway, French, English, Arabic.
+8. Compare equivalent periods only when both periods exist. Never compare 7 days with 28 days without labeling the difference.
+
+### Current baseline to copy forward
+
+| Window | Range | Clicks | Impressions | CTR | Position |
+|---|---|---:|---:|---:|---:|
+| 7 days | 6–12 Dec 2026 | 17 | 880 | 1.9% | 8.4 |
+| 28 days | 2–12 Dec 2026 | 22 | 1.11k | 2% | 8.4 |
+| 3 months | 2–12 Dec 2026 | 22 | 1.11k | 2% | 8.4 |
+
+## GBP monthly capture
+
+1. Open the owner-managed Google Search profile for Peri Peri Grill — Agadir Bay.
+2. Open Performances and record the selected period. The captured baseline is July–December 2026.
+3. Record total profile interactions, profile viewers, searches that displayed the profile, Maps/Search device split, top search terms, menu views, calls, directions, website clicks, chat clicks and reservations.
+4. Note partial current-month data. Do not compare a partial month with a completed month without labeling it.
+5. Check pending edit status but do not resubmit unchanged edits. Record website/menu URL, description and photo approval separately.
+6. Keep a neutral review process: ask all genuine customers, never offer incentives, never request only positive reviews, and respond accurately.
+
+### Current GBP baseline
+
+Period: July–December 2026. Total interactions: 4,565. Profile viewers: 54,098. Searches displaying profile: 33,261. Menu views: 1,874. Calls: 167. Directions: 1,931. Website clicks: 487. Chat clicks: 106. Reservations: 0.
+
+Top visible search terms: `agadir bay`, `restaurants`, `agadir bay restaurant`, `peri peri grill - agadir bay, office centre, agadir`, and `restaurant agadir bay`. The profile currently shows 4.7 from 196 Google reviews, 50–100 MAD, Office Centre, Agadir 80000, phone 06 09 47 03 16, website/menu links and Glovo ordering. Three submitted authentic photos remain marked **EN ATTENTE** in the photo manager at capture time.
+
+## SERP and competitor observation method
+
+Use the same query, language, `gl=ma`, device class and approximate location notes. Capture date/time, query, local pack, organic results, PAA/related searches, delivery surfaces and visible profile facts. Mark results as personalized/location-dependent. Do not report a competitor’s traffic, conversion, private analytics, backlinks or organic difficulty without direct evidence.
+
+The current research used: `restaurant Agadir Bay`, `peri peri chicken Agadir`, `burger Agadir Bay`, `tacos Agadir Bay`, `food delivery Agadir Bay`, and `مطعم أكادير باي`. Google Trends showed insufficient data for the three local comparison terms, so no volume is reported.
+
+## Monthly report template
+
+```text
+Report period:
+Search Console property/search type:
+Data freshness:
+Comparable period:
+
+GSC: clicks / impressions / CTR / position:
+Branded clicks / impressions (strict rule):
+Non-branded visible approximation / omitted-query caveat:
+Cluster changes:
+Page changes:
+Language and country changes:
+Device changes:
+Image/video/AI report state:
+
+GBP period:
+Profile views:
+Search appearances:
+Interactions:
+Menu views:
+Website clicks:
+Calls:
+Directions:
+Chat:
+Reservations:
+Top search terms:
+
+Indexing/canonical/hreflang observations:
+Competitor SERP observations:
+Content changes and publication dates:
+Owner approvals/blockers:
+Next evidence-led actions:
+```
+
+## Change log and attribution limits
+
+For each content or code change record: exact page, old value, new value, source evidence, owner approval, preview result, publication version, deployment SHA if applicable, indexing request date and rollback path. Do not call a draft a publication.
+
+Search Console attributes search clicks/impressions to Google search results, not completed visits, calls or orders. GBP attributes profile interactions, not completed orders or revenue. Glovo/Yumlo/other partners have their own attribution. GA4 is intentionally not activated; do not infer conversions from page views.
+
+Private captures for this research are kept under the ignored local path `artifacts/seo-research-20261215/`. They contain no credentials, tokens or account screenshots. Public docs contain the evidence summaries only.
