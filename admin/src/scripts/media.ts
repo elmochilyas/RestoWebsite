@@ -315,6 +315,18 @@ function renderDetail(detail: MediaAssetView): void {
   const alt = textInput(detail.altText, { maxLength: 500 })
   const caption = el('textarea', { className: 'input', attrs: { rows: '2', maxlength: '1000' } })
   caption.value = detail.caption
+  const localizedInputs = {
+    en: {
+      alt: textInput(detail.translations?.en?.altText ?? '', { maxLength: 500 }),
+      caption: el('textarea', { className: 'input', attrs: { rows: '2', maxlength: '1000' } }),
+    },
+    ar: {
+      alt: textInput(detail.translations?.ar?.altText ?? '', { maxLength: 500 }),
+      caption: el('textarea', { className: 'input', attrs: { rows: '2', maxlength: '1000' } }),
+    },
+  }
+  localizedInputs.en.caption.value = detail.translations?.en?.caption ?? ''
+  localizedInputs.ar.caption.value = detail.translations?.ar?.caption ?? ''
   const decorative = el('input', { type: 'checkbox' })
   decorative.checked = detail.decorative
   const provenance = selectControl(detail.provenance, provenanceOptions())
@@ -393,7 +405,7 @@ function renderDetail(detail: MediaAssetView): void {
 
   const save = actionButton(
     trAdmin('Enregistrer les modifications'),
-    () => void saveDetail(detail.id, detail.version, title, alt, decorative, caption, provenance, owner),
+    () => void saveDetail(detail.id, detail.version, title, alt, decorative, caption, provenance, owner, localizedInputs),
     'button primary small',
   )
   save.setAttribute('data-media-detail-save', detail.id)
@@ -439,6 +451,10 @@ function renderDetail(detail: MediaAssetView): void {
       ]),
       el('label', { className: 'checkbox' }, [decorative, el('span', { text: trAdmin('Image décorative') })]),
       el('label', { className: 'field' }, [el('span', { className: 'field-label', text: trAdmin('Légende') }), caption]),
+      el('label', { className: 'field' }, [el('span', { className: 'field-label', text: 'Texte alternatif (EN)' }), localizedInputs.en.alt]),
+      el('label', { className: 'field' }, [el('span', { className: 'field-label', text: 'Caption (EN)' }), localizedInputs.en.caption]),
+      el('label', { className: 'field' }, [el('span', { className: 'field-label', text: 'النص البديل (AR)' }), localizedInputs.ar.alt]),
+      el('label', { className: 'field' }, [el('span', { className: 'field-label', text: 'التعليق (AR)' }), localizedInputs.ar.caption]),
       el('label', { className: 'field' }, [el('span', { className: 'field-label', text: 'Origine' }), provenance]),
       ownerLabel,
     ]),
@@ -490,6 +506,7 @@ async function saveDetail(
   caption: HTMLTextAreaElement,
   provenance: HTMLSelectElement,
   owner: HTMLInputElement,
+  localizedInputs: Record<'en' | 'ar', { alt: HTMLInputElement; caption: HTMLTextAreaElement }>,
 ): Promise<void> {
   const altText = decorative.checked ? '' : alt.value.trim()
   if (!decorative.checked && !altText) {
@@ -510,6 +527,10 @@ async function saveDetail(
       caption: caption.value,
       provenance: provenance.value,
       ownerConfirmed: owner.checked,
+      translations: {
+        en: { altText: localizedInputs.en.alt.value.trim(), caption: localizedInputs.en.caption.value.trim() },
+        ar: { altText: localizedInputs.ar.alt.value.trim(), caption: localizedInputs.ar.caption.value.trim() },
+      },
     })
     setStatus(trAdmin('Média mis à jour en brouillon. Publiez pour le rendre visible sur le site.'), 'success')
     await openDetail(id)

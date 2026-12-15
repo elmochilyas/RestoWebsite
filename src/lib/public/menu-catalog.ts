@@ -61,6 +61,7 @@ export function resolveImage(
   media: PublishedMedia,
   locale: string = DEFAULT_LOCALE,
   fallbackLocale: string = DEFAULT_LOCALE,
+  fallbackAlt = '',
 ): Pick<MenuItem, 'image' | 'imageAlt' | 'imageStatus' | 'imageSources' | 'imageWidth' | 'imageHeight'> {
   if (!media) return {}
   const uploaded = media.publicKey.startsWith('/media/') || media.publicKey.startsWith('public/')
@@ -75,10 +76,10 @@ export function resolveImage(
       mimeType: variant.mimeType,
     }))
     .sort((a, b) => a.width - b.width)
-  const imageAlt = localized(media.altTexts, locale, fallbackLocale)
-    || VERIFIED_DISH_ALT_TEXT[media.id]
-    || verifiedDishAlt(media.altText)
-    || media.altText
+  const sourceAlt = locale === fallbackLocale
+    ? VERIFIED_DISH_ALT_TEXT[media.id] || verifiedDishAlt(media.altText) || media.altText
+    : ''
+  const imageAlt = localized(media.altTexts, locale, fallbackLocale) || sourceAlt || fallbackAlt
   if (local) {
     return {
       image: local.src,
@@ -130,7 +131,12 @@ function mapItem(
 
   if (!item.isAvailable || variants.length === 0) return null
 
-  const image = resolveImage(item.image, locale, fallbackLocale)
+  const image = resolveImage(
+    item.image,
+    locale,
+    fallbackLocale,
+    localized(item.names, locale, fallbackLocale) || localized(item.descriptions, locale, fallbackLocale),
+  )
   const portionCount = item.portionCount
   return {
     id: item.id,

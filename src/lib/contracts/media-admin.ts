@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { plainTextSchema, stableIdSchema } from './schemas'
+import { localeCodeSchema, plainTextSchema, stableIdSchema } from './schemas'
 
 export const MAX_IMAGE_UPLOAD_BYTES = 15 * 1024 * 1024
 export const MAX_VIDEO_UPLOAD_BYTES = 60 * 1024 * 1024
@@ -173,6 +173,15 @@ export const mediaUpdateSchema = z
     provenance: mediaProvenanceSchema.optional(),
     ownerConfirmed: z.boolean().optional(),
     crop: mediaCropSchema.optional(),
+    translations: z
+      .partialRecord(
+        localeCodeSchema,
+        z.object({
+          altText: plainTextSchema.max(500),
+          caption: plainTextSchema.max(1_000),
+        }).strict(),
+      )
+      .optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 1, {

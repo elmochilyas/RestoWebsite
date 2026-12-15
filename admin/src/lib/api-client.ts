@@ -547,6 +547,12 @@ export interface MediaRevisionView {
 }
 
 export interface MediaAssetView extends MediaLibraryItem {
+  translations: Partial<Record<'fr' | 'en' | 'ar', {
+    altText: string
+    caption: string
+    translationStatus: string
+    needsReview: boolean
+  }>>
   files: MediaAssetFileView[]
   references: MediaReferenceView[]
   revisions: MediaRevisionView[]

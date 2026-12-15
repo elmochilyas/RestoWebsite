@@ -60,4 +60,26 @@ describe('localized public mappers', () => {
 
     expect(result.imageAlt).toBe('Grilled chicken with rice and salad')
   })
+
+  it('uses a localized item label when an older uploaded asset has no locale alt row', () => {
+    const result = resolveImage({
+      id: 'media-uploaded-dish',
+      kind: 'image',
+      publicKey: '/media/uploaded-dish.webp',
+      placeholderKey: '/media/placeholder.svg',
+      altText: 'Duo Grilled Chicken Platter 1000x1000',
+      verificationStatus: 'verified',
+      width: 1280,
+      height: 960,
+      durationMs: null,
+      mimeType: 'image/webp',
+      byteSize: 1,
+      provenance: 'restaurant-photo-owner-confirmed',
+      cropPreset: 'original',
+      posterKey: null,
+      variants: [],
+    }, 'ar', 'fr', 'ديو')
+
+    expect(result.imageAlt).toBe('ديو')
+  })
 })

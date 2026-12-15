@@ -344,6 +344,12 @@ async function verifyStagedObject(
 }
 
 export interface MediaAssetView extends MediaLibraryItem {
+  translations: Partial<Record<'fr' | 'en' | 'ar', {
+    altText: string
+    caption: string
+    translationStatus: string
+    needsReview: boolean
+  }>>
   files: Array<{
     id: string
     role: string
@@ -511,6 +517,15 @@ export async function finalizeMediaAsset(
            updated_at = excluded.updated_at`,
       )
       .bind(assetId, input.decorative ? '' : input.altText, input.caption, createdAt),
+    ...(['en', 'ar'] as const).map((locale) =>
+      db
+        .prepare(
+          `INSERT OR IGNORE INTO media_asset_translations
+             (asset_id, locale, alt_text, caption, translation_status, source_hash, needs_review, version, updated_at)
+           VALUES (?, ?, '', '', 'missing', '', 1, 1, ?)`,
+        )
+        .bind(assetId, locale, createdAt),
+    ),
     draftStatement(db, 'media_asset', assetId, version, actor, 'media.finalize', createdAt),
     auditStatement(
       db,
@@ -672,7 +687,7 @@ export async function readMediaAsset(db: D1Database, id: string): Promise<MediaA
   )
   const asset = row[0]
   if (!asset) return null
-  const [files, references, revisions] = await Promise.all([
+  const [files, references, revisions, translations] = await Promise.all([
     queryAll<MediaFileRow>(
       db,
       `SELECT * FROM media_asset_files WHERE asset_id = ? ORDER BY sort_order, role`,
@@ -691,9 +706,29 @@ export async function readMediaAsset(db: D1Database, id: string): Promise<MediaA
         ORDER BY created_at DESC LIMIT 10`,
       [id],
     ),
+    queryAll<{
+      locale: 'fr' | 'en' | 'ar'
+      alt_text: string
+      caption: string
+      translation_status: string
+      needs_review: number
+    }>(
+      db,
+      `SELECT locale, alt_text, caption, translation_status, needs_review
+         FROM media_asset_translations WHERE asset_id = ? ORDER BY locale`,
+      [id],
+    ),
   ])
   return {
     ...toLibraryItem(asset),
+    translations: Object.fromEntries(
+      translations.map((translation) => [translation.locale, {
+        altText: translation.alt_text,
+        caption: translation.caption,
+        translationStatus: translation.translation_status,
+        needsReview: translation.needs_review === 1,
+      }]),
+    ),
     files: files.map((file) => ({
       id: file.id,
       role: file.role,
@@ -763,6 +798,24 @@ export async function updateMediaAsset(
     altText: decorative ? '' : altText,
     caption: input.caption ?? translation[0]?.caption ?? '',
   }
+  const localizedTranslationStatements = Object.entries(input.translations ?? {})
+    .filter(([locale]) => locale !== 'fr')
+    .map(([locale, value]) =>
+      db
+        .prepare(
+          `INSERT INTO media_asset_translations
+             (asset_id, locale, alt_text, caption, translation_status, source_hash, needs_review, version, updated_at)
+           VALUES (?, ?, ?, ?, 'machine', '', 1, 1, ?)
+           ON CONFLICT(asset_id, locale) DO UPDATE SET
+             alt_text = excluded.alt_text,
+             caption = excluded.caption,
+             translation_status = 'machine',
+             needs_review = 1,
+             version = media_asset_translations.version + 1,
+             updated_at = excluded.updated_at`,
+        )
+        .bind(id, locale, value.altText, value.caption, createdAt),
+    )
   const updateResults = await db.batch([
     db
       .prepare(
@@ -787,6 +840,7 @@ export async function updateMediaAsset(
           WHERE asset_id = ? AND locale = 'fr'`,
       )
       .bind(after.altText, after.caption, createdAt, id),
+    ...localizedTranslationStatements,
     draftStatement(db, 'media_asset', id, input.expectedVersion + 1, actor, 'media.update', createdAt),
     revisionStatement(
       db,
