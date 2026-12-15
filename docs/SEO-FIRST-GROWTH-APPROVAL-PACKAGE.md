@@ -62,6 +62,10 @@ The owner-managed GBP panel showed the submitted website/menu/description and th
 
 Google’s official review panel provided this direct link: [Leave a Google review](https://g.page/r/CZf5QleeCpadEBM/review). Google also displayed a QR code for the same link. Use it neutrally for genuine customers, never as an incentive or a request for only positive reviews. Review responses should remain factual and professional.
 
+### Review card deliverables
+
+The independent review-card action is complete. The print-ready A6 PDF, high-resolution PNG and standalone SVG QR are in `artifacts/review-qr-card/`. The QR payload was decoded from both the PNG and a rendered PDF page and matched `https://g.page/r/CZf5QleeCpadEBM/review` exactly. The card uses the existing green/yellow/orange/dark Peri Peri palette and provides French, English and Arabic wording without requesting a positive review or offering an incentive.
+
 ### Citation correction matrix
 
 | Surface | Check | Authorized action | Status |

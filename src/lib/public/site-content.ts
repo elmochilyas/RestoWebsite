@@ -106,6 +106,34 @@ export interface SeoContent {
   socialImage?: PublicImage | null
 }
 
+/**
+ * Normalizes legacy brand spellings without changing location phrases that
+ * are intentionally part of the surrounding sentence. In particular, a
+ * stored `Peri Peri Grill in/à Agadir Bay` must not become
+ * `Peri Peri Grill - Agadir Bay in/à Agadir Bay`.
+ */
+export function normalizePublicBrand(value: string): string {
+  const canonicalized = value.replace(
+    /Peri\s+Peri\s+Grill(?:\s*[-—·]\s*|\s+)Agadir\s+Bay/gi,
+    RESTAURANT_BRAND_NAME,
+  )
+
+  return canonicalized.replace(
+    /Africcana(?:\s+Peri(?:-?Peri|\s+Peri))?\s+Grill|Peri\s+Peri\s+Grill/gi,
+    (match, offset: number, whole: string) => {
+      if (/^Africcana/i.test(match)) return RESTAURANT_BRAND_NAME
+
+      const following = whole.slice(offset + match.length).trimStart()
+      if (/^[-—·]\s*Agadir\s+Bay(?:\s|$|[—:,.])/i.test(following)) return match
+      if (/^Agadir\s+Bay(?:\s|$|[—:,.])/i.test(following)) {
+        return RESTAURANT_BRAND_NAME
+      }
+      if (/^(?:in|à|at|في)(?:\s|$)/i.test(following) || /^['’]s(?:\s|$)/i.test(following)) return match
+      return RESTAURANT_BRAND_NAME
+    },
+  )
+}
+
 export interface RestaurantLinkMap {
   maps: string
   googleReviews: string
@@ -726,14 +754,11 @@ function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOC
   const map = (page: 'home' | 'menu'): SeoContent => {
     const row = snapshot.seo.find((item) => item.pageId === page && item.locale === locale)
     if (!row) return DEFAULT_SEO[page]
-    const normalizeBrand = (value: string) => value
-      .replace(/Africcana(?:\s+Peri-?Peri)?\s+Grill/gi, RESTAURANT_BRAND_NAME)
-      .replace(/Peri\s+Peri\s+Grill(?:\s*[-—·]\s*Agadir\s+Bay)?/gi, RESTAURANT_BRAND_NAME)
     return {
-      title: normalizeBrand(row.metaTitle),
-      description: normalizeBrand(row.metaDescription),
-      socialTitle: normalizeBrand(row.socialTitle || row.metaTitle),
-      socialDescription: normalizeBrand(row.socialDescription || row.metaDescription),
+      title: normalizePublicBrand(row.metaTitle),
+      description: normalizePublicBrand(row.metaDescription),
+      socialTitle: normalizePublicBrand(row.socialTitle || row.metaTitle),
+      socialDescription: normalizePublicBrand(row.socialDescription || row.metaDescription),
       canonicalPath: row.canonicalPath,
       robots: row.robots,
       isVerified: row.isVerified,
