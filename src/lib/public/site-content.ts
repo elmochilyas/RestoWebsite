@@ -348,10 +348,10 @@ function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOC
     (variant) => variant.kind === 'video' && variant.publicKey,
   )
   const localizedAlt = media.altTexts?.[locale]?.trim()
-  const verifiedAlt = verifiedDishAlt(localizedAlt || media.altText)
+  const verifiedAlt = verifiedDishAlt(media.altText)
   return {
     src,
-    alt: verifiedAlt || localizedAlt || media.altText || local?.alt || '',
+    alt: localizedAlt || verifiedAlt || media.altText || local?.alt || '',
     status: media.verificationStatus,
     sources: sources.length > 0 ? sources : local?.sources,
     provenance: media.provenance,
@@ -411,7 +411,7 @@ function linkMap(
   return result
 }
 
-function mapOpeningHours(snapshot: PublishedSite | null): Pick<
+function mapOpeningHours(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Pick<
   PublicRestaurant,
   'openingHours' | 'hoursVerified' | 'specialHours'
 > {
@@ -419,6 +419,7 @@ function mapOpeningHours(snapshot: PublishedSite | null): Pick<
     return { openingHours: [], hoursVerified: false, specialHours: [] }
   }
 
+  const closedLabel: Record<LocaleCode, string> = { fr: 'Fermé', en: 'Closed', ar: 'مغلق' }
   const openingHours: OpeningHour[] = []
   for (let dayIndex = 0; dayIndex < DAY_NAMES.length; dayIndex += 1) {
     const periods = snapshot.restaurant.openingHours
@@ -428,7 +429,7 @@ function mapOpeningHours(snapshot: PublishedSite | null): Pick<
     if (!period) continue
     openingHours.push({
       day: DAY_NAMES[dayIndex]!,
-      open: period.isClosed ? 'Fermé' : minutesToClock(period.opensMinute),
+      open: period.isClosed ? closedLabel[locale] : minutesToClock(period.opensMinute),
       close: period.isClosed ? '' : minutesToClock(period.closesMinute),
       closesNextDay: !period.isClosed && period.closesNextDay,
     })
@@ -447,7 +448,7 @@ function mapOpeningHours(snapshot: PublishedSite | null): Pick<
     .filter((hour) => hour.isVerified && !hour.needsRechecking)
     .map((hour) => ({
       date: hour.date,
-      opens: hour.isClosed ? 'Fermé' : minutesToClock(hour.opensMinute),
+      opens: hour.isClosed ? closedLabel[locale] : minutesToClock(hour.opensMinute),
       closes: hour.isClosed ? '' : minutesToClock(hour.closesMinute),
       closesNextDay: !hour.isClosed && hour.closesNextDay,
       isClosed: hour.isClosed,
@@ -457,8 +458,40 @@ function mapOpeningHours(snapshot: PublishedSite | null): Pick<
   return { openingHours, hoursVerified, specialHours }
 }
 
-function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
-  const hours = mapOpeningHours(snapshot)
+const SERVICE_LABELS: Record<LocaleCode, Record<string, string>> = {
+  fr: {
+    'service-dine-in': 'Sur place',
+    'service-takeaway': 'À emporter',
+    'dine-in': 'Sur place',
+    takeaway: 'À emporter',
+    delivery: 'Livraison',
+  },
+  en: {
+    'service-dine-in': 'Dine-in',
+    'service-takeaway': 'Takeaway',
+    'dine-in': 'Dine-in',
+    takeaway: 'Takeaway',
+    delivery: 'Delivery',
+  },
+  ar: {
+    'service-dine-in': 'تناول في المطعم',
+    'service-takeaway': 'طلب خارجي',
+    'dine-in': 'تناول في المطعم',
+    takeaway: 'طلب خارجي',
+    delivery: 'توصيل',
+  },
+}
+
+function fallbackServices(locale: LocaleCode): Array<{ id: string; label: string }> {
+  const labels = SERVICE_LABELS[locale]
+  return [
+    { id: 'service-dine-in', label: labels['service-dine-in']! },
+    { id: 'service-takeaway', label: labels['service-takeaway']! },
+  ]
+}
+
+export function mapRestaurant(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): PublicRestaurant {
+  const hours = mapOpeningHours(snapshot, locale)
   const source = snapshot ? 'published' : 'legacy'
   if (!snapshot) {
     return {
@@ -472,19 +505,28 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
       timezone: 'Africa/Casablanca',
       links: linkMap(null),
       ...hours,
-      services: [
-        { id: 'service-dine-in', label: 'Sur place' },
-        { id: 'service-takeaway', label: 'À emporter' },
-      ],
+      services: fallbackServices(locale),
       verifiedFacts: [],
       source,
     }
   }
 
   const phoneNormalized = snapshot.restaurant.phoneNormalized.replace(/[^\d+]/g, '')
-  const services = snapshot.restaurant.services
+  const restaurantBlock = snapshot.contentBlocks.find(
+    (block) => block.pageId === 'home' && block.blockKey === 'restaurant' && block.locale === locale,
+  )
+  const localizedServices = Array.isArray(restaurantBlock?.data.services)
+    ? restaurantBlock.data.services.filter(
+        (service): service is { id: string; label: string } =>
+          Boolean(service && typeof service === 'object' && typeof (service as { id?: unknown }).id === 'string' && typeof (service as { label?: unknown }).label === 'string'),
+      )
+    : []
+  const services = (localizedServices.length > 0 ? localizedServices : snapshot.restaurant.services)
     .filter((service) => service.label.trim())
-    .map((service) => ({ id: service.id, label: service.label }))
+    .map((service) => ({
+      id: service.id,
+      label: service.label || SERVICE_LABELS[locale][service.id] || service.label,
+    }))
 
   return {
     name: RESTAURANT_BRAND_NAME,
@@ -497,10 +539,7 @@ function mapRestaurant(snapshot: PublishedSite | null): PublicRestaurant {
     timezone: snapshot.restaurant.timezone,
     links: linkMap(snapshot),
     ...hours,
-    services: services.length > 0 ? services : [
-      { id: 'service-dine-in', label: 'Sur place' },
-      { id: 'service-takeaway', label: 'À emporter' },
-    ],
+    services: services.length > 0 ? services : fallbackServices(locale),
     verifiedFacts: snapshot.restaurant.verifiedFacts,
     source,
   }
@@ -657,26 +696,51 @@ const localizedReviewCopy: Partial<Record<LocaleCode, Record<string, { quote: st
   },
 }
 
+const localizedGalleryAlt: Partial<Record<LocaleCode, Record<string, string>>> = {
+  en: {
+    'reel-reel-flame': 'Flame-grilled chicken cooking over an open charcoal grill',
+    'reel-reel-grill': 'Chef turning flame-grilled chicken with metal tongs',
+    'reel-reel-chicken': 'Close-up of caramelized flame-grilled chicken',
+    'reel-reel-sauces': 'Peri-peri sauces served with grilled chicken',
+  },
+  ar: {
+    'reel-reel-flame': 'دجاج مشوي على اللهب يُطهى فوق شواية فحم مفتوحة',
+    'reel-reel-grill': 'الطاهي يقلب الدجاج المشوي على اللهب باستخدام ملقط معدني',
+    'reel-reel-chicken': 'لقطة مقربة لدجاج مشوي على اللهب بحواف مكرملة',
+    'reel-reel-sauces': 'صلصات بيري بيري تقدم مع الدجاج المشوي',
+  },
+}
+
 export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Review[] {
   // Individual excerpts are editorial content. Until the owner verifies a
   // review, it must not be shown publicly, and the legacy static snapshot has
   // no verification state at all, so it is not used as a fallback.
   if (!snapshot) return []
 
-  // Prefer a real localized row when one exists, and only fall back to a known
-  // translation of the verified French source row.
-
-  const localized = snapshot.reviews.filter((review) => review.locale === locale && review.isVerified)
-  const verifiedReviews = localized.length > 0
-    ? localized
-    : snapshot.reviews.filter((review) => review.locale === DEFAULT_LOCALE && review.isVerified)
+  // Resolve each verified source independently. One missing translation must
+  // never hide the other localized reviews, and localized rows must win over
+  // the legacy static copy for the same source.
+  const verified = snapshot.reviews.filter((review) => review.isVerified)
+  const sourceId = (review: (typeof verified)[number]) => review.sourceId ?? review.id.replace(/-(en|ar)$/, '')
+  const sourceRows = verified
+    .filter((review) => review.locale === DEFAULT_LOCALE)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+  const localizedBySource = new Map(
+    verified
+      .filter((review) => review.locale === locale)
+      .map((review) => [sourceId(review), review]),
+  )
 
   const mappedReviews: Review[] = []
-  for (const review of verifiedReviews) {
-    const copy = review.locale === locale ? undefined : localizedReviewCopy[locale]?.[review.id]
-    if (!copy && review.locale !== locale) continue
+  for (const source of sourceRows) {
+    const localizedReview = localizedBySource.get(sourceId(source))
+    const review = localizedReview ?? source
+    const copy = localizedReview || locale === DEFAULT_LOCALE
+      ? undefined
+      : localizedReviewCopy[locale]?.[sourceId(source)]
+    if (review.locale !== locale && !copy) continue
     mappedReviews.push({
-      id: review.id,
+      id: sourceId(source),
       quote: copy?.quote ?? review.quote,
       rating: review.rating,
       reviewer: review.reviewer,
@@ -688,7 +752,7 @@ export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = 
     })
   }
 
-  return mappedReviews.sort((a, b) => a.id.localeCompare(b.id))
+  return mappedReviews
 }
 
 function mapGallery(
@@ -715,7 +779,11 @@ function mapGallery(
     // Prefer the requested snapshot translation. The local French asset
     // description is only a final fallback for older snapshots that have no
     // localized alt text at all.
-    const translatedAlt = localized(item.alts, locale) || LOCAL_MEDIA[item.asset.id]?.alt || ''
+    const translatedAlt = localized(item.alts, locale)
+      || localizedGalleryAlt[locale]?.[item.id]
+      || image.alt
+      || LOCAL_MEDIA[item.asset.id]?.alt
+      || ''
     const legacyReel = legacyGalleryReels.find((reel) => item.id === `reel-${reel.id}`)
     const legacyPhoto = legacyGalleryPhotos.find((photo) => photo.id === item.id)
     if (item.kind === 'video_poster') {
@@ -814,9 +882,9 @@ function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOC
   return { home: map('home'), menu: map('menu') }
 }
 
-function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
+function legacyContent(restaurant: PublicRestaurant, locale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent {
   const flavors = [...legacyFlavorItems]
-  const gallery = mapGallery(null)
+  const gallery = mapGallery(null, locale)
   const heroMediaImage = imageFor({
     id: 'media-hero-grilled-chicken',
     kind: 'image',
@@ -829,8 +897,8 @@ function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
     source: 'legacy',
     version: null,
     publishedAt: null,
-    locale: DEFAULT_LOCALE,
-    supportedLocales: [DEFAULT_LOCALE],
+    locale,
+    supportedLocales: [locale],
     seo: DEFAULT_SEO,
     announcement: { enabled: false, title: '', message: '', tone: 'info' },
     hero: mapHero([], restaurant, heroMediaImage),
@@ -848,13 +916,13 @@ function legacyContent(restaurant: PublicRestaurant): PublicSiteContent {
     galleryReels: gallery.reels,
     galleryPhotos: gallery.photos,
     restaurant,
-    footer: mapFooter([]),
+    footer: mapFooter([], locale),
   }
 }
 
 function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent {
-  const restaurant = mapRestaurant(snapshot)
   const locale = requestedLocale
+  const restaurant = mapRestaurant(snapshot, locale)
   const localizedRestaurant = snapshot.restaurant.translations?.[locale]
   const effectiveRestaurant: PublicRestaurant = localizedRestaurant
     ? {
@@ -940,10 +1008,10 @@ export async function getPublicSiteContent(locale: LocaleCode = DEFAULT_LOCALE):
   try {
     const snapshot = await readCurrentPublishedSite(workerEnv as unknown as CloudflareEnv)
     if (!snapshot || snapshot.version < 1 || snapshot.publication.status !== 'published') {
-      return legacyContent(mapRestaurant(null))
+      return legacyContent(mapRestaurant(null, locale), locale)
     }
     return mapPublishedContent(snapshot, locale)
   } catch {
-    return legacyContent(mapRestaurant(null))
+    return legacyContent(mapRestaurant(null, locale), locale)
   }
 }

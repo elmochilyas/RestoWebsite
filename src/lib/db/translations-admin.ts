@@ -118,6 +118,7 @@ export async function readTranslationOverview(db: D1Database): Promise<{
     varRows,
     flavorRows,
     galleryRows,
+    mediaRows,
     seoRows,
     blockRows,
   ] = await Promise.all([
@@ -160,6 +161,13 @@ export async function readTranslationOverview(db: D1Database): Promise<{
          FROM gallery_items g
          JOIN gallery_item_translations t ON t.gallery_id = g.id
         WHERE g.status <> 'archived'`,
+    ),
+    queryAll<{ id: string; locale: string; alt_text: string; translation_status: string; needs_review: number }>(
+      db,
+      `SELECT m.id, t.locale, t.alt_text, t.translation_status, t.needs_review
+         FROM media_assets m
+         JOIN media_asset_translations t ON t.asset_id = m.id
+        WHERE m.status <> 'archived'`,
     ),
     queryAll<{ id: string; locale: string; meta_title: string; translation_status: string; needs_review: number }>(
       db,
@@ -224,6 +232,7 @@ export async function readTranslationOverview(db: D1Database): Promise<{
   pushSet('menu_item_variant', 'Variante', varRows, (r) => r.name)
   pushSet('flavor', 'Sauce', flavorRows, (r) => `${r.name} (${r.tagline})`)
   pushSet('gallery_item', 'Galerie', galleryRows, (r) => r.title || r.caption || r.id)
+  pushSet('media_asset', 'Média', mediaRows, (r) => r.alt_text || r.id)
   pushSet('seo_page', 'SEO', seoRows, (r) => r.meta_title)
   pushSet('content_block', 'Bloc', blockRows, (r) => {
     try {

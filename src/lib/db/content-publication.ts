@@ -19,8 +19,26 @@ interface DraftRow {
 
 interface BlockRow {
   id: string
+  page_id: string
   block_key: string
+  locale: string
   data_json: string
+}
+
+interface ReviewRow {
+  id: string
+  source_id: string
+  locale: string
+  status: string
+  is_verified: number
+}
+
+interface MediaTranslationRow {
+  asset_id: string
+  locale: string
+  alt_text: string
+  translation_status: string
+  needs_review: number
 }
 
 interface LinkRow {
@@ -167,9 +185,11 @@ export async function readContentPublicationReadiness(
     issues.push(error instanceof Error ? error.message : 'Contenu du site invalide.')
   }
 
-  const [drafts, blocks, links, hours, specialHours, facts, duplicateDates, media, seoRows] = await Promise.all([
+  const mediaIds = collectReferencedMediaIds(candidate)
+
+  const [drafts, blocks, links, hours, specialHours, facts, duplicateDates, media, seoRows, reviews, mediaTranslations] = await Promise.all([
     queryAll<DraftRow>(db, `SELECT entity_type, entity_id, version FROM admin_draft_changes ORDER BY entity_type, entity_id`),
-    queryAll<BlockRow>(db, `SELECT id, block_key, data_json FROM content_blocks WHERE status <> 'archived'`),
+    queryAll<BlockRow>(db, `SELECT id, page_id, block_key, locale, data_json FROM content_blocks WHERE status <> 'archived'`),
     queryAll<LinkRow>(db, `SELECT id, url FROM restaurant_links WHERE status <> 'archived'`),
     queryAll<HoursRow>(db, `SELECT * FROM opening_hours WHERE status <> 'archived' ORDER BY day_of_week, period_index`),
     queryAll<SpecialHourRow>(db, `SELECT * FROM special_opening_hours WHERE status <> 'archived' ORDER BY date, id`),
@@ -179,9 +199,9 @@ export async function readContentPublicationReadiness(
       `SELECT date, COUNT(*) AS count FROM special_opening_hours
         WHERE status <> 'archived' GROUP BY date HAVING COUNT(*) > 1`,
     ),
-    queryAll<{ id: string; status: string; kind: string }>(
+    queryAll<{ id: string; status: string; kind: string; is_decorative: number }>(
       db,
-      `SELECT id, status, kind FROM media_assets WHERE status IN ('staging', 'published')`,
+      `SELECT id, status, kind, is_decorative FROM media_assets WHERE status IN ('staging', 'published')`,
     ),
     queryAll<{
       page_id: string
@@ -197,6 +217,11 @@ export async function readContentPublicationReadiness(
       `SELECT page_id, locale, meta_title, meta_description, canonical_path, robots,
               social_image_asset_id, status
          FROM seo_pages WHERE status <> 'archived'`,
+    ),
+    queryAll<ReviewRow>(db, `SELECT id, source_id, locale, status, is_verified FROM reviews WHERE status <> 'archived'`),
+    queryAll<MediaTranslationRow>(
+      db,
+      `SELECT asset_id, locale, alt_text, translation_status, needs_review FROM media_asset_translations`,
     ),
   ])
 
@@ -262,6 +287,45 @@ export async function readContentPublicationReadiness(
   )
   for (const loc of activeLocales) {
     const localeCode = loc.code
+    const sourceBlockKeys = new Set(
+      blocks.filter((block) => block.locale === 'fr').map((block) => `${block.page_id}:${block.block_key}`),
+    )
+    const localizedBlockKeys = new Set(
+      blocks.filter((block) => block.locale === localeCode).map((block) => `${block.page_id}:${block.block_key}`),
+    )
+    const missingBlocks = [...sourceBlockKeys].filter((key) => !localizedBlockKeys.has(key))
+    if (missingBlocks.length > 0) {
+      issues.push(`locale:${localeCode}: ${missingBlocks.length} bloc(s) sans traduction (${missingBlocks.join(', ')}).`)
+    }
+
+    const sourceReviews = reviews.filter((review) => review.locale === 'fr' && review.is_verified === 1)
+    const localizedReviewSources = new Set(
+      reviews
+        .filter((review) => review.locale === localeCode && review.is_verified === 1)
+        .map((review) => review.source_id || review.id),
+    )
+    const missingReviews = sourceReviews.filter((review) => !localizedReviewSources.has(review.source_id || review.id))
+    if (missingReviews.length > 0) {
+      issues.push(`locale:${localeCode}: ${missingReviews.length} avis vérifié(s) sans traduction.`)
+    }
+
+    const referencedMedia = media.filter((asset) => mediaIds.has(asset.id) && asset.is_decorative === 0)
+    const localizedMedia = new Map(
+      mediaTranslations
+        .filter((translation) => translation.locale === localeCode && mediaIds.has(translation.asset_id))
+        .map((translation) => [translation.asset_id, translation]),
+    )
+    const missingMediaAlt = referencedMedia.filter((asset) => !localizedMedia.get(asset.id)?.alt_text?.trim())
+    if (missingMediaAlt.length > 0) {
+      issues.push(`locale:${localeCode}: ${missingMediaAlt.length} média(s) référencé(s) sans texte alternatif.`)
+    }
+    const unreviewedMedia = referencedMedia.filter((asset) => {
+      const translation = localizedMedia.get(asset.id)
+      return translation && (translation.needs_review === 1 || !['reviewed', 'verified'].includes(translation.translation_status))
+    })
+    if (unreviewedMedia.length > 0) {
+      issues.push(`locale:${localeCode}: ${unreviewedMedia.length} texte(s) alternatif(s) média en attente de validation.`)
+    }
     const [
       missingCat,
       missingItem,
@@ -326,7 +390,7 @@ export async function readContentPublicationReadiness(
     if (missingVar.length > 0) issues.push(`locale:${localeCode}: ${missingVar.length} variante(s) sans traduction.`)
     if (missingFlavor.length > 0) issues.push(`locale:${localeCode}: ${missingFlavor.length} sauce(s) sans traduction.`)
     if (missingSeo.length > 0) issues.push(`locale:${localeCode}: métadonnées SEO manquantes pour ${missingSeo.map((s) => s.page_id).join(', ')}.`)
-    const unreviewed = unreviewedCountRows[0]?.total ?? 0
+    const unreviewed = (unreviewedCountRows[0]?.total ?? 0) + unreviewedMedia.length
     if (unreviewed > 0) {
       issues.push(`locale:${localeCode}: ${unreviewed} traduction(s) en attente de validation explicite avant publication.`)
     }
@@ -344,7 +408,6 @@ export async function readContentPublicationReadiness(
     warnings.push(`${missingAlt.length} média(s) sans texte alternatif: ${missingAlt.map((row) => row.id).join(', ')}.`)
   }
 
-  const mediaIds = collectReferencedMediaIds(candidate)
   for (const mediaId of mediaIds) {
     const asset = media.find((entry) => entry.id === mediaId)
     if (!asset) {

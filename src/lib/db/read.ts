@@ -204,6 +204,7 @@ interface FlavorTranslationRow extends LocalizedRow {
 }
 
 interface ReviewRow extends BaseRow {
+  source_id: string
   locale: string
   quote: string
   rating: number
@@ -656,6 +657,7 @@ export async function buildPublishedSite(
     }),
     reviews: reviews.map((review) => ({
       id: review.id,
+      sourceId: review.source_id || review.id,
       locale: review.locale,
       quote: review.quote,
       rating: review.rating,

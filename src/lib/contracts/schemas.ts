@@ -211,6 +211,7 @@ export const flavorSchema = z.object({
 
 export const reviewSchema = z.object({
   id: stableIdSchema,
+  sourceId: stableIdSchema.optional(),
   locale: localeCodeSchema,
   quote: plainTextSchema,
   rating: z.number().int().min(1).max(5),

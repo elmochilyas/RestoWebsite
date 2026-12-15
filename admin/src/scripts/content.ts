@@ -12,7 +12,7 @@ import {
   type AdminContentSeoPage,
   type AdminContentState,
 } from '../lib/api-client'
-import { actionButton, el, field, statusBanner, textInput } from '../lib/dom'
+import { actionButton, checkbox, el, field, statusBanner, textInput } from '../lib/dom'
 
 interface TitleLine {
   text: string
@@ -698,6 +698,7 @@ function renderReviews(items: AdminContentReview[]): void {
     const authorLabel = textInput(item.authorLabel)
     const sourceUrl = textInput(item.sourceUrl)
     const rating = selectControl(String(item.rating), ['1', '2', '3', '4', '5'])
+    const verified = checkbox(item.isVerified, trAdmin('Vérifié'))
 
     const save = actionButton(
       trAdmin('Enregistrer l’avis'),
@@ -712,6 +713,7 @@ function renderReviews(items: AdminContentReview[]): void {
               authorLabel: authorLabel.value,
               sourceUrl: sourceUrl.value,
               rating: Number(rating.value),
+              isVerified: verified.querySelector<HTMLInputElement>('input')?.checked ?? false,
             }),
           trAdmin('Avis enregistré en brouillon.'),
         )
@@ -723,7 +725,7 @@ function renderReviews(items: AdminContentReview[]): void {
     reviewsRoot.append(
       editorShell(
         item.reviewer || item.id,
-        `${item.id} · v${item.version}`,
+        `${item.locale.toUpperCase()} · ${item.id} · v${item.version}`,
         stateBadge(item.status, item.hasUnpublishedChanges),
         [
           field(trAdmin('Témoignage'), quote, trAdmin('Seules les citations existantes doivent être modifiées.')),
@@ -732,6 +734,7 @@ function renderReviews(items: AdminContentReview[]): void {
           field(trAdmin('Libellé de l’auteur'), authorLabel),
           field(trAdmin('Source HTTPS'), sourceUrl),
           field('Note', rating),
+          verified,
         ],
         [save],
         'data-content-review',

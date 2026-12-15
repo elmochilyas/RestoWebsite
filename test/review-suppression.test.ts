@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PublishedSite } from '../src/lib/contracts/schemas'
 import { mapReviews } from '../src/lib/public/site-content'
 
-function review(id: string, locale: string, isVerified: boolean) {
+function review(id: string, locale: string, isVerified: boolean, sortOrder = 1) {
   return {
     id,
     locale,
@@ -15,7 +15,7 @@ function review(id: string, locale: string, isVerified: boolean) {
     authorLabel: 'Local Guide',
     isTranslated: true,
     isVerified,
-    sortOrder: 1,
+    sortOrder,
   }
 }
 
@@ -53,10 +53,13 @@ describe('public review suppression', () => {
     expect(fallback.find((item) => item.id === 'mel-dim')?.quote).toContain('الدجاج لذيذ')
 
     const localized = mapReviews(snapshot([
-      review('mel-dim', 'fr', true),
-      review('mel-dim-en', 'en', true),
+      review('mel-dim', 'fr', true, 3),
+      review('mel-dim-en', 'en', true, 3),
+      review('karima-abouhay', 'fr', true, 2),
+      review('jamal-jamal', 'fr', true, 1),
     ]), 'en')
-    expect(localized.map((item) => item.id)).toEqual(['mel-dim-en'])
+    expect(localized.map((item) => item.id)).toEqual(['jamal-jamal', 'karima-abouhay', 'mel-dim'])
+    expect(localized.find((item) => item.id === 'mel-dim')?.quote).toBe('Avis mel-dim-en')
   })
 
   it('does not fall back from an unverified source review', () => {

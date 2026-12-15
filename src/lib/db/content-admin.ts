@@ -53,12 +53,17 @@ interface TranslationRow {
 
 interface ReviewRow {
   id: string
+  source_id: string
+  locale: string
   quote: string
   reviewer: string
   source_url: string
   topic: string
   author_label: string
   rating: number
+  is_translated: number
+  is_verified: number
+  sort_order: number
   status: string
   version: number
 }
@@ -96,6 +101,7 @@ export interface AdminContentState {
   blocks: Array<{
     id: string
     key: string
+    locale: string
     data: Record<string, unknown>
     status: string
     version: number
@@ -114,12 +120,17 @@ export interface AdminContentState {
   }>
   reviews: Array<{
     id: string
+    sourceId: string
+    locale: string
     quote: string
     reviewer: string
     sourceUrl: string
     topic: string
     authorLabel: string
     rating: number
+    isTranslated: boolean
+    isVerified: boolean
+    sortOrder: number
     status: string
     version: number
     hasUnpublishedChanges: boolean
@@ -195,10 +206,10 @@ export async function readAdminContent(
 ): Promise<AdminContentState> {
   const [blocks, flavors, flavorTranslations, reviews, gallery, galleryTranslations, seo, facts, drafts] =
     await Promise.all([
-      queryAll<ContentBlockRow>(db, `SELECT * FROM content_blocks ORDER BY page_id, sort_order, id`),
+      queryAll<ContentBlockRow>(db, `SELECT * FROM content_blocks WHERE locale = ? ORDER BY page_id, sort_order, id`, [locale]),
       queryAll<FlavorRow>(db, `SELECT * FROM flavors ORDER BY sort_order, id`),
       queryAll<TranslationRow>(db, `SELECT * FROM flavor_translations ORDER BY locale`),
-      queryAll<ReviewRow>(db, `SELECT * FROM reviews ORDER BY sort_order, id`),
+      queryAll<ReviewRow>(db, `SELECT * FROM reviews WHERE locale = ? ORDER BY sort_order, id`, [locale]),
       queryAll<GalleryRow>(db, `SELECT * FROM gallery_items ORDER BY sort_order, id`),
       queryAll<TranslationRow>(db, `SELECT * FROM gallery_item_translations ORDER BY locale`),
       queryAll<SeoRow>(db, `SELECT * FROM seo_pages ORDER BY page_id, locale`),
@@ -219,6 +230,7 @@ export async function readAdminContent(
     blocks: blocks.map((block) => ({
       id: block.id,
       key: block.block_key,
+      locale: block.locale,
       data: parseData(block.data_json),
       status: block.status,
       version: Number(block.version),
@@ -237,12 +249,17 @@ export async function readAdminContent(
     })),
     reviews: reviews.map((review) => ({
       id: review.id,
+      sourceId: review.source_id || review.id,
+      locale: review.locale,
       quote: review.quote,
       reviewer: review.reviewer,
       sourceUrl: review.source_url,
       topic: review.topic,
       authorLabel: review.author_label,
       rating: Number(review.rating),
+      isTranslated: review.is_translated === 1,
+      isVerified: review.is_verified === 1,
+      sortOrder: Number(review.sort_order),
       status: review.status,
       version: Number(review.version),
       hasUnpublishedChanges: draftKeys.has(`review:${review.id}`),
@@ -446,7 +463,7 @@ export async function updateReview(
 ): Promise<{ id: string; version: number }> {
   const current = await getRow<ReviewRow>(
     db,
-    `SELECT id, quote, reviewer, source_url, topic, author_label, rating, status, version FROM reviews WHERE id = ? LIMIT 1`,
+    `SELECT id, quote, reviewer, source_url, topic, author_label, rating, is_verified, status, version FROM reviews WHERE id = ? LIMIT 1`,
     [id],
   )
   if (!current) throw new MenuNotFoundError('Avis introuvable.')
@@ -459,12 +476,12 @@ export async function updateReview(
   const results = await db.batch([
     db
       .prepare(
-        `UPDATE reviews SET quote = ?, reviewer = ?, source_url = ?, topic = ?, author_label = ?, rating = ?,
+        `UPDATE reviews SET quote = ?, reviewer = ?, source_url = ?, topic = ?, author_label = ?, rating = ?, is_verified = ?,
                 status = 'draft', version = ?, updated_at = ?
           WHERE id = ? AND version = ?`,
       )
       .bind(input.quote, input.reviewer, input.sourceUrl, input.topic, input.authorLabel, input.rating,
-        nextVersion, now, id, input.expectedVersion),
+        input.isVerified ? 1 : 0, nextVersion, now, id, input.expectedVersion),
     draftStatement(db, 'review', id, nextVersion, actor, 'content.review.update', now),
     revisionStatement(db, actor, 'review', id, '', 'content.review.update', {
       quote: current.quote, reviewer: current.reviewer, sourceUrl: current.source_url,

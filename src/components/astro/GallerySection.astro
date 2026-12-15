@@ -20,7 +20,7 @@ interface Props {
 
 const { section, reels: galleryReels, photos: galleryPhotos, instagramUrl, mapsUrl, locale = DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
-const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : locale;
+const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : locale === 'ar' ? 'fr' : locale;
 const initialOriginalHref = galleryReels[0]?.poster ?? galleryPhotos[0]?.image ?? mapsUrl;
 const galleryReelImageSizes = '(min-width: 1024px) 25vw, (min-width: 640px) calc((100svw - 64px) * 0.46), calc((100svw - 40px) * 0.82)';
 const galleryPhotoImageSizes = (index: number) => index === 0

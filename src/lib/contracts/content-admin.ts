@@ -245,6 +245,7 @@ export const reviewUpdateSchema = z
     authorLabel: shortTextSchema.default(''),
     sourceUrl: httpsUrlSchema.max(2_000),
     rating: z.number().int().min(1).max(5),
+    isVerified: z.boolean().default(false),
   })
   .strict()
 

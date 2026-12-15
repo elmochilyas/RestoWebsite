@@ -44,7 +44,7 @@ describe('seeded D1 content', () => {
     expect(await count('featured_items')).toBe(4)
     expect(await count('media_assets')).toBe(21)
     expect(await count('unverified_facts')).toBe(7)
-    expect(await count('reviews')).toBe(3)
+    expect(await count('reviews')).toBe(9)
   })
 
   it('builds one valid published snapshot with fixed grouped queries', async () => {
@@ -60,8 +60,9 @@ describe('seeded D1 content', () => {
       snapshot.menu.categories.reduce((total, category) => total + category.items.length, 0),
     ).toBe(54)
     expect(snapshot.menu.featuredItemIds).toHaveLength(4)
-    expect(snapshot.reviews).toHaveLength(3)
-    expect(snapshot.reviews.every((review) => review.isVerified === false)).toBe(true)
+    expect(snapshot.reviews).toHaveLength(9)
+    expect(snapshot.reviews.filter((review) => review.isVerified)).toHaveLength(6)
+    expect(snapshot.reviews.filter((review) => review.locale === 'fr').every((review) => !review.isVerified)).toBe(true)
     expect(JSON.stringify(snapshot)).not.toContain('unverifiedFacts')
   })
 
