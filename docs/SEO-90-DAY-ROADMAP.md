@@ -19,7 +19,7 @@ Completed independently actionable work:
 - prepared citation corrections and outreach targets, but made no unauthorized external edits or outreach;
 - defined comparable-period targets and a repeatable weekly/monthly capture process.
 
-No substantive copy, new page, code, production deployment or indexing request was made because the proposed copy needs owner review and no public page changed.
+No substantive copy or new page was published because the proposed copy needs owner review. The approved metadata-rendering defect was corrected in public code release `54a3044` after exact-SHA CI; `/menu` and `/en/menu` were re-submitted for priority crawling after live verification.
 
 ## Days 0–30 — Establish and improve the existing surfaces
 

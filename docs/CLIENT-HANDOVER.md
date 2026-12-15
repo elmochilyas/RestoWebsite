@@ -1,7 +1,7 @@
 # Peri Peri Grill — Client Handover
 
-**Prepared:** 14 December 2026 (Africa/Casablanca)
-**Current production code release:** `c1610e1` (media verification provenance fix; exact-SHA CI passed)
+**Prepared:** 15 December 2026 (Africa/Casablanca)
+**Current production code release:** `54a3044` (localized SEO renderer correction; exact-SHA CI passed)
 **Current published content snapshot:** `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca)
 **Site:** [https://periperi.ma/](https://periperi.ma/)
 
@@ -70,7 +70,7 @@ The published menu metadata is:
 | `/en/menu` | `Menu \| Peri Peri Grill - Agadir Bay — Flame-Grilled Chicken` | `Explore Peri Peri Grill's Agadir Bay menu: flame-grilled chicken, sharing platters, burgers, wraps, tacos and Glovo delivery.` |
 | `/ar/menu` | `قائمة الطعام \| بيري بيري غريل — خليج أكادير` | `اكتشف قائمة بيري بيري غريل في خليج أكادير: دجاج مشوي على اللهب، أطباق للمشاركة، برغر، راب وتوصيل عبر Glovo.` |
 
-The French and English versions correct the duplicated “Agadir Bay” phrase. These values were saved through **Content**, previewed and published in v6; v7 contains the media-verification correction. The metadata remains editable through the dashboard. Existing English and Arabic machine-generated/needs-review translation provenance was not changed and no translation “Approve” action was used; a fluent human must still approve meaning, names, prices, tone and Arabic right-to-left presentation before those translations are represented as human-approved.
+The French and English versions now render without the duplicated “Agadir Bay” phrase. The dashboard values were already correct; release `54a3044` fixed the public brand-normalization composition, while v7 remains the current content snapshot. The metadata remains editable through the dashboard. Existing English and Arabic machine-generated/needs-review translation provenance was not changed and no translation “Approve” action was used; a fluent human must still approve meaning, names, prices, tone and Arabic right-to-left presentation before those translations are represented as human-approved.
 
 ### Preview, publish and restore
 
@@ -92,9 +92,11 @@ Supply a clearly named original photograph for a missing item, then upload and r
 
 The website continues to show the legitimate, source-linked review excerpts and the display-only Google rating summary. The restaurant JSON-LD no longer emits a self-serving `aggregateRating` claim. Google’s [Local Business structured-data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business) and [review snippet guidance](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) should be checked before any future review-schema change.
 
+The neutral review request card uses the official URL `https://g.page/r/CZf5QleeCpadEBM/review` and invites genuine feedback in French, English and Arabic without requesting a positive review or offering an incentive. Files are in `artifacts/review-qr-card/`: `peri-peri-grill-review-card.pdf` (A6 print), `peri-peri-grill-review-card.png` and `peri-peri-grill-review-qr.svg`. The QR payload was decoded from the PNG and a rendered PDF page and matched the official URL.
+
 ## Search Console
 
-The `periperi.ma` Domain property was verified in the authenticated Google Search Console session through DNS. The production sitemap was submitted successfully and Google reported six discovered pages. All six public routes were inspected and reported as being on Google. Priority indexing requests were submitted for `/menu`, `/en/menu` and `/ar/menu` after v7 publication; Google reports these requests as queued for priority crawling. See the [Google-services setup report](GOOGLE-SERVICES-SETUP-REPORT.md) for the evidence record.
+The `periperi.ma` Domain property was verified in the authenticated Google Search Console session through DNS. The production sitemap was submitted successfully and Google reported six discovered pages. All six public routes were inspected and reported as being on Google. After the live FR/EN renderer correction, Search Console confirmed `/menu` and `/en/menu` and queued both for priority crawling; the Arabic menu was unchanged. See the [Google-services setup report](GOOGLE-SERVICES-SETUP-REPORT.md) for the evidence record.
 
 ## Google Business Profile
 
@@ -105,16 +107,16 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; do not create a duplicate listing or alter the untouched address, phone, category or hours.
 - Have a fluent human review the existing English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. No machine-generated translation was approved by this release.
 - Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
-- Search Console indexing requests are queued; allow Google to recrawl and process them. No further submission is needed for this release.
+- Search Console indexing requests for `/menu` and `/en/menu` are queued; allow Google to recrawl and process them. No further submission is needed for this release.
 - Activate GA4 only if separately approved with a privacy/consent decision. GA4 remains disabled and the KARTI Analytics property is untouched.
 
 ## Final release evidence
 
 - Published content: `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca); no pending dashboard changes remain.
 - Public verification: all six routes returned successfully; each exposes 10 menu sections, 54 menu items and 30 `MenuItem.image` values. The 75 MAD offers remain intact.
-- Code correction commits: `3e660b2` and `c1610e1`; exact-SHA CI passed in run [49396299357](https://github.com/elmochilyas/RestoWebsite/actions/runs/49396299357).
+- Code correction commits: `3e660b2`, `c1610e1` and `54a3044`; exact-SHA CI passed for the latest release in run [49478369291](https://github.com/elmochilyas/RestoWebsite/actions/runs/49478369291). The public Worker version is `dc1a341c-34f4-49da-b914-bc0d54ef1d56`.
 - Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
-- Search Console: `/menu`, `/en/menu` and `/ar/menu` were inspected as being on Google and priority indexing requests were submitted.
+- Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
 - GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
 
 ## Optional GA4

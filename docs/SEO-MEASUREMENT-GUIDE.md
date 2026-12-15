@@ -111,4 +111,5 @@ Private captures for this research are kept under the ignored local path `artifa
 | Date | Change | Public effect | Verification |
 |---|---|---|---|
 | 15 Dec 2026 | Added evidence-led priority queue, five-gap package, targets and citation/review workflow notes | Documentation only; v7 unchanged | Local diff; no deployment or indexing request |
+| 15 Dec 2026 | Corrected the public brand-normalization composition that duplicated `Agadir Bay` in FR/EN menu descriptions; created the neutral FR/EN/AR review card | Public code release `54a3044`; content snapshot v7 unchanged | Exact-SHA CI run [49478369291](https://github.com/elmochilyas/RestoWebsite/actions/runs/49478369291); live six-route check; `/menu` and `/en/menu` indexing requests queued |
 | 15 Dec 2026 | Opened GBP official review-request panel | No profile content changed | Official link `https://g.page/r/CZf5QleeCpadEBM/review`; QR displayed by Google |

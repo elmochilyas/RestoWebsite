@@ -24,7 +24,7 @@ The existing menu already has ten sections and 54 items. The relevant French cat
 | Wraps & Pitas roulés | Marinated chicken, fresh salad and peri-mayo in toasted flatbread. |
 | Tacos grillés | Marinated meats, fries, cheese and peri-mayo. |
 
-The homepage already identifies Peri Peri Grill in Agadir Bay, flame-grilled chicken, the visit/order details and the Glovo path. The live 15 December check found that the `/menu` and `/en/menu` titles match the approved corrected titles, while their rendered descriptions still repeat `Agadir Bay` around the brand name. The `/ar/menu` description matches the approved Arabic value. This is a targeted reconciliation of the already-approved metadata, not a new keyword rewrite. The English and Arabic category translation rows are not treated as human-approved without a fluent reviewer.
+The homepage already identifies Peri Peri Grill in Agadir Bay, flame-grilled chicken, the visit/order details and the Glovo path. The live 15 December check found that the stored `/menu` and `/en/menu` descriptions already matched the approved values, but the public brand-normalization renderer duplicated `Agadir Bay` around the brand name. Release `54a3044` corrected that composition without changing the stored titles, descriptions or Arabic metadata. The English and Arabic category translation rows are not treated as human-approved without a fluent reviewer.
 
 ## Proposed before/after copy — owner approval required
 
