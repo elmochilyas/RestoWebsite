@@ -179,7 +179,7 @@ const dict = getPublicDictionary(locale);
 </section>
 
 <style>
-  .flavor-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 0 12px; }
+  .flavor-track { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 0 12px; }
   .flavor-track::-webkit-scrollbar { display: none; }
   .flavor-track::after { content: ''; flex: 0 0 calc(18% - 16px); }
   .flavor-card { width: 82%; scroll-snap-align: start; }

@@ -107,7 +107,7 @@
 @media (max-width: 1023px) {
   .gallery-heading { gap: 24px; }
   .gallery-heading-aside { max-width: 260px; }
-  .gallery-reel-track { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 16px; }
+  .gallery-reel-track { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 16px; }
   .gallery-reel-track::-webkit-scrollbar { display: none; }
   .gallery-reel-track::after { content: ''; flex: 0 0 calc(54% - 18px); }
   .gallery-reel { flex-basis: 46%; scroll-snap-align: start; }

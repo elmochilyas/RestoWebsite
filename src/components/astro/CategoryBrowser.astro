@@ -77,6 +77,19 @@ const menuCategories = categories;
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
   }
+  #category-options-track {
+    scrollbar-width: none;
+  }
+  #category-options-track::-webkit-scrollbar {
+    display: none;
+  }
+  #category-nav.is-stuck #category-options-track {
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
   #category-nav.is-stuck #category-header-backdrop {
     opacity: 1;
   }

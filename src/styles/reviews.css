@@ -114,7 +114,7 @@
   .reviews-score-main > strong { font-size: 48px; }
   .reviews-score-caption { margin-top: 12px; }
   .reviews-collection { margin-top: 28px; }
-  .reviews-track { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 0 16px; }
+  .reviews-track { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 0 16px; }
   .reviews-track::-webkit-scrollbar { display: none; }
   .reviews-track::after { content: ''; flex: 0 0 calc(13% - 14px); }
   .review-ticket { flex: 0 0 87%; scroll-snap-align: start; transform: none; }
