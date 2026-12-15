@@ -29,7 +29,7 @@ describe('public review suppression', () => {
     expect(mapReviews(snapshot([review('fr-unverified', 'fr', false)]), 'fr')).toEqual([])
   })
 
-  it('shows only verified reviews in the requested locale', () => {
+  it('prefers verified localized rows and falls back to verified translated originals', () => {
     const shown = mapReviews(snapshot([
       review('en-verified', 'en', true),
       review('fr-verified', 'fr', true),
@@ -40,5 +40,26 @@ describe('public review suppression', () => {
       id: 'fr-verified',
       translated: true,
     })
+
+    const fallback = mapReviews(snapshot([
+      review('mel-dim', 'fr', true),
+      review('karima-abouhay', 'fr', true),
+      review('jamal-jamal', 'fr', true),
+      review('unverified', 'fr', false),
+    ]), 'ar')
+    expect(fallback).toHaveLength(3)
+    expect(fallback.map((item) => item.id)).toEqual(['jamal-jamal', 'karima-abouhay', 'mel-dim'])
+    expect(fallback.every((item) => item.translated)).toBe(true)
+    expect(fallback.find((item) => item.id === 'mel-dim')?.quote).toContain('الدجاج لذيذ')
+
+    const localized = mapReviews(snapshot([
+      review('mel-dim', 'fr', true),
+      review('mel-dim-en', 'en', true),
+    ]), 'en')
+    expect(localized.map((item) => item.id)).toEqual(['mel-dim-en'])
+  })
+
+  it('does not fall back from an unverified source review', () => {
+    expect(mapReviews(snapshot([review('mel-dim', 'fr', false)]), 'en')).toEqual([])
   })
 })

@@ -624,25 +624,71 @@ function mapFlavors(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
+// These are translations of the verified French source excerpts. A separately
+// stored EN/AR row takes precedence when editorial content is published there.
+const localizedReviewCopy: Partial<Record<LocaleCode, Record<string, { quote: string; topic: string }>>> = {
+  en: {
+    'jamal-jamal': {
+      quote: 'Very good restaurant. Excellent chicken and five sauce levels, from mild to very spicy. Great concept.',
+      topic: 'Choose your heat',
+    },
+    'karima-abouhay': {
+      quote: 'I recommend it for lovers of tender, juicy, well-spiced chicken. Friendly and respectful staff.',
+      topic: 'Taste. Character.',
+    },
+    'mel-dim': {
+      quote: "The chicken is delicious, the kids' meals are great. Generous portions! We ate very well, and we'll come back.",
+      topic: 'Made for sharing',
+    },
+  },
+  ar: {
+    'jamal-jamal': {
+      quote: 'مطعم رائع جداً. الدجاج ممتاز وخمسة مستويات من الصلصة، من الخفيف إلى الحار جداً. فكرة رائعة.',
+      topic: 'لكل شخص ناره',
+    },
+    'karima-abouhay': {
+      quote: 'أنصح به لعشاق الدجاج الطري والعصير والمتبل جيداً. طاقم لطيف ومحترم.',
+      topic: 'نكهة وشخصية',
+    },
+    'mel-dim': {
+      quote: 'الدجاج لذيذ، ووجبات الأطفال رائعة. حصص سخية! أكلنا جيداً جداً وسنعود.',
+      topic: 'للمشاركة مع العائلة',
+    },
+  },
+}
+
 export function mapReviews(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): Review[] {
   // Individual excerpts are editorial content. Until the owner verifies a
   // review, it must not be shown publicly, and the legacy static snapshot has
   // no verification state at all, so it is not used as a fallback.
   if (!snapshot) return []
-  return snapshot.reviews
-    .filter((review) => review.locale === locale && review.isVerified)
-    .map((review) => ({
+
+  // Prefer a real localized row when one exists, and only fall back to a known
+  // translation of the verified French source row.
+
+  const localized = snapshot.reviews.filter((review) => review.locale === locale && review.isVerified)
+  const verifiedReviews = localized.length > 0
+    ? localized
+    : snapshot.reviews.filter((review) => review.locale === DEFAULT_LOCALE && review.isVerified)
+
+  const mappedReviews: Review[] = []
+  for (const review of verifiedReviews) {
+    const copy = review.locale === locale ? undefined : localizedReviewCopy[locale]?.[review.id]
+    if (!copy && review.locale !== locale) continue
+    mappedReviews.push({
       id: review.id,
-      quote: review.quote,
+      quote: copy?.quote ?? review.quote,
       rating: review.rating,
       reviewer: review.reviewer,
       source: review.source,
-      sourceUrl: review.sourceUrl,
-      topic: review.topic,
-      authorLabel: review.authorLabel,
-      translated: review.isTranslated,
-    }))
-    .sort((a, b) => a.id.localeCompare(b.id))
+      sourceUrl: review.sourceUrl || undefined,
+      topic: (copy?.topic ?? review.topic) || undefined,
+      authorLabel: review.authorLabel || undefined,
+      translated: copy ? true : review.isTranslated,
+    })
+  }
+
+  return mappedReviews.sort((a, b) => a.id.localeCompare(b.id))
 }
 
 function mapGallery(
