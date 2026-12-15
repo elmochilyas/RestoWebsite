@@ -2,7 +2,7 @@
 
 Prepared: 15 December 2026 (Africa/Casablanca)
 
-This is one consolidated owner-review package for substantive content. It is not a publication record. The current production baseline remains v7 and the corrected menu metadata remains the source of truth. No text below has been published by this cycle.
+This began as the consolidated owner-review package for substantive content. It now also records the resulting approved publication. The current production baseline is v8; the corrected menu metadata remains the source of truth. The longer proposal table below is retained as the historical review record, while the exact approved v8 wording is recorded in the publication section.
 
 ## Approval rules
 
@@ -24,7 +24,19 @@ The existing menu already has ten sections and 54 items. The relevant French cat
 | Wraps & Pitas roulés | Marinated chicken, fresh salad and peri-mayo in toasted flatbread. |
 | Tacos grillés | Marinated meats, fries, cheese and peri-mayo. |
 
-The homepage already identifies Peri Peri Grill in Agadir Bay, flame-grilled chicken, the visit/order details and the Glovo path. The live 15 December check found that the stored `/menu` and `/en/menu` descriptions already matched the approved values, but the public brand-normalization renderer duplicated `Agadir Bay` around the brand name. Release `54a3044` corrected that composition without changing the stored titles, descriptions or Arabic metadata. The English and Arabic category translation rows are not treated as human-approved without a fluent reviewer.
+The homepage already identifies Peri Peri Grill in Agadir Bay, flame-grilled chicken, the visit/order details and the Glovo path. The live 15 December check found that the stored `/menu` and `/en/menu` descriptions already matched the approved values, but the public brand-normalization renderer duplicated `Agadir Bay` around the brand name. Release `54a3044` corrected that composition without changing the stored titles, descriptions or Arabic metadata. The English and Arabic category translation rows were not treated as human-approved without a fluent reviewer; only the four exact v8 category-description rows listed below were individually approved from the owner’s explicit wording.
+
+## Published v8 result — 15 December 2026
+
+The owner approved the exact wording for three existing surfaces. The dashboard saved the FR/EN/AR drafts, the two changed EN and two changed AR category-description rows were individually approved in the translation checklist, the private preview reported `0 blocage(s) · 1 avertissement(s)`, and the supported publication workflow published v8 at 07:28 (Africa/Casablanca).
+
+| Surface | FR | EN | AR |
+|---|---|---|---|
+| Poulet braisé à la flamme | `Découvrez notre poulet mariné aux épices péri-péri et grillé à la flamme. Choisissez votre portion et vos accompagnements parmi les différentes formules de notre carte.` | `Discover our flame-grilled chicken marinated in peri-peri spices. Choose your portion and explore our meals with a selection of sides and sauces.` | `اكتشف دجاجنا المتبل بتوابل بيري بيري والمشوي على اللهب، واختر حجم الوجبة والأطباق الجانبية والصلصات من قائمتنا.` |
+| Plateaux à partager | `Partagez un repas en famille ou entre amis à Agadir Bay avec nos formules Duo, Family Feast et Mega Feast : poulet grillé, ailes de poulet et accompagnements selon la formule choisie.` | `Enjoy a meal with family or friends in Agadir Bay with our Duo, Family Feast and Mega Feast sharing platters, featuring grilled chicken, wings and sides depending on your selection.` | `استمتع بوجبة مع العائلة أو الأصدقاء في أكادير باي، مع وجبات Duo وFamily Feast وMega Feast للمشاركة، والتي تشمل الدجاج المشوي والأجنحة والأطباق الجانبية حسب اختيارك.` |
+| Homepage visit/takeaway/delivery | `Retrouvez Peri Peri Grill à Agadir Bay pour savourer votre repas sur place ou à emporter. Pour la livraison, commandez directement via Glovo.` | `Visit Peri Peri Grill in Agadir Bay for dine-in or takeaway. Prefer delivery? Order directly through Glovo.` | `زوروا مطعم بيري بيري غريل في أكادير باي للاستمتاع بوجباتكم داخل المطعم أو طلبها للسفري. وللتوصيل، يمكنكم الطلب مباشرة عبر Glovo.` |
+
+No new URL, unsupported claim, price, media record, review markup, GA4 setting or KARTI property was changed. The 24 missing photographs remained untouched. Other machine-assisted EN/AR translation rows were not blanket-approved.
 
 ## Proposed before/after copy — owner approval required
 
@@ -38,13 +50,13 @@ The proposals are intentionally short and fact-based. They improve task clarity 
 | Delivery/takeaway; homepage visit/order area | Existing v7 exposes Glovo ordering and on-site/takeaway context. Coverage and hours must remain owner-confirmed. | “Sur place ou à emporter à Agadir Bay. Pour la livraison, commandez via Glovo.” | “Dine in or take away in Agadir Bay. For delivery, order through Glovo.” | “تناول الطعام في المطعم أو خذه معك في خليج أكادير. للتوصيل، اطلب عبر Glovo.” | GBP website/menu actions, Glovo clicks, delivery queries |
 | Local discovery; `/` | Existing v7 already names Agadir Bay, address, hours, map, phone and ordering actions. | No text replacement recommended until an owner-approved metadata/body variant is selected; preserve the corrected v7 metadata. | No replacement recommended before translation review. | No replacement recommended before translation review. | `agadir bay`/restaurant CTR, GBP directions |
 
-### Publication sequence if approved
+### Publication sequence used for v8
 
-1. Owner confirms factual claims and selects exact rows.
-2. A fluent reviewer signs off the EN and AR values separately; machine provenance remains visible until then.
-3. Enter approved values in the dashboard only; do not change prices, media, item availability or the 24 missing photographs.
-4. Preview `/`, `/menu`, `/en`, `/en/menu`, `/ar` and `/ar/menu`; check titles, visible copy, JSON-LD, hreflang, RTL and Glovo links.
-5. Publish one version with a precise note, then verify the live routes and request indexing only for materially changed public pages.
+1. Owner confirmed the exact factual FR/EN/AR wording in the execution request.
+2. Entered the approved values in the dashboard only; prices, media, item availability and the 24 missing photographs were unchanged.
+3. Individually approved only the four changed EN/AR category-description rows; other machine-assisted rows remained outside that approval.
+4. Previewed the six localized routes and confirmed 0 blockers plus the expected unverified-facts warning.
+5. Published v8 through the supported workflow, then verified all six live routes and structured-data counts. Existing Search Console requests were left to process; unchanged URLs were not resubmitted.
 
 ## Five-gap implementation matrix
 
@@ -80,12 +92,10 @@ No paid links, mass emails, review manipulation or unauthorized messages were us
 
 ## Owner-dependent decisions remaining
 
-1. Reconcile the two already-approved FR/EN descriptions through the administration dashboard, preview and publish; no new approval is needed for the same approved values, but an authenticated admin session is required.
-2. Approve/revise the exact substantive copy rows above.
-3. Have a fluent reviewer approve the English and Arabic translations explicitly.
-4. Confirm delivery coverage/hours and the current menu facts before publishing the delivery/share copy.
-5. Use the official review link/QR with genuine customers.
-6. Provide authorized third-party account access only if citation corrections are wanted.
-7. Supply authentic source photos only if any of the 24 missing menu photographs are later to be addressed; this package does not change them.
+1. Have a fluent reviewer review the remaining English and Arabic translations explicitly; the four exact v8 category-description rows were individually approved and are not blanket approval for other rows.
+2. Wait for Google to process the pending GBP description, HTTPS website/menu URLs and three authentic photos.
+3. Use the official review link/QR with genuine customers.
+4. Provide authorized third-party account access only if citation corrections are wanted.
+5. Supply authentic source photos only if any of the 24 missing menu photographs are later to be addressed; this package did not change them.
 
 GA4 remains disabled and KARTI Analytics remains untouched.

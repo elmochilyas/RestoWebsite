@@ -13,13 +13,13 @@ The first cycle is implemented as a controlled existing-surface improvement. The
 Completed independently actionable work:
 
 - documented measured query opportunities and competitor gaps without inventing volume;
-- audited current v7 category coverage for grilled chicken, platters, burgers, wraps and tacos;
+- audited current v7 category coverage for grilled chicken, platters, burgers, wraps and tacos, then published the owner-approved v8 copy on the existing surfaces;
 - preserved corrected metadata, 10 sections, 54 items, 75 offers, 30 verified photos, four videos and 24 missing photos;
 - verified the official GBP review link/QR workflow, retained pending website/menu/description/photo edits and did not resubmit them;
 - prepared citation corrections and outreach targets, but made no unauthorized external edits or outreach;
 - defined comparable-period targets and a repeatable weekly/monthly capture process.
 
-No substantive copy or new page was published because the proposed copy needs owner review. The approved metadata-rendering defect was corrected in public code release `54a3044` after exact-SHA CI; `/menu` and `/en/menu` were re-submitted for priority crawling after live verification.
+The owner approved exact FR/EN/AR wording for the grilled-chicken category, sharing/family category and homepage visit/takeaway/delivery introduction. Those three localized content blocks were previewed and published as v8 through the dashboard on 15 December 2026 at 07:28 (Africa/Casablanca). The four changed EN/AR category-description rows were individually approved; no other machine-assisted translation rows were blanket-approved. No new page or unsupported claim was added. The approved metadata-rendering defect remains fixed in public code release `54a3044`; `/menu` and `/en/menu` were previously queued for priority crawling after live verification.
 
 ## Days 0–30 — Establish and improve the existing surfaces
 
@@ -32,7 +32,7 @@ No substantive copy or new page was published because the proposed copy needs ow
 | GBP | Do not resubmit the pending description/URLs/photos. Check processing weekly; maintain hours and respond to genuine reviews. | GBP owner | Status capture and change log. |
 | Translation | Have a fluent human review English and Arabic meaning, menu names, prices, tone and RTL. | Owner approval required | Explicit approval provenance, never inferred from machine output. |
 | Local authority | Verify name/address/phone/hours/menu URL on Glovo, Yumlo, Tripadvisor, Restaurant Guru, Facebook and Instagram. | Owner or authorized account | Correction list; factual fixes only. |
-| Content candidates | Prepare, but do not publish, one consolidated copy proposal for delivery/takeaway, grilled chicken, sharing and category context. | Owner review | One review packet, no doorway pages. |
+| Content measurement | Measure the v8 delivery/takeaway, grilled-chicken and sharing copy on the existing home/menu routes; do not create doorway pages. | Technical/SEO owner | Published v8 evidence, route checks and comparable Search Console capture. |
 
 ### Day-30 checkpoint
 
@@ -84,11 +84,10 @@ For GBP, compare complete periods only and do not attribute historic profile act
 
 ## Owner-dependent decisions
 
-1. Approve any substantive localized category/delivery/location copy after human review.
-2. Have a fluent reviewer approve existing English and Arabic translations only after checking meaning, names, prices, tone and RTL.
+1. Measure v8 performance against complete, comparable Search Console and GBP periods; do not infer success from publication alone.
+2. Have a fluent reviewer approve the remaining English and Arabic translations only after checking meaning, names, prices, tone and RTL. The four exact v8 category-description rows were individually approved; no blanket translation approval was made.
 3. Wait for Google to process the pending GBP description, HTTPS website/menu URLs and three authentic photos.
 4. Supply authentic source images for any of the 24 currently unillustrated items if desired.
 5. Decide separately whether any future analytics activation is wanted; GA4 remains disabled and KARTI remains untouched.
 
-6. Approve or reject the single consolidated FR/EN/AR content package. English and Arabic proposals remain machine-assisted drafts requiring fluent human review; no translation approval is inferred from publication status.
-7. Use the official review link/QR neutrally with genuine customers and, where authorized, correct factual third-party listing fields using the prepared matrix.
+6. Use the official review link/QR neutrally with genuine customers and, where authorized, correct factual third-party listing fields using the prepared matrix.

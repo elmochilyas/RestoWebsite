@@ -219,11 +219,11 @@ The visible site already answers what, where, when, what to order, and how to co
 
 ## Implementation status
 
-* **First-cycle actions completed:** the evidence-led top-10 queues, five-gap decision table, owner approval package, numerical targets and measurement process are now documented; the official GBP review link/QR workflow was verified without publishing a post or resubmitting edits. The live check identified a narrow FR/EN description reconciliation item for the already-approved metadata.
-* **Content changes in this campaign:** none published. The v7 metadata/media/structured-data corrections documented in `SEO-GEO-IMPLEMENTATION-REPORT.md` remain the production baseline. Substantive FR/EN/AR copy is held in one approval package.
+* **First-cycle actions completed:** the evidence-led top-10 queues, five-gap decision table, owner approval package, numerical targets and measurement process are now documented; the official GBP review link/QR workflow was verified without publishing a post or resubmitting edits. The narrow FR/EN description reconciliation item identified by the live check was resolved by the public renderer release `54a3044`.
+* **Content changes in this campaign:** the owner-approved FR/EN/AR grilled-chicken category, sharing/family category and homepage visit/takeaway/delivery introduction were published as v8 on 15 December 2026 at 07:28 (Africa/Casablanca). The exact wording and per-entry translation approval boundary are recorded in `SEO-FIRST-GROWTH-APPROVAL-PACKAGE.md` and `CLIENT-HANDOVER.md`.
 * **New pages:** none. Existing six routes and the existing menu sections are sufficient for the current evidence.
-* **Code/deployment:** release `54a3044` passed exact-SHA CI run [49478369291](https://github.com/elmochilyas/RestoWebsite/actions/runs/49478369291) and the public Worker deployed as version `dc1a341c-34f4-49da-b914-bc0d54ef1d56`. Production content remains v7; GA4 is disabled and KARTI Analytics is untouched. Search Console confirmed `/menu` and `/en/menu` are on Google and queued both for priority re-crawling after the live correction.
-* **Owner-review content:** a consolidated copy review is needed for any new category/location/delivery text and for human approval of English and Arabic translations. Do not mark machine-generated translation as human-approved.
+* **Code/deployment:** public renderer release `54a3044` passed exact-SHA CI run [49478369291](https://github.com/elmochilyas/RestoWebsite/actions/runs/49478369291) and the public Worker deployed as version `dc1a341c-34f4-49da-b914-bc0d54ef1d56`. The localized category editor release `b20d51f` passed exact-SHA CI run [49481835762](https://github.com/elmochilyas/RestoWebsite/actions/runs/49481835762) and the admin Worker deployed as version `932faebd-f004-4adc-9ac2-87a6358cfbcd`. Production content is v8; GA4 is disabled and KARTI Analytics is untouched. Search Console confirmed `/menu` and `/en/menu` are on Google and queued both for priority re-crawling after the live correction.
+* **Owner-review content:** v8 was published only after explicit approval of the exact FR/EN/AR wording. The four changed EN/AR category-description rows were individually approved; remaining machine-assisted English/Arabic rows still require fluent human review. Do not treat publication as blanket translation approval.
 
 ### Citation and authority status
 
@@ -245,7 +245,7 @@ The measurement guide defines the capture fields, strict-brand rule, omitted-que
 
 The private evidence pack is in `artifacts/seo-research-20261215/` (ignored by the repository): Search Console table captures, GBP performance, keyword inventory, cluster map, competitor comparison, SERP observations, before/after status and backlog. The execution plan is in `SEO-90-DAY-ROADMAP.md`; repeatable collection is in `SEO-MEASUREMENT-GUIDE.md`.
 
-The only genuine blockers are external/owner-dependent: Google’s pending GBP review, fluent human approval of machine-generated English/Arabic translations, owner approval of substantive new content, and sufficient future Search Console history for comparable-period decisions. No paid tool, advertising account, GA4 property or KARTI property is required.
+The only genuine remaining blockers are external/owner-dependent: Google’s pending GBP review, fluent human approval of the remaining machine-assisted English/Arabic translations, and sufficient future Search Console history for comparable-period decisions. No paid tool, advertising account, GA4 property or KARTI property is required.
 
 ## Sources
 

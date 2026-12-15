@@ -1,8 +1,9 @@
 # Peri Peri Grill — Client Handover
 
 **Prepared:** 15 December 2026 (Africa/Casablanca)
-**Current production code release:** `54a3044` (localized SEO renderer correction; exact-SHA CI passed)
-**Current published content snapshot:** `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca)
+**Current production code release:** `b20d51f` (localized category editing for the approved FR/EN/AR content workflow; exact-SHA CI passed)
+**Public renderer release:** `54a3044` (localized SEO renderer correction; exact-SHA CI passed)
+**Current published content snapshot:** `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca)
 **Site:** [https://periperi.ma/](https://periperi.ma/)
 
 This handover contains operating instructions and owner decisions still required. It contains no passwords, tokens, private keys or recovery codes.
@@ -70,12 +71,20 @@ The published menu metadata is:
 | `/en/menu` | `Menu \| Peri Peri Grill - Agadir Bay — Flame-Grilled Chicken` | `Explore Peri Peri Grill's Agadir Bay menu: flame-grilled chicken, sharing platters, burgers, wraps, tacos and Glovo delivery.` |
 | `/ar/menu` | `قائمة الطعام \| بيري بيري غريل — خليج أكادير` | `اكتشف قائمة بيري بيري غريل في خليج أكادير: دجاج مشوي على اللهب، أطباق للمشاركة، برغر، راب وتوصيل عبر Glovo.` |
 
-The French and English versions now render without the duplicated “Agadir Bay” phrase. The dashboard values were already correct; release `54a3044` fixed the public brand-normalization composition, while v7 remains the current content snapshot. The metadata remains editable through the dashboard. Existing English and Arabic machine-generated/needs-review translation provenance was not changed and no translation “Approve” action was used; a fluent human must still approve meaning, names, prices, tone and Arabic right-to-left presentation before those translations are represented as human-approved.
+The French and English versions now render without the duplicated “Agadir Bay” phrase. The dashboard values were already correct; release `54a3044` fixed the public brand-normalization composition. The metadata remains editable through the dashboard.
+
+Version `v8` also published the owner-approved localized content below through the dashboard workflow. The two changed English and two changed Arabic category-description rows were individually approved in the translation checklist from the owner’s exact approved wording. This was not a blanket approval of machine-assisted translations: all other English/Arabic rows that still require fluent human review remain outside that approval.
+
+| Surface | Français | English | العربية |
+|---|---|---|---|
+| Grilled-chicken category | `Découvrez notre poulet mariné aux épices péri-péri et grillé à la flamme. Choisissez votre portion et vos accompagnements parmi les différentes formules de notre carte.` | `Discover our flame-grilled chicken marinated in peri-peri spices. Choose your portion and explore our meals with a selection of sides and sauces.` | `اكتشف دجاجنا المتبل بتوابل بيري بيري والمشوي على اللهب، واختر حجم الوجبة والأطباق الجانبية والصلصات من قائمتنا.` |
+| Sharing/family category | `Partagez un repas en famille ou entre amis à Agadir Bay avec nos formules Duo, Family Feast et Mega Feast : poulet grillé, ailes de poulet et accompagnements selon la formule choisie.` | `Enjoy a meal with family or friends in Agadir Bay with our Duo, Family Feast and Mega Feast sharing platters, featuring grilled chicken, wings and sides depending on your selection.` | `استمتع بوجبة مع العائلة أو الأصدقاء في أكادير باي، مع وجبات Duo وFamily Feast وMega Feast للمشاركة، والتي تشمل الدجاج المشوي والأجنحة والأطباق الجانبية حسب اختيارك.` |
+| Homepage visit/takeaway/delivery introduction | `Retrouvez Peri Peri Grill à Agadir Bay pour savourer votre repas sur place ou à emporter. Pour la livraison, commandez directement via Glovo.` | `Visit Peri Peri Grill in Agadir Bay for dine-in or takeaway. Prefer delivery? Order directly through Glovo.` | `زوروا مطعم بيري بيري غريل في أكادير باي للاستمتاع بوجباتكم داخل المطعم أو طلبها للسفري. وللتوصيل، يمكنكم الطلب مباشرة عبر Glovo.` |
 
 ### Preview, publish and restore
 
 - **Preview:** use the Preview link from Menu, Content or Restaurant, then check all six public-language equivalents when a change affects shared content.
-- **Publish:** open **Publication**, inspect the pending-change summary and warnings, open the confirmation dialog, and publish with a short change note. Publishing is the supported route for making approved drafts public.
+- **Publish:** open **Publication**, inspect the pending-change summary and warnings, open the confirmation dialog, and publish with a short change note. Publishing is the supported route for making approved drafts public. The latest successful publication is `v8`; the dashboard currently reports no pending changes.
 - **Restore:** open **Publication**, choose a previous published/superseded/rolled-back version in the rollback selector, confirm the target and current version, and record the reason. Verify the restored preview before any subsequent publication.
 
 Never edit the production database or object storage directly to bypass the dashboard’s version checks, audit trail or publication check.
@@ -105,16 +114,16 @@ The existing owner-managed listing was located in the authenticated Google sessi
 ## Remaining owner-dependent or external actions
 
 - Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; do not create a duplicate listing or alter the untouched address, phone, category or hours.
-- Have a fluent human review the existing English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. No machine-generated translation was approved by this release.
+- Have a fluent human review the remaining English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. Only the four exact v8 category-description entries listed above were individually approved; no blanket machine-generated translation approval was made.
 - Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
-- Search Console indexing requests for `/menu` and `/en/menu` are queued; allow Google to recrawl and process them. No further submission is needed for this release.
+- Search Console indexing requests for `/menu` and `/en/menu` are queued from the renderer correction; allow Google to recrawl and process them. No additional submission is needed immediately after v8.
 - Activate GA4 only if separately approved with a privacy/consent decision. GA4 remains disabled and the KARTI Analytics property is untouched.
 
 ## Final release evidence
 
-- Published content: `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca); no pending dashboard changes remain.
+- Published content: `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca); the dashboard reports no pending changes. The preview reported 0 blocking issues and 1 warning for three unverified facts excluded from structured data.
 - Public verification: all six routes returned successfully; each exposes 10 menu sections, 54 menu items and 30 `MenuItem.image` values. The 75 MAD offers remain intact.
-- Code correction commits: `3e660b2`, `c1610e1` and `54a3044`; exact-SHA CI passed for the latest release in run [49478369291](https://github.com/elmochilyas/RestoWebsite/actions/runs/49478369291). The public Worker version is `dc1a341c-34f4-49da-b914-bc0d54ef1d56`.
+- Code correction commits: `3e660b2`, `c1610e1`, `54a3044` and `b20d51f`; exact-SHA CI passed for the current admin editor release in run [49481835762](https://github.com/elmochilyas/RestoWebsite/actions/runs/49481835762). The public Worker version remains `dc1a341c-34f4-49da-b914-bc0d54ef1d56`; the admin Worker version is `932faebd-f004-4adc-9ac2-87a6358cfbcd`.
 - Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
 - Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
 - GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
