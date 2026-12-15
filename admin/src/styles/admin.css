@@ -1680,6 +1680,7 @@ textarea.input {
   width: min(760px, 100%);
   max-height: min(80vh, 700px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

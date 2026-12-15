@@ -14,6 +14,7 @@ declare global {
 }
 
 let activeClose: (() => void) | null = null
+let mediaPickerInstance = 0
 
 function thumbnail(item: MediaLibraryItem): HTMLElement {
   const frame = el('div', { className: 'media-picker-thumb' })
@@ -55,6 +56,9 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
     let loading = false
     let requestId = 0
     let searchTimer = 0
+    const titleId = `media-picker-title-${++mediaPickerInstance}`
+    const previousBodyOverflow = document.body.style.overflow
+    const previousDocumentOverflow = document.documentElement.style.overflow
 
     const grid = el('div', { className: 'media-picker-grid', attrs: { 'data-media-picker-grid': '' } })
     const status = el('p', {
@@ -71,7 +75,7 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
 
     const dialog = el('div', { className: 'media-picker-dialog', attrs: { role: 'dialog', 'aria-modal': 'true' } }, [
       el('div', { className: 'card-head' }, [
-        el('h3', { text: options.title ?? trAdmin('Choisir un média') }),
+        el('h3', { text: options.title ?? trAdmin('Choisir un média'), attrs: { id: titleId } }),
         closeButton,
       ]),
       el('label', { className: 'field' }, [
@@ -81,7 +85,31 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
       status,
       grid,
     ])
+    dialog.setAttribute('aria-labelledby', titleId)
     const backdrop = el('div', { className: 'media-picker-backdrop', attrs: { 'data-media-picker': '' } }, [dialog])
+    const backgroundState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
+
+    const setBackgroundModalState = (modalOpen: boolean) => {
+      if (modalOpen) {
+        for (const element of Array.from(document.body.children)) {
+          if (!(element instanceof HTMLElement) || element === backdrop) continue
+          backgroundState.set(element, { inert: element.inert, ariaHidden: element.getAttribute('aria-hidden') })
+          element.inert = true
+          element.setAttribute('aria-hidden', 'true')
+        }
+        return
+      }
+      for (const [element, state] of backgroundState) {
+        element.inert = state.inert
+        if (state.ariaHidden === null) element.removeAttribute('aria-hidden')
+        else element.setAttribute('aria-hidden', state.ariaHidden)
+      }
+      backgroundState.clear()
+    }
+
+    const focusableInDialog = () => [...dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    )].filter((element) => element.getClientRects().length > 0)
 
     function finish(id: string | null): void {
       if (settled) return
@@ -89,6 +117,9 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
       window.clearTimeout(searchTimer)
       document.removeEventListener('keydown', onKeyDown)
       backdrop.remove()
+      setBackgroundModalState(false)
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousDocumentOverflow
       activeClose = null
       formerFocus?.focus()
       resolve(id)
@@ -98,6 +129,25 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
       if (event.key === 'Escape') {
         event.preventDefault()
         finish(null)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = focusableInDialog()
+      if (!focusable.length) {
+        event.preventDefault()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault()
+        first.focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
       }
     }
 
@@ -161,13 +211,16 @@ export function openMediaPicker(options: MediaPickerOptions = {}): Promise<strin
       window.clearTimeout(searchTimer)
       searchTimer = window.setTimeout(() => void load(true), 250)
     })
-    backdrop.addEventListener('mousedown', (event) => {
+    backdrop.addEventListener('pointerdown', (event) => {
       if (event.target === backdrop) finish(null)
     })
     document.addEventListener('keydown', onKeyDown)
 
     activeClose = () => finish(null)
     document.body.append(backdrop)
+    setBackgroundModalState(true)
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
     closeButton.focus()
     void load(true)
   })

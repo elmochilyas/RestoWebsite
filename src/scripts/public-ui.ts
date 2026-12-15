@@ -14,8 +14,31 @@ function setupHeader() {
   const hero = document.getElementById('hero')
   const footer = document.getElementById('site-footer')
   let lastFocus: HTMLElement | null = null
+  const backgroundState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
   let heroVisible = Boolean(hero)
   let footerVisible = false
+
+  const setBackgroundModalState = (modalOpen: boolean) => {
+    if (modalOpen) {
+      for (const element of Array.from(document.body.children)) {
+        if (!(element instanceof HTMLElement) || element === dialog) continue
+        backgroundState.set(element, { inert: element.inert, ariaHidden: element.getAttribute('aria-hidden') })
+        element.inert = true
+        element.setAttribute('aria-hidden', 'true')
+      }
+      return
+    }
+    for (const [element, state] of backgroundState) {
+      element.inert = state.inert
+      if (state.ariaHidden === null) element.removeAttribute('aria-hidden')
+      else element.setAttribute('aria-hidden', state.ariaHidden)
+    }
+    backgroundState.clear()
+  }
+
+  const focusableInDialog = () => [...(dialog?.querySelectorAll<HTMLElement>(
+    'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+  ) ?? [])].filter((element) => element.getClientRects().length > 0)
 
   const syncScroll = () => shell?.classList.toggle('is-scrolled', window.scrollY > 20)
   const syncDock = () => {
@@ -26,7 +49,7 @@ function setupHeader() {
     if (!dialog || dialog.hasAttribute('hidden')) return
     dialog.setAttribute('hidden', '')
     trigger?.setAttribute('aria-expanded', 'false')
-    header.removeAttribute('aria-hidden')
+    setBackgroundModalState(false)
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
     syncDock()
@@ -37,7 +60,7 @@ function setupHeader() {
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.removeAttribute('hidden')
     trigger?.setAttribute('aria-expanded', 'true')
-    header.setAttribute('aria-hidden', 'true')
+    setBackgroundModalState(true)
     document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
     syncDock()
@@ -47,7 +70,30 @@ function setupHeader() {
   trigger?.addEventListener('click', openMenu)
   closeButtons.forEach((button) => button.addEventListener('click', () => closeMenu(button.tagName === 'A' ? false : true)))
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu()
+    if (!dialog || dialog.hasAttribute('hidden')) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeMenu()
+      return
+    }
+    if (event.key !== 'Tab') return
+    const focusable = focusableInDialog()
+    if (!focusable.length) {
+      event.preventDefault()
+      return
+    }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (!dialog.contains(document.activeElement)) {
+      event.preventDefault()
+      first.focus()
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
   })
   document.addEventListener('click', (event) => {
     const target = event.target
@@ -87,19 +133,22 @@ function setupFlavorCarousel() {
   track.dataset.ready = 'true'
   let current = 0
   const sync = () => {
-    const left = track.getBoundingClientRect().left
+    const trackRect = track.getBoundingClientRect()
+    const rtl = getComputedStyle(track).direction === 'rtl'
     current = cards.reduce((nearest, card, index) =>
-      Math.abs(card.getBoundingClientRect().left - left) < Math.abs(cards[nearest].getBoundingClientRect().left - left) ? index : nearest, 0)
+      Math.abs((rtl ? card.getBoundingClientRect().right - trackRect.right : card.getBoundingClientRect().left - trackRect.left)) <
+      Math.abs((rtl ? cards[nearest].getBoundingClientRect().right - trackRect.right : cards[nearest].getBoundingClientRect().left - trackRect.left)) ? index : nearest, 0)
     dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === current)))
     position.textContent = `${current + 1} / ${cards.length}`
-    prev.disabled = track.scrollLeft < 2
-    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2
+    prev.disabled = current === 0
+    next.disabled = current === cards.length - 1
   }
   const go = (index: number) => {
     const card = cards[Math.max(0, Math.min(cards.length - 1, index))]
-    track.scrollTo({
-      left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
+    card.scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'nearest',
+      inline: 'start',
     })
   }
   prev.addEventListener('click', () => go(current - 1))
@@ -129,18 +178,21 @@ function setupReviews() {
   if (!controls || !previous || !next || !position || !cards.length) return
   let active = 0
   const sync = () => {
-    const trackLeft = track.getBoundingClientRect().left
+    const trackRect = track.getBoundingClientRect()
+    const rtl = getComputedStyle(track).direction === 'rtl'
     active = cards.reduce((nearest, card, index) =>
-      Math.abs(card.getBoundingClientRect().left - trackLeft) < Math.abs(cards[nearest].getBoundingClientRect().left - trackLeft) ? index : nearest, 0)
+      Math.abs((rtl ? card.getBoundingClientRect().right - trackRect.right : card.getBoundingClientRect().left - trackRect.left)) <
+      Math.abs((rtl ? cards[nearest].getBoundingClientRect().right - trackRect.right : cards[nearest].getBoundingClientRect().left - trackRect.left)) ? index : nearest, 0)
     position.textContent = `${active + 1} / ${cards.length}`
     previous.disabled = active === 0
     next.disabled = active === cards.length - 1
   }
   const go = (direction: number) => {
     const card = cards[Math.max(0, Math.min(cards.length - 1, active + direction))]
-    track.scrollTo({
-      left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
+    card.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'nearest',
+      inline: 'start',
     })
   }
   controls.hidden = false
@@ -220,12 +272,10 @@ function setupStickyCategoryNav() {
         label.classList.remove('text-cream/90')
         const track = document.getElementById('category-options-track')
         if (track && track.scrollWidth > track.clientWidth) {
-          const linkLeft = link.offsetLeft
-          const linkWidth = link.offsetWidth
-          const trackScroll = track.scrollLeft
-          const trackWidth = track.clientWidth
-          if (linkLeft < trackScroll + 20 || linkLeft + linkWidth > trackScroll + trackWidth - 20) {
-            track.scrollTo({ left: linkLeft - trackWidth / 2 + linkWidth / 2, behavior: 'smooth' })
+          const trackRect = track.getBoundingClientRect()
+          const linkRect = link.getBoundingClientRect()
+          if (linkRect.left < trackRect.left + 20 || linkRect.right > trackRect.right - 20) {
+            link.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
           }
         }
       } else {

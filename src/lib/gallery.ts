@@ -103,17 +103,18 @@ export function setupGallery(section: HTMLElement) {
 
   const sync = () => {
     controls.hidden = track.scrollWidth <= track.clientWidth + 2;
-    const start = track.getBoundingClientRect().left;
+    const trackRect = track.getBoundingClientRect();
+    const rtl = getComputedStyle(track).direction === 'rtl';
     active = cards.reduce((nearest, card, index) =>
-      Math.abs(card.getBoundingClientRect().left - start) < Math.abs(cards[nearest].getBoundingClientRect().left - start) ? index : nearest, 0);
-    previous.disabled = track.scrollLeft < 2;
-    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      Math.abs((rtl ? card.getBoundingClientRect().right - trackRect.right : card.getBoundingClientRect().left - trackRect.left)) <
+      Math.abs((rtl ? cards[nearest].getBoundingClientRect().right - trackRect.right : cards[nearest].getBoundingClientRect().left - trackRect.left)) ? index : nearest, 0);
+    previous.disabled = active === 0;
+    next.disabled = active === cards.length - 1;
     position.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
   };
   const step = (direction: number) => {
     const card = cards[Math.max(0, Math.min(cards.length - 1, active + direction))];
-    track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left,
-      behavior: reduceMotion() ? 'instant' : 'smooth' });
+    card.scrollIntoView({ block: 'nearest', inline: 'start', behavior: reduceMotion() ? 'instant' : 'smooth' });
   };
   previous.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
@@ -172,6 +173,7 @@ export function setupGallery(section: HTMLElement) {
       video.poster = item.dataset.image ?? '';
       video.setAttribute('aria-label', item.dataset.title ?? viewerVideoAria);
       video.src = item.dataset.video;
+      video.addEventListener('error', onError);
       if (item.dataset.captions) {
         const caption = document.createElement('track');
         caption.kind = 'captions';
