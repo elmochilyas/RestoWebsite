@@ -33,6 +33,14 @@ interface CategoryRow {
   dish_count: number | null
 }
 
+interface CategoryTranslationRow {
+  category_id: string
+  locale: LocaleCode
+  name: string
+  display_name: string
+  description: string
+}
+
 interface DishRow {
   id: string
   category_id: string
@@ -129,6 +137,9 @@ export interface AdminCategorySummary {
   name: string
   displayName: string
   description: string
+  names: Record<string, string>
+  displayNames: Record<string, string>
+  descriptions: Record<string, string>
   sortOrder: number
   status: string
   version: number
@@ -441,7 +452,7 @@ export async function readAdminMenu(
   const clause = where.length > 0 ? `AND ${where.join(' AND ')}` : ''
   const offset = (query.page - 1) * query.perPage
 
-  const [categoryRows, itemRows, countRows, publication, pending] = await Promise.all([
+  const [categoryRows, categoryTranslationRows, itemRows, countRows, publication, pending] = await Promise.all([
     queryAll<CategoryRow>(
       db,
       `SELECT c.id, c.sort_order, c.status, c.version, c.updated_at,
@@ -453,6 +464,11 @@ export async function readAdminMenu(
            ON fr.category_id = c.id AND fr.locale = ?
         ORDER BY c.sort_order, c.id`,
       [locale],
+    ),
+    queryAll<CategoryTranslationRow>(
+      db,
+      `SELECT category_id, locale, name, display_name, description
+         FROM menu_category_translations`,
     ),
     queryAll<DishRow>(
       db,
@@ -539,18 +555,51 @@ export async function readAdminMenu(
       (variantsByItem.get(row.id) ?? []).some((variant) => variant.hasUnpublishedChanges),
   }))
 
-  const categories = categoryRows.map<AdminCategorySummary>((row) => ({
-    id: row.id,
-    name: text(row.name) || row.id,
-    displayName: text(row.display_name) || text(row.name) || row.id,
-    description: text(row.description),
-    sortOrder: Number(row.sort_order),
-    status: row.status,
-    version: Number(row.version),
-    updatedAt: row.updated_at,
-    dishCount: Number(row.dish_count ?? 0),
-    hasUnpublishedChanges: draftKeys.has(`menu_category:${row.id}`),
-  }))
+  const categoryTranslations = new Map<string, {
+    names: Record<string, string>
+    displayNames: Record<string, string>
+    descriptions: Record<string, string>
+  }>()
+  for (const translation of categoryTranslationRows) {
+    const localized = categoryTranslations.get(translation.category_id) ?? {
+      names: {},
+      displayNames: {},
+      descriptions: {},
+    }
+    localized.names[translation.locale] = translation.name
+    localized.displayNames[translation.locale] = translation.display_name
+    localized.descriptions[translation.locale] = translation.description
+    categoryTranslations.set(translation.category_id, localized)
+  }
+
+  const categories = categoryRows.map<AdminCategorySummary>((row) => {
+    const localized = categoryTranslations.get(row.id) ?? {
+      names: {},
+      displayNames: {},
+      descriptions: {},
+    }
+    const frName = text(row.name) || row.id
+    const frDisplayName = text(row.display_name) || frName
+    const frDescription = text(row.description)
+    localized.names.fr ??= frName
+    localized.displayNames.fr ??= frDisplayName
+    localized.descriptions.fr ??= frDescription
+    return {
+      id: row.id,
+      name: frName,
+      displayName: frDisplayName,
+      description: frDescription,
+      names: localized.names,
+      displayNames: localized.displayNames,
+      descriptions: localized.descriptions,
+      sortOrder: Number(row.sort_order),
+      status: row.status,
+      version: Number(row.version),
+      updatedAt: row.updated_at,
+      dishCount: Number(row.dish_count ?? 0),
+      hasUnpublishedChanges: draftKeys.has(`menu_category:${row.id}`),
+    }
+  })
 
   const total = Number(countRows[0]?.count ?? 0)
 

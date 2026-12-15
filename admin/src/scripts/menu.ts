@@ -610,11 +610,30 @@ function openCategoryForm(category?: AdminCategorySummary): void {
   ++menuRequest
   ++editorRequest
   const isEdit = Boolean(category)
-  const name = textInput(category?.name ?? '', { maxLength: 200 })
-  const displayName = textInput(category?.displayName ?? '', { maxLength: 200 })
-  const description = el('textarea', { className: 'input' })
-  description.rows = 3
-  description.value = category?.description ?? ''
+  const locales = [
+    { code: 'fr', label: trAdmin('Français') },
+    { code: 'en', label: trAdmin('English') },
+    { code: 'ar', label: trAdmin('العربية') },
+  ] as const
+  const localizedFields = locales.map(({ code, label }) => {
+    const name = textInput(category?.names?.[code] ?? (code === 'fr' ? category?.name ?? '' : ''), { maxLength: 200 })
+    const displayName = textInput(category?.displayNames?.[code] ?? (code === 'fr' ? category?.displayName ?? '' : ''), { maxLength: 200 })
+    const description = el('textarea', { className: 'input' })
+    description.rows = 3
+    description.value = category?.descriptions?.[code] ?? (code === 'fr' ? category?.description ?? '' : '')
+    return {
+      code,
+      name,
+      displayName,
+      description,
+      section: el('fieldset', { className: 'form-section' }, [
+        el('legend', { text: label }),
+        field(trAdmin('Nom de la catégorie'), name),
+        field(trAdmin('Nom affiché'), displayName),
+        field('Description', description),
+      ]),
+    }
+  })
   const sortOrder = textInput(String(category?.sortOrder ?? 0))
   const id = textInput(category?.id ?? '', { maxLength: 64 })
 
@@ -625,9 +644,7 @@ function openCategoryForm(category?: AdminCategorySummary): void {
     ]),
     el('div', { className: 'form-grid' }, [
       !isEdit ? field(trAdmin('Identifiant (facultatif)'), id, trAdmin('Lettres minuscules, chiffres et tirets.')) : null,
-      field(trAdmin('Nom de la catégorie'), name),
-      field(trAdmin('Nom affiché'), displayName),
-      field('Description', description),
+      ...localizedFields.map((localized) => localized.section),
       field(trAdmin('Ordre d’affichage'), sortOrder),
     ]),
     el('div', { className: 'form-actions' }, [
@@ -636,9 +653,9 @@ function openCategoryForm(category?: AdminCategorySummary): void {
         () => {
           const body = {
             ...(category ? { expectedVersion: category.version } : id.value ? { id: id.value } : {}),
-            names: { fr: name.value },
-            displayNames: { fr: displayName.value },
-            descriptions: { fr: description.value },
+            names: Object.fromEntries(localizedFields.map(({ code, name }) => [code, name.value])),
+            displayNames: Object.fromEntries(localizedFields.map(({ code, displayName }) => [code, displayName.value])),
+            descriptions: Object.fromEntries(localizedFields.map(({ code, description }) => [code, description.value])),
             sortOrder: Number(sortOrder.value),
           }
           mutate(

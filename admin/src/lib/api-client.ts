@@ -108,6 +108,9 @@ export interface AdminCategorySummary {
   name: string
   displayName: string
   description: string
+  names: Record<string, string>
+  displayNames: Record<string, string>
+  descriptions: Record<string, string>
   sortOrder: number
   status: string
   version: number
