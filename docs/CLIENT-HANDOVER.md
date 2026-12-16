@@ -117,7 +117,7 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Have a fluent human review the remaining English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. Only the four exact v8 category-description entries listed above were individually approved; no blanket machine-generated translation approval was made.
 - Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
 - Search Console indexing requests for `/menu` and `/en/menu` are queued from the renderer correction; allow Google to recrawl and process them. No additional submission is needed immediately after v8.
-- Recheck DebugView, Realtime and the Events screen after Google’s normal processing window. Live production requests already reached the dedicated GA4 collection endpoint; the KARTI Analytics property is untouched.
+- Recheck DebugView and the standard Events screen after Google’s normal processing window. The 16 December 2026 acceptance check already showed 1 active user in Realtime with `page_view`, `menu_view`, `language_switch` and `glovo_click`; the KARTI Analytics property is untouched.
 
 ## Final release evidence
 
@@ -127,7 +127,7 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - GA4 event-delivery repair: commit `8022cff`; exact-SHA CI passed in run [49780910565](https://github.com/elmochilyas/RestoWebsite/actions/runs/49780910565) with 15 test files and 134 tests. The public Worker deployed after CI is version `a3e44bb0-b870-4def-8522-b699f32a7c69`.
 - Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
 - Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
-- GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
+- GBP: the approved description, HTTPS website/menu URLs and three authentic photos remain recorded as pending Google review/publication. The current authenticated Business Profile Manager showed 0 businesses, so no pending-edit panel was available; no change was submitted.
 
 ## GA4 and consent-gated measurement
 
@@ -139,7 +139,7 @@ The production event contract is one manual `page_view`, one `menu_view` on each
 
 The original delivery defect was the local `gtag` shim pushing arrays instead of the canonical `Arguments` objects expected by Google’s tag queue. That allowed the script to load while preventing `/g/collect` emission. Commit `8022cff` corrected the queue. After the fix, acceptance produced HTTP 204 collection responses; rejection and withdrawal produced no Google Analytics script, cookie or request.
 
-Authenticated Analytics UI status at capture: DebugView showed `0` development devices/events and Realtime showed `0` active users/events, despite the accepted production requests already returning HTTP 204. The Events screen had not yet listed the genuine events, so key-event stars could not be applied without creating duplicate event definitions. Recheck after Google processing; then mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events.
+Final acceptance check on 16 December 2026: one fresh production browser visit accepted the FR consent notice and appeared in the dedicated property Realtime view as 1 active user. The visible event rows included `page_view` (6), `menu_view` (2), `language_switch` (1) and `glovo_click` (1), with `first_visit`, `session_start` and `user_engagement` also present. The visit used `?gtm_debug=analytics-acceptance-20261216`; DebugView nevertheless remained at `0` development devices/events, and Tag Assistant could not establish a debug connection, so DebugView is not claimed as successful evidence. Standard Events → Événements récents remained empty with Google’s 24-hour processing message, while Événements clés exposed only the disabled `purchase` row. The four native key-event stars therefore remain pending; no duplicate event-generation rules were created and purchase remains disabled. Apply only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` when the genuine names surface in the supported Events workflow.
 
 ## Administrator setup and recovery
 
