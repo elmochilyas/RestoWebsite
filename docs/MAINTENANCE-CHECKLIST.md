@@ -1,6 +1,6 @@
 # Peri Peri Grill — Maintenance Checklist
 
-Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). The dedicated GA4 implementation is prepared but remains disabled pending explicit privacy activation approval. Keep KARTI Analytics untouched.
+Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). Consent-gated GA4 is active in the public Worker version `f9062c89-6059-4f8f-92bd-c207a8055ce0` for property `periperi`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Keep KARTI Analytics untouched.
 
 ## Weekly
 
@@ -13,6 +13,7 @@ Current state: production content `v8` is live on [periperi.ma](https://periperi
 
 - Compare complete, equivalent 7-day and 28-day Search Console periods; record the date range and data freshness.
 - Review GBP website clicks, menu views, calls and directions for a complete comparable period.
+- Review GA4 visitors/sessions, organic search, acquisition channels, landing pages, menu engagement, interaction events, countries, devices and key events only for consented traffic. Treat outbound interactions as intent signals, never orders or revenue.
 - Check domain registration, DNS, TLS and Cloudflare Access application status.
 - Review publication history and confirm the current pointer is the expected version before any content change.
 - Check storage usage, Worker limits and cache/revalidation errors.
@@ -42,8 +43,8 @@ Current state: production content `v8` is live on [periperi.ma](https://periperi
 ## Search and analytics guardrails
 
 - Request indexing only for materially changed eligible pages, and do not repeatedly submit unchanged URLs.
-- Do not activate GA4, paid analytics, advertising, paid SEO or other paid services without separate privacy and owner approval.
-- When approved, use only property `periperi` / `567148594`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`, Morocco timezone and MAD currency. Never install `GTM-PMZCV9J6` or modify KARTI Analytics.
+- Keep the approved GA4 consent architecture and do not add paid analytics, advertising, paid SEO or other paid services. Never install `GTM-PMZCV9J6` or modify KARTI Analytics.
+- Use only property `periperi` / `567148594`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`, Morocco timezone and MAD currency. The verified `sc-domain:periperi.ma` property is associated with this stream and its Search Console reports are enabled in Analytics.
 - Before release, test rejection, acceptance and withdrawal. Confirm no Google request/cookie before acceptance, no request on admin/staging/preview/localhost, and exactly one page view per page load.
-- Review monthly: visitors/sessions, organic search, acquisition channel, landing page, menu view, Glovo, WhatsApp, phone, directions, country, device category and key events. Treat interaction events as leads/signals only, never orders or revenue.
+- Enhanced measurement is disabled; if the four commercial-intent event names appear in GA4, mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events. Review monthly: visitors/sessions, organic search, acquisition channel, landing page, menu view, Glovo, WhatsApp, phone, directions, country, device category and key events. Treat interaction events as leads/signals only, never orders or revenue.
 - Use the neutral review URL only for genuine customer feedback; never offer incentives or request exclusively positive reviews.

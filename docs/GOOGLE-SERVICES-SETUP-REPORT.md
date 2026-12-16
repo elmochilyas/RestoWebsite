@@ -1,8 +1,8 @@
 # Peri Peri Grill — Google Services Setup Report
 
 **Prepared:** 16 December 2026 (Africa/Casablanca)
-**Scope:** GA4 stream verification, consent-gated implementation and Search Console association preparation
-**Production code:** validated by exact-SHA CI for `4cc1437`; production activation still requires privacy approval
+**Scope:** GA4 stream verification, consent-gated production activation and Search Console association
+**Production code:** commit `595a7ea`, exact-SHA CI run [49771983264](https://github.com/elmochilyas/RestoWebsite/actions/runs/49771983264), public Worker version `f9062c89-6059-4f8f-92bd-c207a8055ce0`
 **Published content:** `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca)
 
 This report records actions and observations made through the authenticated Google, Browser Use and Cloudflare workflows. It contains no credentials, OAuth tokens, DNS verification values, recovery codes or private account data.
@@ -16,12 +16,13 @@ This report records actions and observations made through the authenticated Goog
 | Search Console route inspection | COMPLETED AND VERIFIED | `/`, `/en`, `/ar`, `/menu`, `/en/menu` and `/ar/menu` all reported as being on Google. Priority indexing requests were submitted for the three localized menu routes. |
 | Cloudflare DNS | COMPLETED AND VERIFIED | The existing apex Google TXT record was preserved and the new Search Console TXT value was added exactly as provided by Google. Values are intentionally redacted here. |
 | Google Business Profile | SUBMITTED — pending Google review/publication | The existing managed listing was found; the approved description, HTTPS website/menu URLs and three authentic photos were submitted. No duplicate was created and address, phone, category and hours were preserved. |
-| GA4 | IMPLEMENTED — inactive pending owner/privacy approval | The dedicated Peri Peri Grill property and stream were verified. The website implementation is fail-closed, consent-gated and not active until the protected production flag is enabled after approval. |
-| Exact-SHA GitHub CI | COMPLETED for prepared release | Commit `4cc1437` passed CI run [49762988813](https://github.com/elmochilyas/RestoWebsite/actions/runs/49762988813), including privacy, i18n/SEO, lint, local migration, tests, audit, both builds, artifact checks and Cloudflare dry-run. Any activation commit must pass the same gates again. |
+| GA4 | ACTIVATED — consent-gated production | The dedicated Peri Peri Grill property and stream are live through the supported production configuration. Collection remains fail-closed until explicit visitor acceptance. |
+| Exact-SHA GitHub CI | COMPLETED for deployed release | Commit `595a7ea` passed CI run [49771983264](https://github.com/elmochilyas/RestoWebsite/actions/runs/49771983264), including the repository quality gates. The public Worker was deployed only after this exact-SHA pass. |
 | GA4 property settings | COMPLETED AND VERIFIED | Property `567148594` is `periperi`; reporting timezone is Morocco and display currency is Moroccan dirham (MAD). |
-| GA4 web stream | COMPLETED AND VERIFIED | `Peri Peri Grill — Website`, `https://periperi.ma`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Google reported no data received during verification because the site remains inactive. |
+| GA4 web stream | COMPLETED AND VERIFIED | `Peri Peri Grill — Website`, `https://periperi.ma`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The stream identity and production configuration match exactly. |
 | GTM | NOT INSTALLED | `GTM-PMZCV9J6` was inspected only. No GTM container, tag or installation snippet was added. |
-| Search Console ↔ GA4 | PREPARED — final confirmation pending | The verified `sc-domain:periperi.ma` property is available in the GA association flow. Google warns that the association records the operator email for authorized users; the final association action awaits approval of that disclosure. |
+| Search Console ↔ GA4 | COMPLETED AND VERIFIED | `sc-domain:periperi.ma` is associated with stream `16561380248` (`Peri Peri Grill — Website`) in property `567148594`; Google recorded `elmochilyas@gmail.com` as the authorized operator on 16 December 2026. The Search Console reports `Requêtes`, `Trafic issu de la recherche naturelle Google` and `IA générative` are visible in Analytics. |
+| GA4 reception verification | BLOCKED IN PROVIDED BROWSER CONTEXT | After consented production visits, GA4 DebugView showed 0 devices/events, Realtime showed 0 active users/events, and Tag Assistant reported `0 Google tags found`/connection timeout. The site-side consent and script evidence passed, but Google reception cannot be claimed from this browser context. |
 | Admin media verification | COMPLETED | The 30 evidence-backed media records were individually verified through the supported dashboard workflow and published; the 24 missing-photo items were untouched. |
 | Localized menu metadata | PUBLISHED | Corrected FR/EN/AR menu title and description values were saved, previewed and published; existing translation provenance was not falsely approved. |
 
@@ -64,16 +65,20 @@ The address, phone, category family and normal hours are consistent with the pub
 
 The authenticated Google Analytics session is on the dedicated `periperi` account/property, not KARTI. The verified web stream is **Peri Peri Grill — Website** at `https://periperi.ma`, stream ID `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The property ID is `567148594`. Reporting timezone is **Morocco** (`GMT+00:00` in the current Google UI) and the display currency is **Moroccan dirham (MAD)**.
 
-The repository now has one public implementation path. It loads no Google script, creates no GA cookie and sends no request until the visitor accepts analytics. The implementation:
+The repository now has one public implementation path. It loads no Google script, creates no GA cookie and sends no request until the visitor accepts analytics. The deployed public Worker version is `f9062c89-6059-4f8f-92bd-c207a8055ce0`, with `PUBLIC_ANALYTICS_ENABLED=true` and `PUBLIC_ANALYTICS_MEASUREMENT_ID=G-XJ5SS9K3BR`. The implementation:
 
 - is limited to the exact production host `periperi.ma` and a production-only protected configuration flag;
 - rejects any Measurement ID other than `G-XJ5SS9K3BR`, keeping KARTI separate;
 - sends one manual `page_view` and one `menu_view` on menu routes, with no automatic duplicate page view;
 - tracks `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and `review_click` without order, revenue or personal-information parameters;
 - exposes accept, reject and withdraw/manage controls in French, English and Arabic;
-- sets `allow_google_signals: false` and `allow_ad_personalization_signals: false` and does not install `GTM-PMZCV9J6`.
+- sets `allow_google_signals: false` and `allow_ad_personalization_signals: false`, does not send user-provided data and does not install `GTM-PMZCV9J6`;
+- disables GA4 enhanced measurement in the stream so automatic page views/outbound-click events cannot duplicate the manual event contract;
+- limits debug mode to visits carrying the explicit `gtm_debug` query parameter.
 
-GA4 is still inactive in production until the owner/privacy approver explicitly authorizes visitor tracking. The protected deployment values must remain disabled until that approval. After activation, `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` are the intended key events; they are interaction signals only and never confirmed orders or revenue.
+The authorized production consent test loaded the exact GA script after acceptance, removed it after rejection/withdrawal, and kept the manage control available. All six localized production routes returned successfully with the exact measurement ID and localized language. Admin, staging, preview, localhost and non-apex hosts remain excluded by the exact-host guard.
+
+The agreed event contract is `page_view`, `menu_view`, `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and applicable `review_click`. No event contains order, revenue or unnecessary personal-information fields. The GA4 UI had no received website events from which to toggle key-event stars; only the disabled system `purchase` entry was present, and no custom self-referential event rules were created because they would duplicate production events. Once the four event names appear in GA4, mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events.
 
 ## Media and metadata evidence
 
@@ -101,8 +106,8 @@ The production database labels existing English and Arabic restaurant, category,
 1. Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; no further website-side action is required.
 2. Have a fluent human review existing English and Arabic translations and explicitly approve them only when their meaning, names, prices, tone and Arabic right-to-left presentation are confirmed. No machine-generated translation was approved by this release.
 3. Supply clearly named authentic source photographs for any of the 24 missing menu items if desired; that inventory remains untouched.
-4. Approve the privacy notice, consent behavior and visitor tracking explicitly. This approval must also cover the Search Console association warning that the operator email is recorded and visible to authorized users.
-5. After approval, enable `PUBLIC_ANALYTICS_ENABLED=true` with `PUBLIC_ANALYTICS_MEASUREMENT_ID=G-XJ5SS9K3BR` in the protected production configuration, run exact-SHA CI and deploy through the existing workflow.
-6. Complete the prepared Search Console association, select the dedicated web stream, then verify Search Console reports, GA4 DebugView, Realtime, consent rejection/withdrawal and non-duplication.
+4. Review the first consented GA4 reception from an unrestricted browser session. The supplied Browser Use context could verify the site-side consent contract but Tag Assistant, DebugView and Realtime remained at zero.
+5. After the event names appear in GA4, mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events. Keep outbound interactions classified as intent signals, never orders or revenue.
+6. Continue the normal Search Console, GA4 and GBP reporting cadence using the dedicated property and the reports listed in the measurement guide.
 
 No credentials, secrets, recovery tokens, paid services, duplicate properties or duplicate production resources were created.

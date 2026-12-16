@@ -109,7 +109,7 @@ The `periperi.ma` Domain property was verified in the authenticated Google Searc
 
 ## Google Business Profile
 
-The existing owner-managed listing was located in the authenticated Google session; no duplicate was created and address, phone, category and normal hours were left unchanged. The approved website URL `https://periperi.ma/`, menu URL `https://periperi.ma/menu`, description and three authentic menu photographs (Chicken Supreme, Grill Box and Family Feast) were submitted through the profile editor. Google shows the description, links and three photos as **pending review/publication**; Google’s review queue is the remaining external step. No GA4 or paid service was activated.
+The existing owner-managed listing was located in the authenticated Google session; no duplicate was created and address, phone, category and normal hours were left unchanged. The approved website URL `https://periperi.ma/`, menu URL `https://periperi.ma/menu`, description and three authentic menu photographs (Chicken Supreme, Grill Box and Family Feast) were submitted through the profile editor. Google shows the description, links and three photos as **pending review/publication**; Google’s review queue is the remaining external step.
 
 ## Remaining owner-dependent or external actions
 
@@ -117,25 +117,27 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Have a fluent human review the remaining English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. Only the four exact v8 category-description entries listed above were individually approved; no blanket machine-generated translation approval was made.
 - Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
 - Search Console indexing requests for `/menu` and `/en/menu` are queued from the renderer correction; allow Google to recrawl and process them. No additional submission is needed immediately after v8.
-- Activate GA4 only after the owner/privacy approver explicitly approves the notice, consent behavior and visitor tracking. The fail-closed implementation is prepared but production remains disabled; the KARTI Analytics property is untouched.
+- Review the first consented GA4 reception from an unrestricted browser session. The deployed site-side consent checks pass, but the supplied Browser Use context could not observe Google reception in Tag Assistant, DebugView or Realtime; the KARTI Analytics property is untouched.
 
 ## Final release evidence
 
 - Published content: `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca); the dashboard reports no pending changes. The preview reported 0 blocking issues and 1 warning for three unverified facts excluded from structured data.
 - Public verification: all six routes returned successfully; each exposes 10 menu sections, 54 menu items and 30 `MenuItem.image` values. The 75 MAD offers remain intact.
 - Code correction commits: `3e660b2`, `c1610e1`, `54a3044` and `b20d51f`; exact-SHA CI passed for the current admin editor release in run [49481835762](https://github.com/elmochilyas/RestoWebsite/actions/runs/49481835762). The public Worker version remains `dc1a341c-34f4-49da-b914-bc0d54ef1d56`; the admin Worker version is `932faebd-f004-4adc-9ac2-87a6358cfbcd`.
-- Prepared GA4 release: commit `4cc1437`; exact-SHA CI passed in run [49762988813](https://github.com/elmochilyas/RestoWebsite/actions/runs/49762988813). Production tracking remains disabled pending explicit privacy approval.
+- GA4 activation release: commit `595a7ea`; exact-SHA CI passed in run [49771983264](https://github.com/elmochilyas/RestoWebsite/actions/runs/49771983264). The public Worker deployed after CI is version `f9062c89-6059-4f8f-92bd-c207a8055ce0`.
 - Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
 - Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
 - GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
 
 ## GA4 and consent-gated measurement
 
-The dedicated GA4 setup is verified as property `periperi` / `567148594`, web stream **Peri Peri Grill — Website** / `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The property uses Morocco reporting time and MAD currency. `GTM-PMZCV9J6` was inspected but not installed, and KARTI Analytics remains separate.
+The dedicated GA4 setup is active as property `periperi` / `567148594`, web stream **Peri Peri Grill — Website** / `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The property uses Morocco reporting time and MAD currency. `GTM-PMZCV9J6` was inspected but not installed, and KARTI Analytics remains separate. The verified `sc-domain:periperi.ma` Search Console property is associated with this stream; Google recorded `elmochilyas@gmail.com` as the authorized operator on 16 December 2026, and the Search Console reports are visible in Analytics.
 
-The public layout contains a localized FR/EN/AR consent notice. Before acceptance it loads no Google Analytics script, sends no GA request and creates no GA cookie. Rejecting keeps tracking inactive; the persistent manage control withdraws consent, removes known `_ga` cookies and prevents further events. The code accepts only the exact production host and dedicated Measurement ID, so admin, staging, preview, localhost and other hosts stay inactive.
+The public layout contains a localized FR/EN/AR consent notice. Before acceptance it loads no Google Analytics script, sends no GA request and creates no GA cookie. Rejecting keeps tracking inactive; the persistent manage control withdraws consent, removes known `_ga` cookies and prevents further events. The code accepts only the exact production host and dedicated Measurement ID, so admin, staging, preview, localhost and other hosts stay inactive. The production acceptance/rejection/withdrawal checks passed against Worker `f9062c89-6059-4f8f-92bd-c207a8055ce0`.
 
-After explicit privacy activation approval, set the protected production variables `PUBLIC_ANALYTICS_ENABLED=true` and `PUBLIC_ANALYTICS_MEASUREMENT_ID=G-XJ5SS9K3BR`, run exact-SHA CI and deploy. Verify one `page_view`, one `menu_view` on each menu route, `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and `review_click` in Tag Assistant, DebugView and Realtime. Mark only Glovo, WhatsApp, telephone and directions interactions as key events. Never describe these interactions as completed orders or revenue.
+The production event contract is one manual `page_view`, one `menu_view` on each menu route, `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and applicable `review_click`. Enhanced measurement is disabled to prevent automatic duplicates. Google Signals, advertising personalization and user-provided data are disabled/absent. The GA4 UI currently has no received website events to which key-event stars can be applied; the disabled system `purchase` entry is the only remaining row. When the four commercial-intent names appear, mark only Glovo, WhatsApp, telephone and directions as key events. These are interaction signals, never completed orders or revenue.
+
+Actual reception status at handover: Tag Assistant reported `0 Google tags found` and a connection timeout; DebugView showed `0` devices/events; Realtime showed `0` active users/events after consented production visits. This is recorded as an environment verification blocker, not as evidence that the production code is inactive.
 
 ## Administrator setup and recovery
 
@@ -156,4 +158,4 @@ The public site and protected dashboard are existing Cloudflare Workers backed b
 - monitor Worker errors, D1/R2/KV limits, domain/TLS/DNS, cache behavior and access-gate logs without exposing user data;
 - reconcile menu prices, hours, Glovo, Maps, GBP and Search Console after owner-approved business changes.
 
-No GA4, paid analytics, paid SEO service or new production resource is required for the current release.
+No paid analytics, paid SEO service, Google Ads activation or new production resource is required for the current release.
