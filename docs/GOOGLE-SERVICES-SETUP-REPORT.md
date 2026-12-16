@@ -2,7 +2,7 @@
 
 **Prepared:** 16 December 2026 (Africa/Casablanca)
 **Scope:** GA4 stream verification, consent-gated implementation and Search Console association preparation
-**Production code:** pending exact-SHA CI and privacy activation approval
+**Production code:** validated by exact-SHA CI for `4cc1437`; production activation still requires privacy approval
 **Published content:** `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca)
 
 This report records actions and observations made through the authenticated Google, Browser Use and Cloudflare workflows. It contains no credentials, OAuth tokens, DNS verification values, recovery codes or private account data.
@@ -17,6 +17,7 @@ This report records actions and observations made through the authenticated Goog
 | Cloudflare DNS | COMPLETED AND VERIFIED | The existing apex Google TXT record was preserved and the new Search Console TXT value was added exactly as provided by Google. Values are intentionally redacted here. |
 | Google Business Profile | SUBMITTED — pending Google review/publication | The existing managed listing was found; the approved description, HTTPS website/menu URLs and three authentic photos were submitted. No duplicate was created and address, phone, category and hours were preserved. |
 | GA4 | IMPLEMENTED — inactive pending owner/privacy approval | The dedicated Peri Peri Grill property and stream were verified. The website implementation is fail-closed, consent-gated and not active until the protected production flag is enabled after approval. |
+| Exact-SHA GitHub CI | COMPLETED for prepared release | Commit `4cc1437` passed CI run [49762988813](https://github.com/elmochilyas/RestoWebsite/actions/runs/49762988813), including privacy, i18n/SEO, lint, local migration, tests, audit, both builds, artifact checks and Cloudflare dry-run. Any activation commit must pass the same gates again. |
 | GA4 property settings | COMPLETED AND VERIFIED | Property `567148594` is `periperi`; reporting timezone is Morocco and display currency is Moroccan dirham (MAD). |
 | GA4 web stream | COMPLETED AND VERIFIED | `Peri Peri Grill — Website`, `https://periperi.ma`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Google reported no data received during verification because the site remains inactive. |
 | GTM | NOT INSTALLED | `GTM-PMZCV9J6` was inspected only. No GTM container, tag or installation snippet was added. |

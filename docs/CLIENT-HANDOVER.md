@@ -124,6 +124,7 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Published content: `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca); the dashboard reports no pending changes. The preview reported 0 blocking issues and 1 warning for three unverified facts excluded from structured data.
 - Public verification: all six routes returned successfully; each exposes 10 menu sections, 54 menu items and 30 `MenuItem.image` values. The 75 MAD offers remain intact.
 - Code correction commits: `3e660b2`, `c1610e1`, `54a3044` and `b20d51f`; exact-SHA CI passed for the current admin editor release in run [49481835762](https://github.com/elmochilyas/RestoWebsite/actions/runs/49481835762). The public Worker version remains `dc1a341c-34f4-49da-b914-bc0d54ef1d56`; the admin Worker version is `932faebd-f004-4adc-9ac2-87a6358cfbcd`.
+- Prepared GA4 release: commit `4cc1437`; exact-SHA CI passed in run [49762988813](https://github.com/elmochilyas/RestoWebsite/actions/runs/49762988813). Production tracking remains disabled pending explicit privacy approval.
 - Review structured data: legitimate visible review excerpts remain; no unsupported aggregate rating or self-serving LocalBusiness review JSON-LD is emitted.
 - Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
 - GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
