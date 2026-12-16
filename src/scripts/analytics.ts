@@ -91,10 +91,12 @@ function pageLocation(): string {
 
 function sendEvent(name: AnalyticsEventName, parameters: Record<string, string> = {}): void {
   if (!analyticsLoaded || typeof window.gtag !== 'function') return
+  const debugParameters = new URLSearchParams(window.location.search).has('gtm_debug')
   window.gtag('event', name, {
     ...parameters,
     page_path: pagePath(),
     language: locale(),
+    ...(debugParameters ? { debug_mode: true } : {}),
   })
 }
 
@@ -120,6 +122,7 @@ function loadAnalytics(): void {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
+    ...(new URLSearchParams(window.location.search).has('gtm_debug') ? { debug_mode: true } : {}),
   })
 
   const script = document.createElement('script')
