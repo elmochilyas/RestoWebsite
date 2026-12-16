@@ -64,6 +64,8 @@ export interface CloudflareEnv {
   ASSETS?: Fetcher
   APP_ENV?: string
   PUBLIC_SITE_URL?: string
+  PUBLIC_ANALYTICS_ENABLED?: string
+  PUBLIC_ANALYTICS_MEASUREMENT_ID?: string
   DEFAULT_LOCALE?: string
   ADMIN_BASE_URL?: string
   ADMIN_ALLOWED_EMAILS?: string

@@ -34,7 +34,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
         <p class="reviews-intro">{dict.reviews.intro}</p>
       </div>
 
-      <a class="reviews-score" href={reviewsUrl} target="_blank" rel="noopener noreferrer">
+      <a class="reviews-score" data-analytics-event="review_click" href={reviewsUrl} target="_blank" rel="noopener noreferrer">
         <div class="reviews-score-top"><span class="reviews-google-mark"><SiGoogle className="size-4" aria-hidden="true" /></span><span>{dict.reviews.googleReviews}</span><ArrowUpRight className="size-4" aria-hidden="true" /></div>
         <div class="reviews-score-main"><strong class="font-display">{GOOGLE_REVIEW_SUMMARY.ratingValue.toLocaleString(locale === 'fr' ? 'fr-FR' : locale)}</strong><span>{dict.reviews.starsLabel}</span><div class="reviews-score-stars"><span>{dict.reviews.readOnGoogle}</span></div></div>
         <span class="reviews-score-caption">{dict.reviews.ratingSummary}</span>
@@ -59,7 +59,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
                 <span class="review-avatar" aria-hidden="true">{review.reviewer.split(' ').map((name) => name[0]).slice(0, 2).join('')}</span>
                 <div><p id={`review-author-${review.id}`} class="review-author-name">{review.reviewer}</p><span class="review-author-detail">{review.authorLabel ?? dict.reviews.defaultAuthorLabel}</span></div>
               </div>
-              <a class="review-source" href={review.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dict.reviews.readAuthorReviewAria} (${review.reviewer})`}><ArrowUpRight className="size-[18px]" aria-hidden="true" /></a>
+              <a class="review-source" data-analytics-event="review_click" href={review.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dict.reviews.readAuthorReviewAria} (${review.reviewer})`}><ArrowUpRight className="size-[18px]" aria-hidden="true" /></a>
             </footer>
           </article>
         ))}
@@ -72,7 +72,7 @@ const googleReviews = reviews.filter((review) => review.source === 'Google');
 
     <div class="reviews-bottom">
       <div><p class="reviews-invitation">{dict.reviews.invitation}</p><p class="reviews-disclosure">{dict.reviews.disclosure}</p></div>
-      <a class="reviews-all-link" href={reviewsUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.reviews.readOnGoogleAria}><span>{dict.reviews.allReviewsLink}</span><span class="reviews-all-link-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span></a>
+      <a class="reviews-all-link" data-analytics-event="review_click" href={reviewsUrl} target="_blank" rel="noopener noreferrer" aria-label={dict.reviews.readOnGoogleAria}><span>{dict.reviews.allReviewsLink}</span><span class="reviews-all-link-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span></a>
     </div>
   </Container>
 </section>

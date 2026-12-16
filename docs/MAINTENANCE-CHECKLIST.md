@@ -1,6 +1,6 @@
 # Peri Peri Grill — Maintenance Checklist
 
-Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). Keep GA4 disabled and KARTI Analytics untouched.
+Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). The dedicated GA4 implementation is prepared but remains disabled pending explicit privacy activation approval. Keep KARTI Analytics untouched.
 
 ## Weekly
 
@@ -43,4 +43,7 @@ Current state: production content `v8` is live on [periperi.ma](https://periperi
 
 - Request indexing only for materially changed eligible pages, and do not repeatedly submit unchanged URLs.
 - Do not activate GA4, paid analytics, advertising, paid SEO or other paid services without separate privacy and owner approval.
+- When approved, use only property `periperi` / `567148594`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`, Morocco timezone and MAD currency. Never install `GTM-PMZCV9J6` or modify KARTI Analytics.
+- Before release, test rejection, acceptance and withdrawal. Confirm no Google request/cookie before acceptance, no request on admin/staging/preview/localhost, and exactly one page view per page load.
+- Review monthly: visitors/sessions, organic search, acquisition channel, landing page, menu view, Glovo, WhatsApp, phone, directions, country, device category and key events. Treat interaction events as leads/signals only, never orders or revenue.
 - Use the neutral review URL only for genuine customer feedback; never offer incentives or request exclusively positive reviews.

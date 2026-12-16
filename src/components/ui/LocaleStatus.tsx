@@ -85,6 +85,8 @@ export function LocaleSelector({
               hrefLang={item.id}
               lang={item.id}
               dir={item.dir}
+              data-analytics-event="language_switch"
+              data-analytics-locale={item.id}
               title={`${dict.common.switchToLanguage} ${item.nativeName}`}
               aria-label={`${item.shortLabel} — ${dict.common.switchToLanguage} ${item.nativeName}`}
               className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-xs font-bold text-cream/85 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-cream active:scale-95"
@@ -165,6 +167,8 @@ export function DesktopSegmentedLocaleSelector({
               hrefLang={item.id}
               lang={item.id}
               dir={item.dir}
+              data-analytics-event="language_switch"
+              data-analytics-locale={item.id}
               title={`${dict.common.switchToLanguage} ${item.nativeName}`}
               aria-label={`${item.shortLabel} — ${dict.common.switchToLanguage} ${item.nativeName}`}
               className="flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-[0.6875rem] font-bold uppercase tracking-wider text-cream/80 transition-all duration-200 hover:border-white/15 hover:bg-white/10 hover:text-cream focus-visible:outline-cream active:scale-95"

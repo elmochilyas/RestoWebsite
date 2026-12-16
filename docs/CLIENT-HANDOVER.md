@@ -117,7 +117,7 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Have a fluent human review the remaining English and Arabic translations and explicitly approve them only if their meaning, names, prices, tone and Arabic right-to-left presentation are correct. Only the four exact v8 category-description entries listed above were individually approved; no blanket machine-generated translation approval was made.
 - Supply clearly named authentic source photographs for any of the 24 missing menu items if the owner wants those items illustrated; the 24-item inventory remains untouched.
 - Search Console indexing requests for `/menu` and `/en/menu` are queued from the renderer correction; allow Google to recrawl and process them. No additional submission is needed immediately after v8.
-- Activate GA4 only if separately approved with a privacy/consent decision. GA4 remains disabled and the KARTI Analytics property is untouched.
+- Activate GA4 only after the owner/privacy approver explicitly approves the notice, consent behavior and visitor tracking. The fail-closed implementation is prepared but production remains disabled; the KARTI Analytics property is untouched.
 
 ## Final release evidence
 
@@ -128,9 +128,13 @@ The existing owner-managed listing was located in the authenticated Google sessi
 - Search Console: `/menu` and `/en/menu` were inspected as being on Google and priority indexing requests were queued after the live renderer correction; `/ar/menu` was unchanged.
 - GBP: the approved description, HTTPS website/menu URLs and three authentic photos were submitted and are pending Google review/publication.
 
-## Optional GA4
+## GA4 and consent-gated measurement
 
-An existing GA4 account/property was inspected and has a web stream, but Google reported no data received. The website remains intentionally untagged and no duplicate property, paid service or tracking activation was created. If the owner later approves analytics and privacy/consent behavior, use [Google Analytics](https://analytics.google.com/analytics/web/), provide the Measurement ID through protected deployment configuration, exclude admin/staging traffic, and test `page_view`, menu view, phone, directions, Glovo, WhatsApp, Instagram and language-switch events.
+The dedicated GA4 setup is verified as property `periperi` / `567148594`, web stream **Peri Peri Grill — Website** / `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The property uses Morocco reporting time and MAD currency. `GTM-PMZCV9J6` was inspected but not installed, and KARTI Analytics remains separate.
+
+The public layout contains a localized FR/EN/AR consent notice. Before acceptance it loads no Google Analytics script, sends no GA request and creates no GA cookie. Rejecting keeps tracking inactive; the persistent manage control withdraws consent, removes known `_ga` cookies and prevents further events. The code accepts only the exact production host and dedicated Measurement ID, so admin, staging, preview, localhost and other hosts stay inactive.
+
+After explicit privacy activation approval, set the protected production variables `PUBLIC_ANALYTICS_ENABLED=true` and `PUBLIC_ANALYTICS_MEASUREMENT_ID=G-XJ5SS9K3BR`, run exact-SHA CI and deploy. Verify one `page_view`, one `menu_view` on each menu route, `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and `review_click` in Tag Assistant, DebugView and Realtime. Mark only Glovo, WhatsApp, telephone and directions interactions as key events. Never describe these interactions as completed orders or revenue.
 
 ## Administrator setup and recovery
 

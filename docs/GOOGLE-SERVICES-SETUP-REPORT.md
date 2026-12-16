@@ -1,9 +1,9 @@
 # Peri Peri Grill — Google Services Setup Report
 
-**Prepared:** 14 December 2026 (Africa/Casablanca)
-**Scope:** final operational verification after the deployed technical-polish release
-**Production code:** `c1610e1` (exact-SHA CI passed)
-**Published content:** `v7`, published 14 December 2026 at 21:31 (Africa/Casablanca)
+**Prepared:** 16 December 2026 (Africa/Casablanca)
+**Scope:** GA4 stream verification, consent-gated implementation and Search Console association preparation
+**Production code:** pending exact-SHA CI and privacy activation approval
+**Published content:** `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca)
 
 This report records actions and observations made through the authenticated Google, Browser Use and Cloudflare workflows. It contains no credentials, OAuth tokens, DNS verification values, recovery codes or private account data.
 
@@ -16,7 +16,11 @@ This report records actions and observations made through the authenticated Goog
 | Search Console route inspection | COMPLETED AND VERIFIED | `/`, `/en`, `/ar`, `/menu`, `/en/menu` and `/ar/menu` all reported as being on Google. Priority indexing requests were submitted for the three localized menu routes. |
 | Cloudflare DNS | COMPLETED AND VERIFIED | The existing apex Google TXT record was preserved and the new Search Console TXT value was added exactly as provided by Google. Values are intentionally redacted here. |
 | Google Business Profile | SUBMITTED — pending Google review/publication | The existing managed listing was found; the approved description, HTTPS website/menu URLs and three authentic photos were submitted. No duplicate was created and address, phone, category and hours were preserved. |
-| GA4 | BLOCKED OWNER APPROVAL | An existing property/web stream was found, but it has no received data. Tracking remains inactive pending explicit analytics and privacy/consent approval. |
+| GA4 | IMPLEMENTED — inactive pending owner/privacy approval | The dedicated Peri Peri Grill property and stream were verified. The website implementation is fail-closed, consent-gated and not active until the protected production flag is enabled after approval. |
+| GA4 property settings | COMPLETED AND VERIFIED | Property `567148594` is `periperi`; reporting timezone is Morocco and display currency is Moroccan dirham (MAD). |
+| GA4 web stream | COMPLETED AND VERIFIED | `Peri Peri Grill — Website`, `https://periperi.ma`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Google reported no data received during verification because the site remains inactive. |
+| GTM | NOT INSTALLED | `GTM-PMZCV9J6` was inspected only. No GTM container, tag or installation snippet was added. |
+| Search Console ↔ GA4 | PREPARED — final confirmation pending | The verified `sc-domain:periperi.ma` property is available in the GA association flow. Google warns that the association records the operator email for authorized users; the final association action awaits approval of that disclosure. |
 | Admin media verification | COMPLETED | The 30 evidence-backed media records were individually verified through the supported dashboard workflow and published; the 24 missing-photo items were untouched. |
 | Localized menu metadata | PUBLISHED | Corrected FR/EN/AR menu title and description values were saved, previewed and published; existing translation provenance was not falsely approved. |
 
@@ -57,14 +61,18 @@ The address, phone, category family and normal hours are consistent with the pub
 
 ## GA4
 
-Google Analytics opened an existing KARTI account/property and an existing web stream. Google displayed a Measurement ID in the authenticated interface but reported that no data had been received. The Measurement ID is intentionally not reproduced here. No website tag was enabled, no events were activated and no paid service was added.
+The authenticated Google Analytics session is on the dedicated `periperi` account/property, not KARTI. The verified web stream is **Peri Peri Grill — Website** at `https://periperi.ma`, stream ID `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The property ID is `567148594`. Reporting timezone is **Morocco** (`GMT+00:00` in the current Google UI) and the display currency is **Moroccan dirham (MAD)**.
 
-Owner approval is required for:
+The repository now has one public implementation path. It loads no Google script, creates no GA cookie and sends no request until the visitor accepts analytics. The implementation:
 
-1. the analytics/privacy decision and consent behavior;
-2. whether the existing property should be used;
-3. the exact event scope (`page_view`, menu view, phone, directions, Glovo, WhatsApp, Instagram and language switch);
-4. the protected deployment configuration change and post-deployment consent-gated verification.
+- is limited to the exact production host `periperi.ma` and a production-only protected configuration flag;
+- rejects any Measurement ID other than `G-XJ5SS9K3BR`, keeping KARTI separate;
+- sends one manual `page_view` and one `menu_view` on menu routes, with no automatic duplicate page view;
+- tracks `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and `review_click` without order, revenue or personal-information parameters;
+- exposes accept, reject and withdraw/manage controls in French, English and Arabic;
+- sets `allow_google_signals: false` and `allow_ad_personalization_signals: false` and does not install `GTM-PMZCV9J6`.
+
+GA4 is still inactive in production until the owner/privacy approver explicitly authorizes visitor tracking. The protected deployment values must remain disabled until that approval. After activation, `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` are the intended key events; they are interaction signals only and never confirmed orders or revenue.
 
 ## Media and metadata evidence
 
@@ -92,6 +100,8 @@ The production database labels existing English and Arabic restaurant, category,
 1. Wait for Google’s review/publication processing for the submitted GBP description, URLs and three photos; no further website-side action is required.
 2. Have a fluent human review existing English and Arabic translations and explicitly approve them only when their meaning, names, prices, tone and Arabic right-to-left presentation are confirmed. No machine-generated translation was approved by this release.
 3. Supply clearly named authentic source photographs for any of the 24 missing menu items if desired; that inventory remains untouched.
-4. Decide whether to activate the existing GA4 property and provide explicit privacy/consent approval before any tracking code or events are enabled. GA4 remains disabled and KARTI Analytics was not changed.
+4. Approve the privacy notice, consent behavior and visitor tracking explicitly. This approval must also cover the Search Console association warning that the operator email is recorded and visible to authorized users.
+5. After approval, enable `PUBLIC_ANALYTICS_ENABLED=true` with `PUBLIC_ANALYTICS_MEASUREMENT_ID=G-XJ5SS9K3BR` in the protected production configuration, run exact-SHA CI and deploy through the existing workflow.
+6. Complete the prepared Search Console association, select the dedicated web stream, then verify Search Console reports, GA4 DebugView, Realtime, consent rejection/withdrawal and non-duplication.
 
 No credentials, secrets, recovery tokens, paid services, duplicate properties or duplicate production resources were created.

@@ -6,7 +6,11 @@ import arabic700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arab
 import BaseHead from '../components/seo/BaseHead.astro';
 import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
 import SkipLink from '../components/ui/SkipLink.astro';
+import AnalyticsConsent from '../components/ui/AnalyticsConsent.astro';
 import { DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
+import { env as workerEnv } from 'cloudflare:workers';
+import type { CloudflareEnv } from '../lib/db/types';
+import { resolvePublicAnalyticsConfig } from '../lib/analytics/config';
 import { getLocaleDirection } from '../lib/i18n';
 import type { PublicImage, PublicRestaurant, SeoContent } from '../lib/public/site-content';
 import type { PublicMenuCatalog } from '../lib/public/menu-catalog';
@@ -36,6 +40,7 @@ const {
 } = Astro.props;
 const dir = getLocaleDirection(locale);
 const isArabic = locale === 'ar';
+const analytics = resolvePublicAnalyticsConfig(workerEnv as unknown as CloudflareEnv);
 const socialCandidate = seo?.socialImage;
 const eligibleSocialImage = [socialCandidate, fallbackSocialImage].find(
   (candidate) =>
@@ -49,7 +54,11 @@ const socialImage = eligibleSocialImage?.src;
 ---
 
 <!doctype html>
-<html lang={locale} dir={dir} class="scroll-smooth">
+<html lang={locale} dir={dir}
+  class="scroll-smooth"
+  data-analytics-enabled={analytics.enabled ? 'true' : 'false'}
+  data-analytics-measurement-id={analytics.measurementId || undefined}
+>
   <head>
     {isArabic && <>
       <link rel="preload" href={arabic400} as="font" type="font/woff2" crossorigin />
@@ -82,6 +91,8 @@ const socialImage = eligibleSocialImage?.src;
   <body class="bg-coal-950 font-body text-cream antialiased selection:bg-peri-red selection:text-cream">
     <SkipLink locale={locale} />
     <slot />
+    <AnalyticsConsent locale={locale} />
     <script src="../scripts/public-ui.ts"></script>
+    <script src="../scripts/analytics.ts"></script>
   </body>
 </html>

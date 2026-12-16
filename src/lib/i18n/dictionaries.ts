@@ -20,6 +20,15 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       portionPersonSingular: 'personne',
       portionPersonPlural: 'personnes',
     },
+    consent: {
+      eyebrow: 'Vie privée',
+      title: 'Mesure d’audience, avec votre accord',
+      description: 'Nous utilisons Google Analytics 4 pour comprendre les visites, la consultation de la carte et les contacts avec le restaurant. Aucun suivi n’est activé avant votre choix.',
+      detail: 'Aucune publicité personnalisée ni Google Signals. Nous n’envoyons pas de commande, de chiffre d’affaires ou d’information personnelle. Vous pouvez modifier votre choix à tout moment.',
+      accept: 'Accepter les statistiques',
+      reject: 'Refuser',
+      manage: 'Gérer mes choix',
+    },
     nav: {
       homeAria: 'Peri Peri Grill - Agadir Bay — Retour à l’accueil',
       mainNavAria: 'Navigation principale',
@@ -234,6 +243,15 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       portionPersonSingular: 'person',
       portionPersonPlural: 'people',
     },
+    consent: {
+      eyebrow: 'Privacy',
+      title: 'Audience measurement, with your choice',
+      description: 'We use Google Analytics 4 to understand visits, menu engagement and contact actions. No tracking starts before you choose.',
+      detail: 'No personalised advertising or Google Signals. We do not send orders, revenue or personal information. You can change your choice at any time.',
+      accept: 'Accept analytics',
+      reject: 'Reject',
+      manage: 'Manage choices',
+    },
     nav: {
       homeAria: 'Peri Peri Grill - Agadir Bay — Back to home',
       mainNavAria: 'Main navigation',
@@ -447,6 +465,15 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       switchToLanguage: 'التبديل إلى',
       portionPersonSingular: 'شخص',
       portionPersonPlural: 'أشخاص',
+    },
+    consent: {
+      eyebrow: 'الخصوصية',
+      title: 'قياس الزيارات بعد موافقتكم',
+      description: 'نستخدم Google Analytics 4 لفهم الزيارات والتفاعل مع القائمة وطرق التواصل مع المطعم. لا يبدأ التتبع قبل اختياركم.',
+      detail: 'لا نستخدم الإعلانات المخصصة أو Google Signals. لا نرسل الطلبات أو الإيرادات أو المعلومات الشخصية. يمكنكم تغيير اختياركم في أي وقت.',
+      accept: 'الموافقة على الإحصاءات',
+      reject: 'رفض',
+      manage: 'إدارة الاختيارات',
     },
     nav: {
       homeAria: 'بيري بيري غريل — العودة إلى الرئيسية',

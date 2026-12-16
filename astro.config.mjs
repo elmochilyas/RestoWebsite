@@ -31,6 +31,11 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    // Keep consent and analytics modules as external same-origin assets. The
+    // production CSP intentionally does not allow inline scripts.
+    build: {
+      assetsInlineLimit: 0,
+    },
     // Keep React island dependencies in one optimizer generation. Without this,
     // `astro dev` can discover react-icons/md mid-request and briefly render
     // two React module identities, producing a one-off hook/context 500.

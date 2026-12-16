@@ -1,8 +1,8 @@
 # Peri Peri Grill — SEO and Local Measurement Guide
 
-Version: 15 December 2026
+Version: 16 December 2026
 Property: `sc-domain:periperi.ma`
-Analytics posture: GA4 disabled; KARTI Analytics untouched.
+Analytics posture: dedicated GA4 prepared but disabled pending explicit privacy activation approval; KARTI Analytics untouched.
 
 ## Current first-cycle targets
 
@@ -102,7 +102,21 @@ Next evidence-led actions:
 
 For each content or code change record: exact page, old value, new value, source evidence, owner approval, preview result, publication version, deployment SHA if applicable, indexing request date and rollback path. Do not call a draft a publication.
 
-Search Console attributes search clicks/impressions to Google search results, not completed visits, calls or orders. GBP attributes profile interactions, not completed orders or revenue. Glovo/Yumlo/other partners have their own attribution. GA4 is intentionally not activated; do not infer conversions from page views.
+Search Console attributes search clicks/impressions to Google search results, not completed visits, calls or orders. GBP attributes profile interactions, not completed orders or revenue. Glovo/Yumlo/other partners have their own attribution. GA4 interaction events are consent-gated signals, not confirmed orders or revenue.
+
+## GA4 reporting after approval
+
+Use only the dedicated `periperi` property / `567148594`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. The reporting timezone is Morocco and the currency is MAD. The verified Search Console property is `sc-domain:periperi.ma`; after the owner approves the association warning, confirm the Search Console reports appear inside this GA4 property.
+
+Record the exact date range and freshness message for:
+
+- visitors and sessions;
+- organic search and traffic acquisition channels;
+- landing pages, countries and device categories;
+- `menu_view`, Glovo, WhatsApp, telephone, directions, Instagram, language-switch and review interactions;
+- key events: `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click`.
+
+The site sends no advertising personalization or Google Signals, and does not send order, revenue or personal-information parameters. Compare consented GA4 data only with comparable periods and report consent scope. Interaction key events indicate a click, not a confirmed order, call completion, visit or revenue.
 
 Private captures for this research are kept under the ignored local path `artifacts/seo-research-20261215/`. They contain no credentials, tokens or account screenshots. Public docs contain the evidence summaries only.
 

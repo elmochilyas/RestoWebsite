@@ -19,6 +19,15 @@ export interface PublicUiDictionary {
     portionPersonSingular: string
     portionPersonPlural: string
   }
+  consent: {
+    eyebrow: string
+    title: string
+    description: string
+    detail: string
+    accept: string
+    reject: string
+    manage: string
+  }
   nav: {
     homeAria: string
     mainNavAria: string
