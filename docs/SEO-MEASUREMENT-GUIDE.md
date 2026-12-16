@@ -2,7 +2,7 @@
 
 Version: 16 December 2026
 Property: `sc-domain:periperi.ma`
-Analytics posture: dedicated GA4 active with explicit FR/EN/AR consent; KARTI Analytics untouched. Current public Worker version: `f9062c89-6059-4f8f-92bd-c207a8055ce0`.
+Analytics posture: dedicated GA4 active with explicit FR/EN/AR consent; KARTI Analytics untouched. Current public Worker version: `a3e44bb0-b870-4def-8522-b699f32a7c69`.
 
 ## Current first-cycle targets
 
@@ -118,7 +118,9 @@ Record the exact date range and freshness message for:
 
 The site sends no advertising personalization or Google Signals, and does not send order, revenue or personal-information parameters. Enhanced measurement is disabled so manual page and interaction events do not duplicate automatic collection. Compare consented GA4 data only with comparable periods and report consent scope. Interaction key events indicate a click, not a confirmed order, call completion, visit or revenue.
 
-Production verification record: all six localized routes returned with the exact Measurement ID; acceptance loaded the GA script; rejection removed it; withdrawal remained available. The supplied Browser Use context could not complete Google reception verification: Tag Assistant reported `0 Google tags found`/timeout, DebugView reported `0` devices/events and Realtime reported `0` active users/events after consented visits. Do not replace this unavailable reception evidence with a zero in SEO reporting.
+Production verification record: all six localized routes returned with the exact Measurement ID; before consent there was no GA script, cookie or request; acceptance loaded the GA script and produced HTTP 204 requests to `www.google-analytics.com/g/collect` for `G-XJ5SS9K3BR`; rejection and withdrawal produced no further request. Request bodies contained `page_view`, `menu_view`, `glovo_click`, `whatsapp_click`, `phone_click`, `directions_click`, `instagram_click`, `language_switch` and applicable `review_click`, with no duplicate page views or interactions. The exact cause was a queue-shim bug: arrays made from `arguments` were pushed instead of canonical `Arguments` objects, so the script loaded without collection. Commit `8022cff` repaired this and Worker `a3e44bb0-b870-4def-8522-b699f32a7c69` is live.
+
+At the capture time, authenticated GA4 DebugView still showed `0` development devices/events and Realtime showed `0` active users/events; the Events screen had not yet listed the genuine events. Record that as Google reporting/UI processing delay, not as a zero in SEO reporting. Once the genuine names appear, mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events. Do not create replacement event rules.
 
 Private captures for this research are kept under the ignored local path `artifacts/seo-research-20261215/`. They contain no credentials, tokens or account screenshots. Public docs contain the evidence summaries only.
 

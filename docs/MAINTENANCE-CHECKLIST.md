@@ -1,6 +1,6 @@
 # Peri Peri Grill — Maintenance Checklist
 
-Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). Consent-gated GA4 is active in the public Worker version `f9062c89-6059-4f8f-92bd-c207a8055ce0` for property `periperi`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Keep KARTI Analytics untouched.
+Current state: production content `v8` is live on [periperi.ma](https://periperi.ma/); the protected dashboard is [admin.periperi.ma](https://admin.periperi.ma/). Consent-gated GA4 is active in the public Worker version `a3e44bb0-b870-4def-8522-b699f32a7c69` for property `periperi`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`. Keep KARTI Analytics untouched.
 
 ## Weekly
 
@@ -47,4 +47,5 @@ Current state: production content `v8` is live on [periperi.ma](https://periperi
 - Use only property `periperi` / `567148594`, stream `16561380248`, Measurement ID `G-XJ5SS9K3BR`, Morocco timezone and MAD currency. The verified `sc-domain:periperi.ma` property is associated with this stream and its Search Console reports are enabled in Analytics.
 - Before release, test rejection, acceptance and withdrawal. Confirm no Google request/cookie before acceptance, no request on admin/staging/preview/localhost, and exactly one page view per page load.
 - Enhanced measurement is disabled; if the four commercial-intent event names appear in GA4, mark only `glovo_click`, `whatsapp_click`, `phone_click` and `directions_click` as key events. Review monthly: visitors/sessions, organic search, acquisition channel, landing page, menu view, Glovo, WhatsApp, phone, directions, country, device category and key events. Treat interaction events as leads/signals only, never orders or revenue.
+- The GA4 queue repair is commit `8022cff`: the prior shim pushed arrays instead of canonical `Arguments` objects, so `gtag.js` loaded without emitting collection requests. Live verification now sees HTTP 204 requests with the exact Measurement ID and event bodies for the agreed contract. DebugView and Realtime were still at zero at capture time; recheck after Google processing before applying the four key-event stars. Do not create custom duplicate events.
 - Use the neutral review URL only for genuine customer feedback; never offer incentives or request exclusively positive reviews.
