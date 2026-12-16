@@ -1,7 +1,7 @@
 # Peri Peri Grill — Client Handover
 
 **Prepared:** 15 December 2026 (Africa/Casablanca)
-**Current production code release:** `b20d51f` (localized category editing for the approved FR/EN/AR content workflow; exact-SHA CI passed)
+**Current production code release:** `8022cff` (GA4 event-delivery repair; exact-SHA CI passed)
 **Public renderer release:** `54a3044` (localized SEO renderer correction; exact-SHA CI passed)
 **Current published content snapshot:** `v8`, published 15 December 2026 at 07:28 (Africa/Casablanca)
 **Site:** [https://periperi.ma/](https://periperi.ma/)
