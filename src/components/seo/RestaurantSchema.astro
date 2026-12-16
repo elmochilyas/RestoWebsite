@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import type { PublicRestaurant, SeoContent } from '../../lib/public/site-content';
 import { serializeRestaurantStructuredData } from '../../lib/public/restaurant-schema';
 import { resolvePublicOrigin } from '../../lib/public/site-url';
@@ -14,7 +14,7 @@ interface Props {
   menuCatalog?: PublicMenuCatalog;
 }
 
-const { restaurant, canonicalPath, seo, publishedAt, locale = DEFAULT_LOCALE, menuCatalog } = Astro.props;
+const { restaurant, canonicalPath, seo, publishedAt, locale = PUBLIC_DEFAULT_LOCALE, menuCatalog } = Astro.props;
 const configuredOrigin = resolvePublicOrigin(Astro.site);
 // Structured data is emitted only from an explicitly published snapshot and a
 // validated production origin; no request host or draft value can enter it.

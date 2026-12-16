@@ -1,13 +1,13 @@
 import { localizePath } from '../lib/i18n'
 
 export const siteLocales = [
-  { id: 'fr', shortLabel: 'FR', nativeName: 'Français', dir: 'ltr', routePrefix: '/', available: true },
-  { id: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr', routePrefix: '/en/', available: true },
+  { id: 'fr', shortLabel: 'FR', nativeName: 'Français', dir: 'ltr', routePrefix: '/fr/', available: true },
+  { id: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr', routePrefix: '/', available: true },
   { id: 'ar', shortLabel: 'AR', nativeName: 'العربية', dir: 'rtl', routePrefix: '/ar/', available: true },
 ] as const
 
 export type SiteLocale = (typeof siteLocales)[number]['id']
-export const defaultLocale: SiteLocale = 'fr'
+export const defaultLocale: SiteLocale = 'en'
 
 type LocalizedLabel = Record<SiteLocale, string>
 type SectionTarget = { kind: 'section'; path: '/'; sectionId: string }

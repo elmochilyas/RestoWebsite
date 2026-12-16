@@ -44,7 +44,7 @@
     "PUBLIC_SITE_URL": "http://localhost:4321",
     "PUBLIC_ANALYTICS_ENABLED": "false",
     "PUBLIC_ANALYTICS_MEASUREMENT_ID": "",
-    "DEFAULT_LOCALE": "fr",
+    "DEFAULT_LOCALE": "en",
     "ADMIN_ALLOWED_EMAILS": "",
     "CF_ACCESS_TEAM_DOMAIN": "",
     "CF_ACCESS_AUD": ""

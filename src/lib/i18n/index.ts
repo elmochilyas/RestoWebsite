@@ -1,24 +1,25 @@
-import { DEFAULT_LOCALE, isSupportedLocale, LOCALE_METADATA, type LocaleCode } from '../contracts/locales'
+import { PUBLIC_DEFAULT_LOCALE, isSupportedLocale, LOCALE_METADATA, type LocaleCode } from '../contracts/locales'
 import { PUBLIC_UI_DICTIONARIES } from './dictionaries'
 import type { PublicUiDictionary } from './types'
 
 export type { PublicUiDictionary } from './types'
 export { PUBLIC_UI_DICTIONARIES } from './dictionaries'
 
-export function getPublicDictionary(locale: LocaleCode = DEFAULT_LOCALE): PublicUiDictionary {
-  return PUBLIC_UI_DICTIONARIES[locale] ?? PUBLIC_UI_DICTIONARIES[DEFAULT_LOCALE]
+export function getPublicDictionary(locale: LocaleCode = PUBLIC_DEFAULT_LOCALE): PublicUiDictionary {
+  return PUBLIC_UI_DICTIONARIES[locale] ?? PUBLIC_UI_DICTIONARIES[PUBLIC_DEFAULT_LOCALE]
 }
 
-export function getLocaleDirection(locale: LocaleCode = DEFAULT_LOCALE): 'ltr' | 'rtl' {
+export function getLocaleDirection(locale: LocaleCode = PUBLIC_DEFAULT_LOCALE): 'ltr' | 'rtl' {
   return LOCALE_METADATA[locale]?.direction ?? 'ltr'
 }
 
 /**
- * Strips any `/en` or `/ar` prefix and normalizes to `/` or `/menu`.
+ * Strips any `/fr`, `/en` or `/ar` prefix and normalizes to `/` or `/menu`.
  */
 export function stripLocalePrefix(pathname: string): string {
   const clean = pathname.replace(/\/+$/, '') || '/'
-  if (clean === '/en' || clean === '/ar') return '/'
+  if (clean === '/fr' || clean === '/en' || clean === '/ar') return '/'
+  if (clean.startsWith('/fr/')) return clean.slice(3) || '/'
   if (clean.startsWith('/en/')) return clean.slice(3) || '/'
   if (clean.startsWith('/ar/')) return clean.slice(3) || '/'
   return clean
@@ -26,22 +27,23 @@ export function stripLocalePrefix(pathname: string): string {
 
 export function resolveLocaleFromPath(pathname: string): LocaleCode {
   const clean = pathname.replace(/\/+$/, '') || '/'
+  if (clean === '/fr' || clean.startsWith('/fr/')) return 'fr'
   if (clean === '/en' || clean.startsWith('/en/')) return 'en'
   if (clean === '/ar' || clean.startsWith('/ar/')) return 'ar'
-  return DEFAULT_LOCALE
+  return PUBLIC_DEFAULT_LOCALE
 }
 
 export function parseRouteLocaleParam(param: string | undefined): LocaleCode | null {
   if (!param) return null
-  if (param === DEFAULT_LOCALE) return null // French lives at `/` and `/menu`, not `/fr`
   return isSupportedLocale(param) ? param : null
 }
 
 /**
  * Builds a localized public path preserving `/` or `/menu` and optional `#hash`.
  * Example: localizePath('/#story', 'ar') -> '/ar#story'
- *          localizePath('/menu', 'en') -> '/en/menu'
- *          localizePath('/en/menu', 'fr') -> '/menu'
+ *          localizePath('/menu', 'en') -> '/menu'
+ *          localizePath('/menu', 'fr') -> '/fr/menu'
+ *          localizePath('/en/menu', 'fr') -> '/fr/menu'
  */
 export function localizePath(path: string, locale: LocaleCode): string {
   const [rawPath, hashPart] = path.split('#')
@@ -49,7 +51,7 @@ export function localizePath(path: string, locale: LocaleCode): string {
   const base = stripLocalePrefix(pathnameOnly || '/')
   const normalizedBase = base === '/menu' ? '/menu' : '/'
   let localized: string
-  if (locale === DEFAULT_LOCALE) {
+  if (locale === PUBLIC_DEFAULT_LOCALE) {
     localized = normalizedBase
   } else {
     localized = normalizedBase === '/' ? `/${locale}` : `/${locale}${normalizedBase}`

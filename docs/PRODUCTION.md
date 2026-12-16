@@ -198,8 +198,8 @@ a release blocker unless the owner explicitly accepts the risk in writing.
 - `GET /robots.txt` returns `200`, `User-agent: *`, `Allow: /`, and
   `Sitemap: <PUBLIC_SITE_URL>/sitemap.xml` with a public cache header. It must
   **not** return `Disallow: /` or `x-robots-tag: noindex, nofollow` in production.
-- `GET /sitemap.xml` returns `200` and contains the six localized public URLs
-  `/`, `/en`, `/ar`, `/menu`, `/en/menu` and `/ar/menu`, with absolute HTTPS URLs
+- `GET /sitemap.xml` returns `200` and contains the six canonical localized public URLs
+  `/`, `/fr`, `/ar`, `/menu`, `/fr/menu` and `/ar/menu`, with absolute HTTPS URLs
   on `PUBLIC_SITE_URL`, `lastmod` derived from the published timestamp, and
   `fr`/`en`/`ar`/`x-default` alternates. It must not contain `localhost`,
   `workers.dev` or a preview hostname, and must not carry `noindex`.

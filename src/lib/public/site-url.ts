@@ -1,6 +1,15 @@
 import { env as workerEnv } from 'cloudflare:workers'
 
-export const PUBLIC_ROUTES = ['/', '/menu', '/en', '/en/menu', '/ar', '/ar/menu'] as const
+export const PUBLIC_ROUTES = [
+  '/',
+  '/menu',
+  '/en',
+  '/en/menu',
+  '/fr',
+  '/fr/menu',
+  '/ar',
+  '/ar/menu',
+] as const
 
 export type PublicRoute = (typeof PUBLIC_ROUTES)[number]
 

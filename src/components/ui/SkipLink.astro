@@ -1,12 +1,12 @@
 ---
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 
 interface Props {
   locale?: LocaleCode;
 }
 
-const { locale = DEFAULT_LOCALE } = Astro.props;
+const { locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 ---
 <a

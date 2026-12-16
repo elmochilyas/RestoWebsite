@@ -228,15 +228,16 @@ async function main() {
       console.error(`[BROWSER CONSOLE ERROR] ${errText}`)
     })
 
-    // Public pages: 2 pages x 3 locales = 6 routes
+    // Public pages: 2 pages x 3 locales = 6 canonical routes. `/en` and
+    // `/en/menu` remain compatible English aliases for existing links.
     const publicRoutes = [
       // Home
-      { surface: 'public', page: 'home', locale: 'fr', path: '/', expectedLang: 'fr', expectedDir: 'ltr' },
-      { surface: 'public', page: 'home', locale: 'en', path: '/en', expectedLang: 'en', expectedDir: 'ltr' },
+      { surface: 'public', page: 'home', locale: 'en', path: '/', expectedLang: 'en', expectedDir: 'ltr' },
+      { surface: 'public', page: 'home', locale: 'fr', path: '/fr', expectedLang: 'fr', expectedDir: 'ltr' },
       { surface: 'public', page: 'home', locale: 'ar', path: '/ar', expectedLang: 'ar', expectedDir: 'rtl' },
       // Menu
-      { surface: 'public', page: 'menu', locale: 'fr', path: '/menu', expectedLang: 'fr', expectedDir: 'ltr' },
-      { surface: 'public', page: 'menu', locale: 'en', path: '/en/menu', expectedLang: 'en', expectedDir: 'ltr' },
+      { surface: 'public', page: 'menu', locale: 'en', path: '/menu', expectedLang: 'en', expectedDir: 'ltr' },
+      { surface: 'public', page: 'menu', locale: 'fr', path: '/fr/menu', expectedLang: 'fr', expectedDir: 'ltr' },
       { surface: 'public', page: 'menu', locale: 'ar', path: '/ar/menu', expectedLang: 'ar', expectedDir: 'rtl' },
     ]
 

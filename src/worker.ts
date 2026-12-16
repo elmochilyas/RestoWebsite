@@ -145,6 +145,8 @@ export default {
           '/menu',
           '/en',
           '/en/menu',
+          '/fr',
+          '/fr/menu',
           '/ar',
           '/ar/menu',
           '/sitemap.xml',

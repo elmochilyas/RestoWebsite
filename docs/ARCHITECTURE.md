@@ -68,7 +68,7 @@ Facts that the owner has not confirmed remain unpublished. Structured data omits
 ## Phase 6 hardening
 
 - Public Worker responses receive CSP, HSTS outside local environments, `nosniff`, referrer, frame, opener and permissions policies.
-- `robots.txt` and `sitemap.xml` are SSR endpoints derived from the configured production origin; static crawl files are not published. The six localized URLs (`/`, `/en`, `/ar`, `/menu`, `/en/menu`, `/ar/menu`) use localized canonicals and fr/en/ar/x-default alternates; local/non-production fails closed with `Disallow: /` and an empty sitemap.
+- `robots.txt` and `sitemap.xml` are SSR endpoints derived from the configured production origin; static crawl files are not published. English is the default at `/` and `/menu`; the six canonical localized URLs are (`/`, `/fr`, `/ar`, `/menu`, `/fr/menu`, `/ar/menu`) with fr/en/ar/x-default alternates. Existing `/en` and `/en/menu` links remain compatible English aliases; local/non-production fails closed with `Disallow: /` and an empty sitemap.
 - SEO copy, social copy, canonical paths and structured data stay inside the existing draft → preview → publish → rollback workflow. Unverified claims are never promoted into JSON-LD.
 - Immutable media can be unlinked or archived; permanent public-object removal requires an explicit revoke, which also purges the exact immutable URLs. Already downloaded copies cannot be recalled.
 - Admin mutations enforce streamed body limits even without `Content-Length`, exact JSON content type, origin checks, and optimistic versions.

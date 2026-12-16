@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import { imageSrcSet, localImageSources } from '../../lib/public/image-attributes';
 
@@ -11,7 +11,7 @@ export interface Props {
   locale?: LocaleCode;
 }
 
-const { count, size = 52, class: classProp = '', className = '', locale = DEFAULT_LOCALE } = Astro.props;
+const { count, size = 52, class: classProp = '', className = '', locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 const combinedClass = classProp || className;
 const dimension = typeof size === 'number' ? `${size}px` : size;

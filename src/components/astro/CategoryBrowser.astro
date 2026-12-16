@@ -1,6 +1,6 @@
 ---
 import { menuCategories as fallbackCategories } from '../../content';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import { CATEGORY_IMAGE_SIZES, imageSrcSet, localImageSources } from '../../lib/public/image-attributes';
 import type { MenuCategory } from '../../types/content';
@@ -10,7 +10,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { categories = fallbackCategories, locale = DEFAULT_LOCALE } = Astro.props;
+const { categories = fallbackCategories, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 const menuCategories = categories;
 ---

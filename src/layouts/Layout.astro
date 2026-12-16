@@ -7,7 +7,7 @@ import BaseHead from '../components/seo/BaseHead.astro';
 import RestaurantSchema from '../components/seo/RestaurantSchema.astro';
 import SkipLink from '../components/ui/SkipLink.astro';
 import AnalyticsConsent from '../components/ui/AnalyticsConsent.astro';
-import { DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../lib/contracts/locales';
 import { env as workerEnv } from 'cloudflare:workers';
 import type { CloudflareEnv } from '../lib/db/types';
 import { resolvePublicAnalyticsConfig } from '../lib/analytics/config';
@@ -34,8 +34,8 @@ const {
   seo,
   restaurant,
   publishedAt,
-  locale = DEFAULT_LOCALE,
-  availableLocales = [DEFAULT_LOCALE],
+  locale = PUBLIC_DEFAULT_LOCALE,
+  availableLocales = [PUBLIC_DEFAULT_LOCALE],
   menuCatalog,
 } = Astro.props;
 const dir = getLocaleDirection(locale);

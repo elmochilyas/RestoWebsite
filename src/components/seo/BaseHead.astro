@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../../lib/i18n';
 import { publicUrl, resolvePublicOrigin } from '../../lib/public/site-url';
 
@@ -29,8 +29,8 @@ const {
   imageHeight,
   canonicalPath,
   robots = 'index, follow',
-  locale = DEFAULT_LOCALE,
-  availableLocales = [DEFAULT_LOCALE],
+  locale = PUBLIC_DEFAULT_LOCALE,
+  availableLocales = [PUBLIC_DEFAULT_LOCALE],
 } = Astro.props;
 
 const dict = getPublicDictionary(locale);
@@ -47,7 +47,7 @@ const alternateLinks = configuredOrigin
     }))
   : [];
 const xDefaultHref = configuredOrigin
-  ? publicUrl(configuredOrigin.origin, localizePath(basePath, DEFAULT_LOCALE))
+  ? publicUrl(configuredOrigin.origin, localizePath(basePath, PUBLIC_DEFAULT_LOCALE))
   : undefined;
 const alternateOgLocales = availableLocales
   .filter((item) => item !== locale)

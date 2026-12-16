@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Flame, MapPin, Pause, Play, Plus, Volume2, VolumeX, X } from 'lucide-react';
 import { SiInstagram } from 'react-icons/si';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { PublicGalleryPhoto, SectionHeading } from '../../lib/public/site-content';
 import type { GalleryReel } from '../../types/content';
@@ -18,7 +18,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { section, reels: galleryReels, photos: galleryPhotos, instagramUrl, mapsUrl, locale = DEFAULT_LOCALE } = Astro.props;
+const { section, reels: galleryReels, photos: galleryPhotos, instagramUrl, mapsUrl, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 const captionLanguage = (text: string) => /[\u0600-\u06ff]/.test(text) ? 'ar' : locale === 'ar' ? 'fr' : locale;
 const initialOriginalHref = galleryReels[0]?.poster ?? galleryPhotos[0]?.image ?? mapsUrl;

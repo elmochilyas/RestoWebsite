@@ -164,11 +164,11 @@ function decodeEntities(value) {
 }
 
 const ROUTES = [
-  { path: '/', locale: 'fr', page: 'home', family: 'home' },
-  { path: '/en', locale: 'en', page: 'home', family: 'home' },
+  { path: '/', locale: 'en', page: 'home', family: 'home' },
+  { path: '/fr', locale: 'fr', page: 'home', family: 'home' },
   { path: '/ar', locale: 'ar', page: 'home', family: 'home' },
-  { path: '/menu', locale: 'fr', page: 'menu', family: 'menu' },
-  { path: '/en/menu', locale: 'en', page: 'menu', family: 'menu' },
+  { path: '/menu', locale: 'en', page: 'menu', family: 'menu' },
+  { path: '/fr/menu', locale: 'fr', page: 'menu', family: 'menu' },
   { path: '/ar/menu', locale: 'ar', page: 'menu', family: 'menu' },
 ]
 

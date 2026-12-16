@@ -1,6 +1,6 @@
 ---
 import { Flame } from 'lucide-react';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import { getPublicMenuCatalog } from '../../lib/public/menu-catalog';
 import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
@@ -14,7 +14,7 @@ interface Props {
   catalog?: PublicMenuCatalog;
 }
 
-const { locale = DEFAULT_LOCALE, catalog: providedCatalog } = Astro.props;
+const { locale = PUBLIC_DEFAULT_LOCALE, catalog: providedCatalog } = Astro.props;
 const dict = getPublicDictionary(locale);
 const { featuredDishes } = providedCatalog ?? await getPublicMenuCatalog(locale);
 const [platter, ...dishes] = featuredDishes;

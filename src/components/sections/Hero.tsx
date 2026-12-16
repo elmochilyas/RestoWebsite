@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
 import { SiGlovo } from 'react-icons/si'
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales'
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales'
 import { getPublicDictionary, localizePath } from '../../lib/i18n'
 import { Container } from '../ui/Container'
 import type { HeroContent } from '../../lib/public/site-content'
@@ -12,7 +12,7 @@ interface HeroProps {
   locale?: LocaleCode
 }
 
-export function Hero({ content, locale = DEFAULT_LOCALE }: HeroProps) {
+export function Hero({ content, locale = PUBLIC_DEFAULT_LOCALE }: HeroProps) {
   const dict = getPublicDictionary(locale)
   const secondaryIsGlovo = /glovo/i.test(content.secondaryCta?.href ?? '')
   const primaryHref = content.primaryCta.href.startsWith('/')

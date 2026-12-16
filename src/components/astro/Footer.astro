@@ -2,7 +2,7 @@
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import { SiInstagram, SiGlovo, SiGooglemaps, SiWhatsapp } from 'react-icons/si';
 import { getNavigationItems } from '../../content/navigation';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import type { FooterContent, PublicRestaurant } from '../../lib/public/site-content';
 import Container from '../ui/Container.astro';
@@ -15,7 +15,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { restaurant, content, locale = DEFAULT_LOCALE } = Astro.props;
+const { restaurant, content, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 const navItems = getNavigationItems(locale);
 const homeHref = localizePath('/', locale);

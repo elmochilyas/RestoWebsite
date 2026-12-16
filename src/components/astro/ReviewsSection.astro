@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, Flame, Quote, Star } from 'lucide-react';
 import { SiGoogle } from 'react-icons/si';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import { GOOGLE_REVIEW_SUMMARY } from '../../lib/public/reputation';
 import type { Review, SectionHeading } from '../../lib/public/site-content';
@@ -15,7 +15,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { section, reviews, reviewsUrl, locale = DEFAULT_LOCALE } = Astro.props;
+const { section, reviews, reviewsUrl, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 
 const googleReviews = reviews.filter((review) => review.source === 'Google');

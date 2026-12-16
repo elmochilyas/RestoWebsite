@@ -8,7 +8,7 @@ import {
 import { readCurrentPublishedSite } from '../db/read'
 import type { CloudflareEnv } from '../db/types'
 import type { MenuCategory, MenuItem, MenuVariant } from '../../types/content'
-import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import type { PublishedSite } from '../contracts/schemas'
 import { verifiedDishAlt } from './media-alt'
 
@@ -59,8 +59,8 @@ function minorToMad(value: number): number {
 
 export function resolveImage(
   media: PublishedMedia,
-  locale: LocaleCode = DEFAULT_LOCALE,
-  fallbackLocale: LocaleCode = DEFAULT_LOCALE,
+  locale: LocaleCode = PUBLIC_DEFAULT_LOCALE,
+  fallbackLocale: LocaleCode = PUBLIC_DEFAULT_LOCALE,
   fallbackAlt = '',
 ): Pick<MenuItem, 'image' | 'imageAlt' | 'imageStatus' | 'imageSources' | 'imageWidth' | 'imageHeight'> {
   if (!media) return {}
@@ -161,7 +161,7 @@ function mapItem(
   }
 }
 
-function mapPublishedCatalog(snapshot: PublishedSite, requestedLocale: LocaleCode = DEFAULT_LOCALE): PublicMenuCatalog {
+function mapPublishedCatalog(snapshot: PublishedSite, requestedLocale: LocaleCode = PUBLIC_DEFAULT_LOCALE): PublicMenuCatalog {
   const locale = requestedLocale
   const fallbackLocale = snapshot.defaultLocale || 'fr'
   const categories: MenuCategory[] = []
@@ -215,7 +215,7 @@ function legacyCatalog(): PublicMenuCatalog {
  * catalog is a bootstrap fallback for builds with no published version; it
  * can never contain unpublished admin edits.
  */
-export async function getPublicMenuCatalog(locale: LocaleCode = DEFAULT_LOCALE): Promise<PublicMenuCatalog> {
+export async function getPublicMenuCatalog(locale: LocaleCode = PUBLIC_DEFAULT_LOCALE): Promise<PublicMenuCatalog> {
   try {
     const snapshot = await readCurrentPublishedSite(workerEnv as unknown as CloudflareEnv)
     if (!snapshot || snapshot.version < 1 || snapshot.publication.status !== 'published') {

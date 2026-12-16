@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import { RESTAURANT_BRAND_NAME } from '../../content/restaurant'
 import { getPublicDictionary, localizePath, stripLocalePrefix } from '../i18n'
 import type { PublicMenuCatalog } from './menu-catalog'
@@ -89,7 +89,7 @@ export function buildRestaurantStructuredData(
     canonicalPath,
     publishedAt,
     seo,
-    locale = DEFAULT_LOCALE,
+    locale = PUBLIC_DEFAULT_LOCALE,
     menuCatalog,
   }: RestaurantSchemaOptions,
 ): Record<string, unknown> | null {

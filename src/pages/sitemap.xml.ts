@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { DEFAULT_LOCALE } from '../lib/contracts/locales'
+import { PUBLIC_DEFAULT_LOCALE } from '../lib/contracts/locales'
 import { localizePath } from '../lib/i18n'
 import { getPublicSiteContent } from '../lib/public/site-content'
 import { isPublicRoute, resolvePublicOrigin } from '../lib/public/site-url'
@@ -32,14 +32,14 @@ export const GET: APIRoute = async () => {
     )
   }
 
-  const defaultSite = await getPublicSiteContent(DEFAULT_LOCALE)
+  const defaultSite = await getPublicSiteContent(PUBLIC_DEFAULT_LOCALE)
   const publishedLocales = defaultSite.supportedLocales
   const lastmod = defaultSite.publishedAt ? new Date(defaultSite.publishedAt).toISOString() : undefined
 
   const localizedSites = await Promise.all(
     publishedLocales.map(async (locale) => ({
       locale,
-      site: locale === DEFAULT_LOCALE ? defaultSite : await getPublicSiteContent(locale),
+      site: locale === PUBLIC_DEFAULT_LOCALE ? defaultSite : await getPublicSiteContent(locale),
     })),
   )
 
@@ -67,7 +67,7 @@ export const GET: APIRoute = async () => {
           return `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.locale)}" href="${escapeXml(href)}" />`
         })
         .join('\n')
-      const defaultAlt = indexableAlternates.find((alt) => alt.locale === DEFAULT_LOCALE) ?? indexableAlternates[0]
+      const defaultAlt = indexableAlternates.find((alt) => alt.locale === PUBLIC_DEFAULT_LOCALE) ?? indexableAlternates[0]
       const xDefaultLine = defaultAlt
         ? `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(new URL(defaultAlt.path, configured.origin).toString())}" />`
         : ''

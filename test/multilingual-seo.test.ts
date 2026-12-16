@@ -124,38 +124,40 @@ describe('Localized server-side admin errors', () => {
 
 describe('Localized routing and formatting utilities', () => {
   it('resolves, strips, and localizes public routes cleanly', () => {
-    expect(resolveLocaleFromPath('/')).toBe('fr')
-    expect(resolveLocaleFromPath('/menu')).toBe('fr')
+    expect(resolveLocaleFromPath('/')).toBe('en')
+    expect(resolveLocaleFromPath('/menu')).toBe('en')
     expect(resolveLocaleFromPath('/en')).toBe('en')
     expect(resolveLocaleFromPath('/en/menu')).toBe('en')
+    expect(resolveLocaleFromPath('/fr')).toBe('fr')
+    expect(resolveLocaleFromPath('/fr/menu')).toBe('fr')
     expect(resolveLocaleFromPath('/ar')).toBe('ar')
     expect(resolveLocaleFromPath('/ar/menu')).toBe('ar')
 
     expect(parseRouteLocaleParam('en')).toBe('en')
+    expect(parseRouteLocaleParam('fr')).toBe('fr')
     expect(parseRouteLocaleParam('ar')).toBe('ar')
-    expect(parseRouteLocaleParam('fr')).toBeNull()
     expect(parseRouteLocaleParam('es')).toBeNull()
 
     expect(stripLocalePrefix('/en/menu')).toBe('/menu')
+    expect(stripLocalePrefix('/fr/menu')).toBe('/menu')
     expect(stripLocalePrefix('/ar')).toBe('/')
 
-    expect(localizePath('/menu', 'fr')).toBe('/menu')
-    expect(localizePath('/menu', 'en')).toBe('/en/menu')
+    expect(localizePath('/menu', 'fr')).toBe('/fr/menu')
+    expect(localizePath('/menu', 'en')).toBe('/menu')
     expect(localizePath('/menu', 'ar')).toBe('/ar/menu')
     expect(localizePath('/#story', 'ar')).toBe('/ar#story')
-    expect(localizePath('/en/menu', 'fr')).toBe('/menu')
+    expect(localizePath('/en/menu', 'fr')).toBe('/fr/menu')
 
     expect(formatMadPrice(49, 'fr')).toBe('49 DH')
     expect(formatMadPrice(49, 'en')).toBe('49 MAD')
     expect(formatMadPrice(49, 'ar')).toBe('49 درهم')
   })
 
-  it('recognizes all 6 localized public routes in site-url helpers', () => {
-    for (const route of ['/', '/menu', '/en', '/en/menu', '/ar', '/ar/menu']) {
+  it('recognizes all localized public routes in site-url helpers', () => {
+    for (const route of ['/', '/menu', '/en', '/en/menu', '/fr', '/fr/menu', '/ar', '/ar/menu']) {
       expect(isPublicRoute(route)).toBe(true)
       expect(publicUrl('https://periperigrill.example', route)).toBe(`https://periperigrill.example${route}`)
     }
-    expect(isPublicRoute('/fr')).toBe(false)
     expect(isPublicRoute('/admin')).toBe(false)
   })
 })
@@ -257,8 +259,8 @@ describe('Multilingual Restaurant JSON-LD', () => {
     const menu = result['@graph'].find((node) => node['@type'] === 'Menu')
     const section = result['@graph'].find((node) => node['@type'] === 'MenuSection')
     const item = result['@graph'].find((node) => node['@type'] === 'MenuItem')
-    expect(menu?.hasMenuSection).toEqual([{ '@id': 'https://periperigrill.example/menu#section-plateaux' }])
-    expect(section?.hasMenuItem).toEqual([{ '@id': 'https://periperigrill.example/menu#item-solo' }])
+    expect(menu?.hasMenuSection).toEqual([{ '@id': 'https://periperigrill.example/fr/menu#section-plateaux' }])
+    expect(section?.hasMenuItem).toEqual([{ '@id': 'https://periperigrill.example/fr/menu#item-solo' }])
     expect(item?.image).toBe('https://periperigrill.example/media/solo.webp')
     expect(item?.offers?.[0]).toMatchObject({ price: 130, priceCurrency: 'MAD' })
   })

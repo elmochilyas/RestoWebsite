@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight, Clock3, Flame, MapPin, Moon, Navigation, Phone } from 'lucide-react';
 import { SiWhatsapp } from 'react-icons/si';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { PublicRestaurant, SectionHeading } from '../../lib/public/site-content';
 import Container from '../ui/Container.astro';
@@ -13,7 +13,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { section, restaurant, locale = DEFAULT_LOCALE } = Astro.props;
+const { section, restaurant, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 
 const dayLabels = dict.days;

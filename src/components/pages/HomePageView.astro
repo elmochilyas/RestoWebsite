@@ -9,7 +9,7 @@ import GallerySection from '../astro/GallerySection.astro';
 import ReviewsSection from '../astro/ReviewsSection.astro';
 import VisitSection from '../astro/VisitSection.astro';
 import Footer from '../astro/Footer.astro';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary, localizePath } from '../../lib/i18n';
 import type { PublicSiteContent } from '../../lib/public/site-content';
 import type { PublicMenuCatalog } from '../../lib/public/menu-catalog';
@@ -20,7 +20,7 @@ interface Props {
   catalog: PublicMenuCatalog;
 }
 
-const { locale = DEFAULT_LOCALE, site, catalog } = Astro.props;
+const { locale = PUBLIC_DEFAULT_LOCALE, site, catalog } = Astro.props;
 const dict = getPublicDictionary(locale);
 const socialDish = catalog.featuredDishes.find((dish) => {
   const image = dish.image?.trim();

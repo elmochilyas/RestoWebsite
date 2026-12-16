@@ -1,6 +1,6 @@
 ---
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
-import { DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
+import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../../lib/contracts/locales';
 import { getPublicDictionary } from '../../lib/i18n';
 import type { FlavorItem, SectionHeading } from '../../lib/public/site-content';
 import { FLAVOR_IMAGE_SIZES, imageSrcSet } from '../../lib/public/image-attributes';
@@ -12,7 +12,7 @@ interface Props {
   locale?: LocaleCode;
 }
 
-const { section, flavors, locale = DEFAULT_LOCALE } = Astro.props;
+const { section, flavors, locale = PUBLIC_DEFAULT_LOCALE } = Astro.props;
 const dict = getPublicDictionary(locale);
 ---
 
