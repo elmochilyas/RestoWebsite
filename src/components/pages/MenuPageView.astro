@@ -128,7 +128,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
                           class="absolute inset-0 bg-gradient-to-t from-coal-900 via-transparent to-transparent"
                         />
                         {dish.badge && (
-                          <span class="absolute top-3 start-3 inline-flex items-center gap-1 rounded-full bg-peri-red px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream shadow-md">
+                          <span class="absolute top-3 start-3 inline-flex items-center gap-1 rounded-full bg-[#b92312] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream shadow-md">
                             <Sparkles className="size-3 text-cream" aria-hidden="true" />
                             {dish.badge}
                           </span>
@@ -202,12 +202,12 @@ const itemsByCategory = menuCategories.map((cat) => ({
                 {category.items.map((dish) => (
                   <article class="group relative overflow-hidden rounded-2xl border border-white/10 bg-coal-900/90 p-6 transition-all duration-300 hover:border-peri-red/60 hover:shadow-[0_8px_30px_rgba(231,55,31,0.2)]">
                     <div class="flex items-center justify-between">
-                      <span class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-peri-red">
-                        <Flame className="size-3.5 text-peri-red" aria-hidden="true" />
+                      <span class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#ff7a5c]">
+                        <Flame className="size-3.5 text-[#ff7a5c]" aria-hidden="true" />
                         {dict.menuPage.flameGrilledBadge}
                       </span>
                       {dish.badge && (
-                        <span class="rounded-full bg-peri-red/20 border border-peri-red/40 px-2.5 py-0.5 text-[10px] font-bold text-peri-red">
+                        <span class="rounded-full bg-[#b92312]/30 border border-[#ff7a5c]/45 px-2.5 py-0.5 text-[10px] font-bold text-[#ffad99]">
                           {dish.badge}
                         </span>
                       )}
@@ -262,7 +262,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
                   <article class="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-coal-900/80 p-5 transition-all duration-300 hover:border-peri-red/50 hover:bg-coal-900">
                     <div>
                       {dish.badge && (
-                        <span class="inline-block rounded-md bg-peri-red/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-peri-red border border-peri-red/30 mb-2">
+                        <span class="inline-block rounded-md bg-[#b92312]/25 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#ffad99] border border-[#ff7a5c]/40 mb-2">
                           {dish.badge}
                         </span>
                       )}

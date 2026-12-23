@@ -37,10 +37,18 @@ function canonicalRedirect(request: Request): Response | null {
   const hostname = url.hostname.toLowerCase()
   const redirectToHttps = url.protocol === 'http:' && hostname === 'periperi.ma'
   const redirectToApex = hostname === 'www.periperi.ma'
-  if (!redirectToHttps && !redirectToApex) return null
+  const normalizedPath = url.pathname
+  const legacyEnglishTarget =
+    normalizedPath === '/en' || normalizedPath === '/en/'
+      ? '/'
+      : normalizedPath === '/en/menu' || normalizedPath === '/en/menu/'
+        ? '/menu'
+        : null
+  if (!redirectToHttps && !redirectToApex && !legacyEnglishTarget) return null
 
   if (redirectToApex) url.hostname = 'periperi.ma'
-  url.protocol = 'https:'
+  if (redirectToHttps || redirectToApex) url.protocol = 'https:'
+  if (legacyEnglishTarget) url.pathname = legacyEnglishTarget
   const cacheControl = 'no-store'
   return new Response(null, {
     status: 301,
