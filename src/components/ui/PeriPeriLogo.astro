@@ -29,6 +29,7 @@ const shadowId = 'peri-peri-shadow-astro';
   aria-label={title}
   preserveAspectRatio="xMidYMid meet"
   class={classNameProp || className || ''}
+  style="direction: ltr; unicode-bidi: isolate;"
   {...rest}
 >
   <title>{title}</title>
@@ -74,6 +75,8 @@ const shadowId = 'peri-peri-shadow-astro';
     x="104"
     y="389"
     fill="#ffd531"
+    direction="ltr"
+    text-anchor="start"
     font-family="Arial Black, Arial, sans-serif"
     font-size="61"
     font-weight="900"

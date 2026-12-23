@@ -47,8 +47,14 @@ const dict = getPublicDictionary(locale);
   [dir='rtl'] .analytics-consent-actions { justify-content: flex-start; }
   [dir='rtl'] .analytics-consent-reopen { margin-inline-start: 0; margin-inline-end: auto; }
   @media (max-width: 680px) {
-    .analytics-consent-card { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
-    .analytics-consent-actions { justify-content: stretch; }
-    .analytics-consent-button { flex: 1 1 30%; }
+    .analytics-consent { inset-inline: 8px; bottom: 8px; }
+    .analytics-consent-card { grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; border-radius: 14px; }
+    .analytics-consent-eyebrow { display: none; }
+    .analytics-consent h2 { font-size: 13px; line-height: 1.25; }
+    .analytics-consent p { margin: 3px 0 0; font-size: 11px; line-height: 1.35; }
+    .analytics-consent-detail { display: none; }
+    .analytics-consent-actions { flex-wrap: nowrap; justify-content: stretch; gap: 6px; }
+    .analytics-consent-button { flex: 1 1 auto; min-height: 34px; padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+    .analytics-consent-reopen { min-height: 28px; padding: 5px 10px; font-size: 10px; }
   }
 </style>

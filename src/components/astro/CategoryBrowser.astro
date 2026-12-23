@@ -31,7 +31,7 @@ const menuCategories = categories;
     {/* Options Container: Full 5x2 / centered row at top, becomes compact horizontal strip when stuck */}
     <div
       id="category-options-track"
-      class="grid grid-cols-5 xl:flex xl:flex-nowrap xl:justify-center items-start gap-2.5 sm:gap-4 md:gap-5 xl:gap-3.5 pt-0.5 pb-0.5 transition-all duration-300 [nav.is-stuck_&]:flex [nav.is-stuck_&]:flex-nowrap [nav.is-stuck_&]:justify-start xl:[nav.is-stuck_&]:justify-center [nav.is-stuck_&]:overflow-x-auto [nav.is-stuck_&]:scrollbar-none [nav.is-stuck_&]:gap-2 sm:[nav.is-stuck_&]:gap-3 [nav.is-stuck_&]:py-1"
+      class="grid grid-cols-3 sm:grid-cols-5 xl:flex xl:flex-nowrap xl:justify-center items-start gap-2.5 sm:gap-4 md:gap-5 xl:gap-3.5 pt-0.5 pb-0.5 transition-all duration-300 [nav.is-stuck_&]:flex [nav.is-stuck_&]:flex-nowrap [nav.is-stuck_&]:justify-start xl:[nav.is-stuck_&]:justify-center [nav.is-stuck_&]:overflow-x-auto [nav.is-stuck_&]:scrollbar-none [nav.is-stuck_&]:gap-2 sm:[nav.is-stuck_&]:gap-3 [nav.is-stuck_&]:py-1"
     >
       {menuCategories.map((category) => {
         const label = category.name;
@@ -61,7 +61,7 @@ const menuCategories = categories;
 
             {/* Category Label Below Circle: readable text */}
             <span
-              class="category-label text-[11px] sm:text-xs md:text-[13px] xl:text-sm font-semibold tracking-tight text-cream/90 transition-all duration-300 group-hover:text-mustard leading-tight text-center break-words w-full select-none [nav.is-stuck_&]:text-[11px] sm:[nav.is-stuck_&]:text-xs [nav.is-stuck_&]:max-w-[76px] sm:[nav.is-stuck_&]:max-w-[86px] [nav.is-stuck_&]:truncate"
+              class="category-label text-[11px] sm:text-xs md:text-[13px] xl:text-sm font-semibold tracking-tight text-cream/90 transition-all duration-300 group-hover:text-mustard leading-tight text-center hyphens-none w-full select-none [nav.is-stuck_&]:text-[11px] sm:[nav.is-stuck_&]:text-xs [nav.is-stuck_&]:max-w-[76px] sm:[nav.is-stuck_&]:max-w-[86px] [nav.is-stuck_&]:truncate"
             >
               {label}
             </span>

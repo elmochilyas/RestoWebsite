@@ -12,6 +12,19 @@ interface HeroProps {
   locale?: LocaleCode
 }
 
+const FRENCH_HERO_LINE_MAP: Record<string, string> = {
+  'FRESH.': 'FRAIS.',
+  'FLAME-GRILLED.': 'GRILLÉ À LA FLAMME.',
+  'FULL OF FIRE.': 'PLEIN DE CARACTÈRE.',
+}
+
+function resolveHeroLineText(text: string, locale: LocaleCode): string {
+  if (locale === 'fr') {
+    return FRENCH_HERO_LINE_MAP[text.trim()] ?? text
+  }
+  return text
+}
+
 export function Hero({ content, locale = PUBLIC_DEFAULT_LOCALE }: HeroProps) {
   const dict = getPublicDictionary(locale)
   const secondaryIsGlovo = /glovo/i.test(content.secondaryCta?.href ?? '')
@@ -72,7 +85,9 @@ export function Hero({ content, locale = PUBLIC_DEFAULT_LOCALE }: HeroProps) {
               <span className="hero-headline-line">
                 <span className="hero-title-reveal hero-brand-line block text-cream">{content.eyebrow}</span>
               </span>
-              {content.titleLines.map((line, index) => (
+              {content.titleLines.map((line, index) => {
+                const lineText = resolveHeroLineText(line.text, locale)
+                return (
                 <span key={`${line.text}-${index}`} className="hero-headline-line">
                   <span
                     className={`hero-title-reveal block ${
@@ -81,10 +96,11 @@ export function Hero({ content, locale = PUBLIC_DEFAULT_LOCALE }: HeroProps) {
                         : ''
                     }`}
                   >
-                    {line.text === 'FLAME-GRILLED.' ? <>FLAME-<wbr />GRILLED.</> : line.text}
+                    {lineText === 'FLAME-GRILLED.' ? <>FLAME-<wbr />GRILLED.</> : lineText}
                   </span>
                 </span>
-              ))}
+                )
+              })}
             </h1>
 
             <div

@@ -31,6 +31,8 @@ const toSrc = (img: ImageMetadata | string): string =>
 
 export const heroMedia = {
   src: toSrc(heroGrilledChicken),
+  width: typeof heroGrilledChicken === 'string' ? null : heroGrilledChicken.width,
+  height: typeof heroGrilledChicken === 'string' ? null : heroGrilledChicken.height,
   alt: 'Flame-grilled chicken glowing over a charcoal grill',
   sources: localImageSources('hero-grilled-chicken'),
   status: 'temporary-generated' as const,

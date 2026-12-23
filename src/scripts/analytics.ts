@@ -1,11 +1,10 @@
-export {}
-
 const CONSENT_STORAGE_KEY = 'peri.analytics.consent.v1'
 const CONSENT_ACCEPTED = 'accepted'
 const CONSENT_REJECTED = 'rejected'
 const PRODUCTION_HOSTNAME = 'periperi.ma'
+const MENU_ROUTE_PATTERN = /^\/(?:en\/|fr\/|ar\/)?menu\/?$/
 
-type AnalyticsEventName =
+export type AnalyticsEventName =
   | 'page_view'
   | 'menu_view'
   | 'glovo_click'
@@ -13,6 +12,7 @@ type AnalyticsEventName =
   | 'phone_click'
   | 'directions_click'
   | 'instagram_click'
+  | 'facebook_click'
   | 'language_switch'
   | 'review_click'
 
@@ -25,8 +25,10 @@ declare global {
   }
 }
 
-let analyticsLoaded = false
-let pageViewSent = false
+const state = {
+  analyticsLoaded: false,
+  pageViewSent: false,
+}
 let consentRoot: HTMLElement | null = null
 let consentBanner: HTMLElement | null = null
 let consentReopen: HTMLButtonElement | null = null
@@ -85,12 +87,25 @@ function pagePath(): string {
   return window.location.pathname || '/'
 }
 
+export function isMenuPath(pathname: string): boolean {
+  return MENU_ROUTE_PATTERN.test(pathname)
+}
+
+export function buildPageLocation(origin: string, pathname: string, search = ''): string {
+  return `${origin}${pathname || '/'}${search}`
+}
+
 function pageLocation(): string {
-  return `${window.location.origin}${pagePath()}`
+  return buildPageLocation(window.location.origin, pagePath(), window.location.search)
+}
+
+export function resetAnalyticsState(target: { analyticsLoaded: boolean; pageViewSent: boolean }): void {
+  target.analyticsLoaded = false
+  target.pageViewSent = false
 }
 
 function sendEvent(name: AnalyticsEventName, parameters: Record<string, string> = {}): void {
-  if (!analyticsLoaded || typeof window.gtag !== 'function') return
+  if (!state.analyticsLoaded || typeof window.gtag !== 'function') return
   const debugParameters = new URLSearchParams(window.location.search).has('gtm_debug')
   window.gtag('event', name, {
     ...parameters,
@@ -101,17 +116,17 @@ function sendEvent(name: AnalyticsEventName, parameters: Record<string, string> 
 }
 
 function sendPageEvents(): void {
-  if (pageViewSent) return
-  pageViewSent = true
+  if (state.pageViewSent) return
+  state.pageViewSent = true
   sendEvent('page_view', {
     page_location: pageLocation(),
     page_title: document.title,
   })
-  if (/^\/(?:en\/|ar\/)?menu\/?$/.test(pagePath())) sendEvent('menu_view')
+  if (isMenuPath(pagePath())) sendEvent('menu_view')
 }
 
 function loadAnalytics(): void {
-  if (analyticsLoaded || !isEnabled() || readConsent() !== CONSENT_ACCEPTED) return
+  if (state.analyticsLoaded || !isEnabled() || readConsent() !== CONSENT_ACCEPTED) return
   const measurementId = document.documentElement.dataset.analyticsMeasurementId
   if (!measurementId) return
 
@@ -143,7 +158,7 @@ function loadAnalytics(): void {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`
   script.dataset.periAnalytics = 'ga4'
   document.head.appendChild(script)
-  analyticsLoaded = true
+  state.analyticsLoaded = true
   sendPageEvents()
 }
 
@@ -158,26 +173,74 @@ function unloadAnalytics(): void {
   }
   document.querySelectorAll<HTMLScriptElement>('script[data-peri-analytics="ga4"]').forEach((script) => script.remove())
   deleteAnalyticsCookies()
-  analyticsLoaded = false
+  resetAnalyticsState(state)
   window.gtag = undefined
 }
 
-function eventFromLink(link: HTMLAnchorElement): { name: AnalyticsEventName; parameters?: Record<string, string> } | null {
-  const explicit = link.dataset.analyticsEvent as AnalyticsEventName | undefined
-  if (explicit) {
+export function classifyLinkEvent(
+  href: string,
+  options: {
+    explicitEvent?: AnalyticsEventName
+    targetLocale?: string
+    ctaLocation?: string
+  } = {},
+): { name: AnalyticsEventName; parameters: Record<string, string> } | null {
+  const normalizedHref = href.toLowerCase()
+  const baseParams: Record<string, string> = {}
+  if (options.ctaLocation) baseParams.cta_location = options.ctaLocation
+
+  if (options.explicitEvent) {
+    if (options.targetLocale) baseParams.target_language = options.targetLocale
+    if (options.explicitEvent === 'review_click') baseParams.destination = 'google_reviews'
+    if (options.explicitEvent === 'language_switch') baseParams.destination = 'internal'
     return {
-      name: explicit,
-      parameters: link.dataset.analyticsLocale ? { target_language: link.dataset.analyticsLocale } : undefined,
+      name: options.explicitEvent,
+      parameters: baseParams,
     }
   }
 
-  const href = (link.getAttribute('href') || '').toLowerCase()
-  if (href.startsWith('tel:')) return { name: 'phone_click' }
-  if (href.includes('glovoapp.com')) return { name: 'glovo_click' }
-  if (href.includes('wa.me') || href.includes('whatsapp.com')) return { name: 'whatsapp_click' }
-  if (href.includes('instagram.com')) return { name: 'instagram_click' }
-  if (href.includes('google.com/maps') || href.includes('maps.app.goo.gl')) return { name: 'directions_click' }
+  if (normalizedHref.startsWith('tel:')) {
+    return { name: 'phone_click', parameters: { ...baseParams, destination: 'tel' } }
+  }
+  if (normalizedHref.includes('glovoapp.com')) {
+    return {
+      name: 'glovo_click',
+      parameters: { ...baseParams, destination: 'glovo', order_platform: 'glovo' },
+    }
+  }
+  if (normalizedHref.includes('wa.me') || normalizedHref.includes('whatsapp.com')) {
+    return { name: 'whatsapp_click', parameters: { ...baseParams, destination: 'whatsapp' } }
+  }
+  if (normalizedHref.includes('instagram.com')) {
+    return { name: 'instagram_click', parameters: { ...baseParams, destination: 'instagram' } }
+  }
+  if (normalizedHref.includes('facebook.com')) {
+    return { name: 'facebook_click', parameters: { ...baseParams, destination: 'facebook' } }
+  }
+  if (normalizedHref.includes('google.com/maps') || normalizedHref.includes('maps.app.goo.gl')) {
+    return { name: 'directions_click', parameters: { ...baseParams, destination: 'maps' } }
+  }
   return null
+}
+
+function resolveCtaLocation(link: HTMLAnchorElement): string {
+  const explicit = link.dataset.ctaLocation || link.closest<HTMLElement>('[data-cta-location]')?.dataset.ctaLocation
+  if (explicit) return explicit
+  if (link.closest('[data-mobile-dock]')) return 'mobile_dock'
+  if (link.closest('[data-mobile-dialog]')) return 'mobile_drawer'
+  if (link.closest('header')) return 'header'
+  if (link.closest('footer')) return 'footer'
+  const sectionId = link.closest<HTMLElement>('main section[id]')?.id
+  if (sectionId) return sectionId
+  return 'page'
+}
+
+function eventFromLink(link: HTMLAnchorElement): { name: AnalyticsEventName; parameters: Record<string, string> } | null {
+  return classifyLinkEvent(link.getAttribute('href') || '', {
+    explicitEvent: link.dataset.analyticsEvent as AnalyticsEventName | undefined,
+    targetLocale: link.dataset.analyticsLocale,
+    ctaLocation: resolveCtaLocation(link),
+  })
 }
 
 function setupConsent(): void {
@@ -214,7 +277,7 @@ function setupConsent(): void {
 
 function setupInteractionTracking(): void {
   document.addEventListener('click', (event) => {
-    if (readConsent() !== CONSENT_ACCEPTED || !analyticsLoaded) return
+    if (readConsent() !== CONSENT_ACCEPTED || !state.analyticsLoaded) return
     const target = event.target
     if (!(target instanceof Element)) return
     const link = target.closest<HTMLAnchorElement>('a[href]')
@@ -229,5 +292,7 @@ function initializeAnalytics(): void {
   setupInteractionTracking()
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeAnalytics, { once: true })
-else initializeAnalytics()
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeAnalytics, { once: true })
+  else initializeAnalytics()
+}

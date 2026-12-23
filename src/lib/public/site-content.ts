@@ -254,8 +254,8 @@ const DAY_NAMES: OpeningHour['day'][] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ]
 
-const LOCAL_MEDIA: Record<string, { src: string; alt: string; sources?: PublicImageSource[] }> = {
-  'media-hero-grilled-chicken': { src: heroMedia.src, alt: heroMedia.alt, sources: heroMedia.sources },
+const LOCAL_MEDIA: Record<string, { src: string; alt: string; sources?: PublicImageSource[]; width?: number | null; height?: number | null }> = {
+  'media-hero-grilled-chicken': { src: heroMedia.src, alt: heroMedia.alt, sources: heroMedia.sources, width: heroMedia.width, height: heroMedia.height },
   'media-atmosphere-flames': { src: atmosphereFlames.src, alt: atmosphereFlames.alt, sources: atmosphereFlames.sources },
   'media-gallery-grill-flames-chicken': { src: galleryMedia.grillFlamesChicken.src, alt: galleryMedia.grillFlamesChicken.alt, sources: galleryMedia.grillFlamesChicken.sources },
   'media-gallery-chef-grilling-chicken': { src: galleryMedia.chefGrillingChicken.src, alt: galleryMedia.chefGrillingChicken.alt, sources: galleryMedia.chefGrillingChicken.sources },
@@ -270,30 +270,82 @@ const LOCAL_MEDIA: Record<string, { src: string; alt: string; sources?: PublicIm
   'media-flavor-lemon-lime': { src: '/flavors/lemon-lime.png', alt: 'Citrons jaunes et verts frais avec éclats de jus', sources: localImageSources('flavor-lemon-lime', [320]) },
 }
 
-const DEFAULT_SEO: Record<'home' | 'menu', SeoContent> = {
-  home: {
-    title: 'Peri Peri Grill - Agadir Bay | Poulet grillé à la flamme',
-    description:
-      'Peri Peri Grill - Agadir Bay : poulet grillé à la flamme, saveurs péri-péri, plateaux, ailes et wraps. Découvrez la carte et les informations de contact.',
-    socialTitle: 'Peri Peri Grill - Agadir Bay',
-    socialDescription:
-      'Poulet grillé à la flamme et saveurs péri-péri à Agadir Bay. Découvrez la carte du restaurant.',
-    canonicalPath: '/',
-    robots: 'index, follow',
-    isVerified: false,
+const DEFAULT_SEO_BY_LOCALE: Record<LocaleCode, Record<'home' | 'menu', SeoContent>> = {
+  fr: {
+    home: {
+      title: 'Peri Peri Grill — Restaurant Agadir Bay | Poulet grillé',
+      description:
+        'Peri Peri Grill - Agadir Bay : poulet grillé à la flamme, saveurs péri-péri, plateaux, burgers et wraps à Agadir Bay. Découvrez la carte et nos horaires.',
+      socialTitle: 'Peri Peri Grill — Restaurant Agadir Bay',
+      socialDescription:
+        'Poulet grillé à la flamme et saveurs péri-péri à Agadir Bay. Découvrez la carte du restaurant.',
+      canonicalPath: '/',
+      robots: 'index, follow',
+      isVerified: false,
+    },
+    menu: {
+      title: 'Carte | Peri Peri Grill - Agadir Bay',
+      description:
+        'Découvrez la carte complète de Peri Peri Grill - Agadir Bay : plateaux à partager, poulet braisé à la flamme, burgers, wraps, tacos, ailes et boissons.',
+      socialTitle: 'La carte — Peri Peri Grill - Agadir Bay',
+      socialDescription:
+        'Plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill - Agadir Bay.',
+      canonicalPath: '/menu',
+      robots: 'index, follow',
+      isVerified: false,
+    },
   },
-  menu: {
-    title: 'Notre Carte — Peri Peri Grill - Agadir Bay | Poulet Braisé & Burgers',
-    description:
-      'Découvrez la carte complète de Peri Peri Grill - Agadir Bay : plateaux festifs, poulet braisé à la flamme, burgers gourmets, wraps, tacos, bowls et milkshakes artisanaux.',
-    socialTitle: 'La carte — Peri Peri Grill - Agadir Bay',
-    socialDescription:
-      'Plateaux, burgers, wraps, tacos et spécialités péri-péri de Peri Peri Grill - Agadir Bay.',
-    canonicalPath: '/menu',
-    robots: 'index, follow',
-    isVerified: false,
+  en: {
+    home: {
+      title: 'Peri Peri Grill - Agadir Bay | Restaurant & Flame Grill',
+      description:
+        'Peri Peri Grill - Agadir Bay: flame-grilled peri-peri chicken, sharing platters, burgers, wraps and wings in Agadir Bay. View our menu and opening hours.',
+      socialTitle: 'Peri Peri Grill - Agadir Bay',
+      socialDescription:
+        'Flame-grilled peri-peri chicken and bold flavors in Agadir Bay. Explore our menu and visit us.',
+      canonicalPath: '/',
+      robots: 'index, follow',
+      isVerified: false,
+    },
+    menu: {
+      title: 'Menu | Peri Peri Grill - Agadir Bay',
+      description:
+        'Explore the full menu at Peri Peri Grill - Agadir Bay: sharing platters, flame-grilled chicken, burgers, wraps, tacos, wings and drinks with MAD prices.',
+      socialTitle: 'Our Menu — Peri Peri Grill - Agadir Bay',
+      socialDescription:
+        'Sharing platters, flame-grilled chicken, burgers, wraps, tacos and peri-peri specialties in Agadir Bay.',
+      canonicalPath: '/menu',
+      robots: 'index, follow',
+      isVerified: false,
+    },
+  },
+  ar: {
+    home: {
+      title: 'بيري بيري غريل — مطعم أكادير باي | خليج أكادير',
+      description:
+        'بيري بيري غريل في أكادير باي (خليج أكادير): دجاج مشوي على اللهب، صلصات بيري بيري، أطباق مشاركة، برغر وراب. اكتشف قائمتنا وساعات العمل.',
+      socialTitle: 'بيري بيري غريل — مطعم أكادير باي',
+      socialDescription:
+        'دجاج مشوي على اللهب ونكهات بيري بيري في أكادير باي، خليج أكادير. اكتشف قائمة المطعم.',
+      canonicalPath: '/',
+      robots: 'index, follow',
+      isVerified: false,
+    },
+    menu: {
+      title: 'قائمة الطعام | بيري بيري غريل أكادير باي',
+      description:
+        'اكتشف القائمة الكاملة لمطعم بيري بيري غريل في أكادير باي (خليج أكادير): أطباق مشاركة، دجاج مشوي على اللهب، برغر، راب، تاكوس ومشروبات.',
+      socialTitle: 'قائمة الطعام — بيري بيري غريل أكادير باي',
+      socialDescription:
+        'أطباق للمشاركة، دجاج مشوي، برغر، راب وتاكوس في أكادير باي، خليج أكادير.',
+      canonicalPath: '/menu',
+      robots: 'index, follow',
+      isVerified: false,
+    },
   },
 }
+
+const DEFAULT_SEO = DEFAULT_SEO_BY_LOCALE.en
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -355,8 +407,8 @@ function imageFor(media: PublishedMedia | null, locale: LocaleCode = DEFAULT_LOC
     status: media.verificationStatus,
     sources: sources.length > 0 ? sources : local?.sources,
     provenance: media.provenance,
-    width: media.width ?? null,
-    height: media.height ?? null,
+    width: media.width ?? local?.width ?? null,
+    height: media.height ?? local?.height ?? null,
     durationMs: media.durationMs ?? null,
     videoSrc: media.kind === 'video' ? videoVariant?.publicKey ?? media.publicKey : undefined,
     poster: media.posterKey ?? undefined,
@@ -371,6 +423,8 @@ function imageForAssetId(assetId: string | null, fallbackAlt = ''): PublicImage 
     alt: local?.alt || fallbackAlt,
     status: 'generated-placeholder',
     sources: local?.sources,
+    width: local?.width ?? null,
+    height: local?.height ?? null,
   }
 }
 
@@ -577,9 +631,9 @@ function mapHero(
   const fallback: HeroContent = {
     eyebrow: restaurant.name,
     titleLines: [
-      { text: 'FRESH.' },
-      { text: 'FLAME-GRILLED.', accent: true },
-      { text: 'FULL OF FIRE.' },
+      { text: 'FRAIS.' },
+      { text: 'GRILLÉ À LA FLAMME.', accent: true },
+      { text: 'PLEIN DE CARACTÈRE.' },
     ],
     description:
       'Poulet frais mariné 24h aux épices secrètes péri-péri, braisé à la flamme vive sur charbon de bois. Choisissez votre sauce et savourez la vraie grillade au cœur d’Agadir Bay.',
@@ -864,10 +918,11 @@ function mapAnnouncement(blocks: PublishedBlock[]): AnnouncementContent {
 }
 
 function mapSeo(snapshot: PublishedSite | null, locale: LocaleCode = DEFAULT_LOCALE): PublicSiteContent['seo'] {
-  if (!snapshot) return DEFAULT_SEO
+  const defaults = DEFAULT_SEO_BY_LOCALE[locale] ?? DEFAULT_SEO
+  if (!snapshot) return defaults
   const map = (page: 'home' | 'menu'): SeoContent => {
     const row = snapshot.seo.find((item) => item.pageId === page && item.locale === locale)
-    if (!row) return DEFAULT_SEO[page]
+    if (!row) return defaults[page]
     return {
       title: normalizePublicBrand(row.metaTitle),
       description: normalizePublicBrand(row.metaDescription),
@@ -899,7 +954,7 @@ function legacyContent(restaurant: PublicRestaurant, locale: LocaleCode = DEFAUL
     publishedAt: null,
     locale,
     supportedLocales: [locale],
-    seo: DEFAULT_SEO,
+    seo: DEFAULT_SEO_BY_LOCALE[locale] ?? DEFAULT_SEO,
     announcement: { enabled: false, title: '', message: '', tone: 'info' },
     hero: mapHero([], restaurant, heroMediaImage),
     flavors,

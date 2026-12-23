@@ -10,7 +10,7 @@ import type { CloudflareEnv } from '../db/types'
 import type { MenuCategory, MenuItem, MenuVariant } from '../../types/content'
 import { PUBLIC_DEFAULT_LOCALE, type LocaleCode } from '../contracts/locales'
 import type { PublishedSite } from '../contracts/schemas'
-import { verifiedDishAlt } from './media-alt'
+import { cleanImageAlt, verifiedDishAlt } from './media-alt'
 
 type PublishedCategory = PublishedSite['menu']['categories'][number]
 type PublishedItem = PublishedCategory['items'][number]
@@ -81,7 +81,7 @@ export function resolveImage(
     : ''
   const localizedAlt = media.altTexts?.[locale]?.trim()
     || (locale === fallbackLocale ? media.altTexts?.[fallbackLocale]?.trim() : '')
-  const imageAlt = localizedAlt || sourceAlt || fallbackAlt
+  const imageAlt = cleanImageAlt(localizedAlt || sourceAlt || fallbackAlt)
   if (local) {
     return {
       image: local.src,

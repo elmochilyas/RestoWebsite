@@ -57,7 +57,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
       <h1 class="font-editorial text-2xl sm:text-3xl lg:text-4xl text-cream tracking-tight font-medium">
         {site.sections.menuHeading.titleLines.map((line) => line.text).join(' ')}
       </h1>
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-peri-red/90 mt-1">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mt-1">
         {site.sections.menuHeading.eyebrow} · {dict.menuPage.eyebrowSuffix}
       </p>
       <p class="mx-auto mt-3 max-w-2xl px-6 text-sm leading-relaxed text-smoke">
@@ -90,7 +90,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
                   {category.name}
                 </h2>
                 {category.items.some((i) => i.mealPriceMad) && (
-                  <span class="text-xs font-bold uppercase tracking-wider text-peri-red/90">
+                  <span class="text-xs font-bold uppercase tracking-wider text-ember">
                     {dict.menuPage.mealOptionBadge}
                   </span>
                 )}
@@ -105,7 +105,7 @@ const itemsByCategory = menuCategories.map((cat) => ({
             {/* Category Items Layout */}
             {category.id === 'plateaux' ? (
               <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {category.items.map((dish) => (
+                {category.items.map((dish, dishIndex) => (
                   <article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-coal-900/90 transition-all duration-300 hover:border-peri-red/50 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)]">
                     {dish.image && (
                       <div class="relative aspect-[16/10] w-full overflow-hidden bg-coal-950">
@@ -116,7 +116,8 @@ const itemsByCategory = menuCategories.map((cat) => ({
                           width={dish.imageWidth ?? undefined}
                           height={dish.imageHeight ?? undefined}
                           alt={dish.imageAlt ?? dish.name}
-                          loading="lazy"
+                          loading={dishIndex === 0 ? 'eager' : 'lazy'}
+                          fetchpriority={dishIndex === 0 ? 'high' : undefined}
                           decoding="async"
                           class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
