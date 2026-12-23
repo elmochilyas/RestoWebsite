@@ -14,8 +14,8 @@ interface HeroProps {
 
 const FRENCH_HERO_LINE_MAP: Record<string, string> = {
   'FRESH.': 'FRAIS.',
-  'FLAME-GRILLED.': 'GRILLÉ À LA FLAMME.',
-  'FULL OF FIRE.': 'PLEIN DE CARACTÈRE.',
+  'FLAME-GRILLED.': 'BRAISÉ AU FEU.',
+  'FULL OF FIRE.': 'PLEIN DE FEU.',
 }
 
 function resolveHeroLineText(text: string, locale: LocaleCode): string {

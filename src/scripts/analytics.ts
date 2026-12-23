@@ -28,7 +28,10 @@ declare global {
 const state = {
   analyticsLoaded: false,
   pageViewSent: false,
+  scriptInjected: false,
+  configured: false,
 }
+let liveGtag: Gtag | null = null
 let consentRoot: HTMLElement | null = null
 let consentBanner: HTMLElement | null = null
 let consentReopen: HTMLButtonElement | null = null
@@ -99,9 +102,17 @@ function pageLocation(): string {
   return buildPageLocation(window.location.origin, pagePath(), window.location.search)
 }
 
-export function resetAnalyticsState(target: { analyticsLoaded: boolean; pageViewSent: boolean }): void {
+export function resetAnalyticsState(target: {
+  analyticsLoaded: boolean
+  pageViewSent: boolean
+  scriptInjected?: boolean
+  configured?: boolean
+}): void {
   target.analyticsLoaded = false
-  target.pageViewSent = false
+  // Only allow page_view/menu_view to send again if gtag was never configured on
+  // this document. Preserving pageViewSent after first load prevents duplicate
+  // page views on revoke -> re-accept within the same page session.
+  if (!target.configured) target.pageViewSent = false
 }
 
 function sendEvent(name: AnalyticsEventName, parameters: Record<string, string> = {}): void {
@@ -130,8 +141,26 @@ function loadAnalytics(): void {
   const measurementId = document.documentElement.dataset.analyticsMeasurementId
   if (!measurementId) return
 
-  window.dataLayer = window.dataLayer || []
-  window.gtag = function gtag(): void { window.dataLayer?.push(arguments) }
+  // Re-accepting after a revoke in the same page session must reuse the
+  // existing gtag runtime and config without injecting a duplicate script tag,
+  // replaying stale dataLayer entries, or firing a second page_view/menu_view.
+  if (state.scriptInjected && state.configured && liveGtag) {
+    window.gtag = liveGtag
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    })
+    state.analyticsLoaded = true
+    sendPageEvents()
+    return
+  }
+
+  window.dataLayer = []
+  const gtag: Gtag = function gtag(): void { window.dataLayer?.push(arguments) }
+  liveGtag = gtag
+  window.gtag = gtag
   window.gtag('consent', 'default', {
     analytics_storage: 'denied',
     ad_storage: 'denied',
@@ -152,26 +181,34 @@ function loadAnalytics(): void {
     allow_ad_personalization_signals: false,
     ...(new URLSearchParams(window.location.search).has('gtm_debug') ? { debug_mode: true } : {}),
   })
+  state.configured = true
 
-  const script = document.createElement('script')
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`
-  script.dataset.periAnalytics = 'ga4'
-  document.head.appendChild(script)
+  if (!state.scriptInjected && !document.querySelector('script[data-peri-analytics="ga4"]')) {
+    const script = document.createElement('script')
+    script.async = true
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`
+    script.dataset.periAnalytics = 'ga4'
+    document.head.appendChild(script)
+    state.scriptInjected = true
+  }
   state.analyticsLoaded = true
   sendPageEvents()
 }
 
 function unloadAnalytics(): void {
-  if (typeof window.gtag === 'function') {
-    window.gtag('consent', 'update', {
+  const activeGtag = typeof window.gtag === 'function' ? window.gtag : liveGtag
+  if (activeGtag) {
+    activeGtag('consent', 'update', {
       analytics_storage: 'denied',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     })
   }
-  document.querySelectorAll<HTMLScriptElement>('script[data-peri-analytics="ga4"]').forEach((script) => script.remove())
+  if (!state.scriptInjected) {
+    document.querySelectorAll<HTMLScriptElement>('script[data-peri-analytics="ga4"]').forEach((script) => script.remove())
+    window.dataLayer = []
+  }
   deleteAnalyticsCookies()
   resetAnalyticsState(state)
   window.gtag = undefined

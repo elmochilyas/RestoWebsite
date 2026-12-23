@@ -622,23 +622,56 @@ function sectionHeading(
   }
 }
 
+const HERO_FALLBACKS: Record<LocaleCode, Omit<HeroContent, 'eyebrow' | 'image' | 'secondaryCta'> & { secondaryLabel: string }> = {
+  fr: {
+    titleLines: [
+      { text: 'FRAIS.' },
+      { text: 'BRAISÉ AU FEU.', accent: true },
+      { text: 'PLEIN DE FEU.' },
+    ],
+    description:
+      'Poulet frais mariné 24h aux épices secrètes péri-péri, braisé à la flamme vive sur charbon de bois. Choisissez votre sauce et savourez la vraie grillade au cœur d’Agadir Bay.',
+    primaryCta: { label: 'Voir le menu', href: '/menu' },
+    secondaryLabel: 'Commander sur Glovo',
+  },
+  en: {
+    titleLines: [
+      { text: 'FRESH.' },
+      { text: 'FLAME-GRILLED.', accent: true },
+      { text: 'FULL OF FIRE.' },
+    ],
+    description:
+      'Fresh chicken marinated for 24 hours in our secret peri-peri spices, flame-grilled over live charcoal. Choose your sauce and savor authentic grilling in the heart of Agadir Bay.',
+    primaryCta: { label: 'View the menu', href: '/menu' },
+    secondaryLabel: 'Order on Glovo',
+  },
+  ar: {
+    titleLines: [
+      { text: 'طازج.' },
+      { text: 'مشوي على اللهب.', accent: true },
+      { text: 'غني بالنكهة.' },
+    ],
+    description:
+      'دجاج طازج متبل لمدة 24 ساعة بتوابل بيري بيري السرية، ومشوي على الفحم الحي. اختر صلصتك المفضلة واستمتع بمذاق الشواء الأصيل في قلب خليج أكادير.',
+    primaryCta: { label: 'عرض القائمة', href: '/menu' },
+    secondaryLabel: 'اطلب عبر Glovo',
+  },
+}
+
 function mapHero(
   blocks: PublishedBlock[],
   restaurant: PublicRestaurant,
   fallbackMedia: PublicImage,
   resolveImage: (assetId: string | null) => PublicImage | null = () => fallbackMedia,
+  locale: LocaleCode = DEFAULT_LOCALE,
 ): HeroContent {
+  const localizedFallback = HERO_FALLBACKS[locale] ?? HERO_FALLBACKS.en
   const fallback: HeroContent = {
     eyebrow: restaurant.name,
-    titleLines: [
-      { text: 'FRAIS.' },
-      { text: 'GRILLÉ À LA FLAMME.', accent: true },
-      { text: 'PLEIN DE CARACTÈRE.' },
-    ],
-    description:
-      'Poulet frais mariné 24h aux épices secrètes péri-péri, braisé à la flamme vive sur charbon de bois. Choisissez votre sauce et savourez la vraie grillade au cœur d’Agadir Bay.',
-    primaryCta: { label: 'Voir le menu', href: '/menu' },
-    secondaryCta: { label: 'Commander sur Glovo', href: restaurant.links.glovo },
+    titleLines: localizedFallback.titleLines,
+    description: localizedFallback.description,
+    primaryCta: localizedFallback.primaryCta,
+    secondaryCta: { label: localizedFallback.secondaryLabel, href: restaurant.links.glovo },
     image: fallbackMedia,
   }
   const block = blockFor(blocks, 'hero')
@@ -956,7 +989,7 @@ function legacyContent(restaurant: PublicRestaurant, locale: LocaleCode = DEFAUL
     supportedLocales: [locale],
     seo: DEFAULT_SEO_BY_LOCALE[locale] ?? DEFAULT_SEO,
     announcement: { enabled: false, title: '', message: '', tone: 'info' },
-    hero: mapHero([], restaurant, heroMediaImage),
+    hero: mapHero([], restaurant, heroMediaImage, () => heroMediaImage, locale),
     flavors,
     sections: {
       flavors: { eyebrow: legacyFlavorSection.eyebrow, titleLines: legacyFlavorSection.title.map((text) => ({ text })) },
@@ -1012,7 +1045,7 @@ function mapPublishedContent(snapshot: PublishedSite, requestedLocale: LocaleCod
         ? (snapshot.media.find((item) => item.id === assetId) ?? null)
         : null
       return imageFor(published, locale) ?? imageForAssetId(assetId, heroFallback.alt) ?? heroFallback
-    }),
+    }, locale),
     flavors: mapFlavors(snapshot, locale),
     sections: {
       flavors: sectionHeading(blocks, 'flavors', {

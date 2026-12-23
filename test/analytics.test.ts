@@ -78,9 +78,13 @@ describe('GA4 route and conversion event tracking', () => {
     expect(classifyLinkEvent('https://example.com', { ctaLocation: 'page' })).toBeNull()
   })
 
-  it('resets pageViewSent when analytics consent is revoked', () => {
-    const mockState = { analyticsLoaded: true, pageViewSent: true }
-    resetAnalyticsState(mockState)
-    expect(mockState).toEqual({ analyticsLoaded: false, pageViewSent: false })
+  it('resets analyticsLoaded safely without forcing duplicate page_view after configuration', () => {
+    const preConfigState = { analyticsLoaded: true, pageViewSent: true, scriptInjected: false, configured: false }
+    resetAnalyticsState(preConfigState)
+    expect(preConfigState).toEqual({ analyticsLoaded: false, pageViewSent: false, scriptInjected: false, configured: false })
+
+    const postConfigState = { analyticsLoaded: true, pageViewSent: true, scriptInjected: true, configured: true }
+    resetAnalyticsState(postConfigState)
+    expect(postConfigState).toEqual({ analyticsLoaded: false, pageViewSent: true, scriptInjected: true, configured: true })
   })
 })
