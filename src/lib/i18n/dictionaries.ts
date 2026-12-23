@@ -1,4 +1,5 @@
 import type { LocaleCode } from '../contracts/locales'
+import { GOOGLE_REVIEW_SUMMARY } from '../public/reputation'
 import type { PublicUiDictionary } from './types'
 
 export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
@@ -132,7 +133,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       starsLabel: 'étoiles',
       readOnGoogle: 'Lire les retours sur Google',
       readOnGoogleAria: 'Lire les avis sur Google (nouvel onglet)',
-      ratingSummary: '4,7 étoiles, 192 avis Google',
+      ratingSummary: `${GOOGLE_REVIEW_SUMMARY.ratingValue.toLocaleString('fr-FR')} étoiles, ${GOOGLE_REVIEW_SUMMARY.reviewCount} avis Google`,
       trackAria: 'Sélection d’avis clients Google',
       starsAria: 'étoiles sur 5',
       excerptLabel: 'Extrait',
@@ -355,7 +356,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       starsLabel: 'stars',
       readOnGoogle: 'Read reviews on Google',
       readOnGoogleAria: 'Read reviews on Google (new tab)',
-      ratingSummary: '4.7 stars, 192 Google reviews',
+      ratingSummary: `${GOOGLE_REVIEW_SUMMARY.ratingValue} stars, ${GOOGLE_REVIEW_SUMMARY.reviewCount} Google reviews`,
       trackAria: 'Selected Google customer reviews',
       starsAria: 'out of 5 stars',
       excerptLabel: 'Excerpt',
@@ -578,7 +579,7 @@ export const PUBLIC_UI_DICTIONARIES: Record<LocaleCode, PublicUiDictionary> = {
       starsLabel: 'نجوم',
       readOnGoogle: 'اقرأ الآراء على غوغل',
       readOnGoogleAria: 'اقرأ التقييمات على غوغل (علامة تبويب جديدة)',
-      ratingSummary: '4.7 نجوم، 192 مراجعة على Google',
+      ratingSummary: `${GOOGLE_REVIEW_SUMMARY.ratingValue} نجوم، ${GOOGLE_REVIEW_SUMMARY.reviewCount} مراجعة على Google`,
       trackAria: 'مقتطفات مختارة من آراء الزبائن على غوغل',
       starsAria: 'نجوم من أصل 5',
       excerptLabel: 'مقتطف',
